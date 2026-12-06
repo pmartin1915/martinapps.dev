@@ -243,12 +243,107 @@
     return { draw: draw, still: TD, end: TD + TURN + offN(u1) / WALKHZ + .2 };
   }
 
-  var scenes = { wilderness: wilderness, shortless: shortless, scrollometer: scrollometer };
+  // ------------------------------------------------------------------ Engineering: he knocks a stuck waterwheel loose
+  // The wheel is the Engineering mark, drawn solid in currentColor (the page's blue). One overhand blow on a paddle: the wheel
+  // lurches, nearly stops, then keeps turning slowly for as long as the page is open (s.spin). He watches it, tips his hat and
+  // walks off the way he came. Arms are joint angles (fk/solve/mixA, as on the About page): the hammer is in the far hand, so the
+  // raised arm passes behind his head. Reduced motion: the finished still, wheel at rest.
+  function engineering(svg) {
+    stage(svg);
+    var C = [300, 54], RO = 38, RI = 31, PR = 45, NP = 12, HIT = 4.55, TD = 8.2, WS = 20, TR = 2.6, KICK = 90, KR = 4, CC = 'currentColor';
+    var g = B.el('g', { transform: 'scale(' + K + ')' }, svg), who = B.create(g), f = { g: g, who: who };   // behind the wheel
+    var hammer = who.behind(B.el('g', {})), hh = B.el('line', { stroke: '#7A5A2E', 'stroke-width': 4, 'stroke-linecap': 'round' }, hammer), hd = B.el('rect', { x: -3.5, y: -10, width: 7, height: 20, rx: 2, fill: '#555' }, hammer);
+    var wheel = B.el('g', { transform: 'translate(' + C[0] + ' ' + C[1] + ')' }, svg), rot = B.el('g', {}, wheel);
+    for (var i = 0; i < NP; i++) B.el('rect', { x: RI, y: -4, width: PR - RI, height: 8, rx: 1.5, fill: CC, transform: 'rotate(' + (15 + 360 * i / NP) + ')' }, rot);   // paddles
+    B.el('circle', { r: (RO + RI) / 2, fill: 'none', stroke: CC, 'stroke-width': RO - RI + 1 }, rot);   // a solid rim
+    for (i = 0; i < 8; i++) { var s = i * Math.PI / 4; B.el('line', { x1: 7 * Math.cos(s), y1: 7 * Math.sin(s), x2: RI * Math.cos(s), y2: RI * Math.sin(s), stroke: CC, 'stroke-width': 2.8, 'stroke-linecap': 'round' }, rot); }
+    B.el('circle', { r: 8, fill: CC }, rot);
+    for (i = 0; i < 4; i++) { var b = i * Math.PI / 2 + Math.PI / 4; B.el('circle', { cx: 4.4 * Math.cos(b), cy: 4.4 * Math.sin(b), r: 1.1, fill: '#fff' }, rot); }
+    var stand = B.el('g', { stroke: CC, 'stroke-width': 3.6, 'stroke-linecap': 'round', fill: 'none' }, svg);   // the near A-frame, in front
+    B.el('path', { d: 'M' + (C[0] - 20) + ' ' + GY + ' L' + C[0] + ' ' + C[1] + ' L' + (C[0] + 20) + ' ' + GY + ' M' + (C[0] - 12.5) + ' 88 H' + (C[0] + 12.5) }, stand);
+    B.el('circle', { cx: C[0], cy: C[1], r: 3.2, fill: '#fff', 'stroke-width': 2 }, stand);
+    var spark = B.el('path', { d: 'M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z', fill: '#F5B800', opacity: 0 }, svg);
+    // the struck paddle sits at 195 deg (left, a little up); the hammer comes down on its top face near the tip
+    var PA = 195 * Math.PI / 180, TAP = [C[0] + 41 * Math.cos(PA) + 4 * Math.cos(PA - Math.PI / 2), C[1] + 41 * Math.sin(PA) + 4 * Math.sin(PA - Math.PI / 2)];
+    // angle in degrees, negative = anticlockwise (the blow pushes the left side down): a decaying lurch plus a slow ramp to WS deg/s
+    function angle(t) {
+      var s = t - HIT; if (s <= 0) return 0;
+      var u = Math.min(s / TR, 1), ramp = s < TR ? TR * (u * u * u - u * u * u * u / 2) : TR / 2 + (s - TR);
+      return -(KICK / KR * (1 - Math.exp(-KR * s)) + WS * ramp);
+    }
+    // the hammer arm, after about-frame.js: handle angle in deg from straight down (+ forward); a normal grip, head carried forward
+    var H_HIT = 98, H_WIND = 205, GRIP = 1, HL = 19, FACE = 10, REST = { a: 14, f: 44, w: -20 };
+    function handle(A, h) { A.w = h - (A.a + A.f) - GRIP * 90; A.w -= 360 * Math.round(A.w / 360); return A; }
+    function strike(sa, tap) { var r = H_HIT * Math.PI / 180, d = [Math.sin(r), Math.cos(r)]; return handle(B.solve(sa, [tap[0] - HL * d[0], tap[1] - HL * d[1] - FACE]), H_HIT); }
+    var KEYS = [[0, 'rest'], [4.05, 'rest'], [4.3, 'wind'], [HIT, 'hit'], [4.8, 'reb'], [5.5, 'rest'], [99, 'rest']];
+    function hammerArm(t, sa, tap) {   // into the hit it accelerates, out of it it rebounds
+      var hit = strike(sa, tap), P = { rest: REST, wind: handle({ a: 150, f: 105 }, H_WIND), hit: hit, reb: { a: hit.a + 12, f: hit.f + 18, w: hit.w + 20 } };   // wind: elbow up, hammer cocked behind the head
+      var i = 0; while (i < KEYS.length - 2 && t >= KEYS[i + 1][0]) i++;
+      var k0 = KEYS[i], k1 = KEYS[i + 1], u = Math.min(Math.max((t - k0[0]) / (k1[0] - k0[0]), 0), 1), e;
+      e = k1[1] === 'hit' ? u * u : (k0[1] === 'hit' ? 1 - (1 - u) * (1 - u) : B.ease(u));
+      if (k0[1] === k1[1]) return P[k0[1]];
+      return B.mixA(P[k0[1]], P[k1[1]], e, (k0[1] === 'rest' || k1[1] === 'rest') ? 30 : 0, k0[1] === 'rest' ? 1.5 : k1[1] === 'rest' ? -1.5 : 0);
+    }
+    var FREE = { a: 10, f: 34 };   // the free arm at rest: hanging just in front of the body
+    function carry(A) { A.w = REST.w; A.a += 6; A.f += 6; return A; }   // the far arm's walking swing, hammer held head forward
+    var HX = 208, N = 5, u1 = HX / K, u0 = u1 - N * CYC, TW = N / WALKHZ;
+    function draw(t) {
+      rot.setAttribute('transform', 'rotate(' + angle(t).toFixed(2) + ')');
+      var wo = off(t, TD, u1);
+      if (wo && wo.gone) { fig(f, wo, u1); spark.setAttribute('opacity', 0); return; }   // he has left: only the wheel moves
+      var w = wo ? wo.w : walk(t, u0, u1, N), hip, fa, fb, hit = t < HIT - .01 ? 0 : spikeNear(t, HIT, .1), bob = 0;   // the spark only from contact on
+      var near = B.win(t, HIT - .3, HIT - .03, HIT + .03, HIT + .45), watch = B.win(t, 5.0, 5.5, 7.0, 7.5);
+      if (w) { hip = w.hu; fa = w.fa; fb = w.fb; bob = w.bob; }
+      else {
+        hip = u1; var c = B.ease((t - TW) / CLOSE);
+        fa = [u1 + A, gy]; fb = [B.lerp(u1 - A, u1 - 4, c), gy - 7 * Math.sin(Math.PI * Math.min(c, 1))];
+      }
+      var lean = 4 * near - 1.2 * hit - 2 * watch;   // into the blow, then he leans back to look
+      var hp = [hip + lean * .5, gy - 67 + bob + 1.5 * near], sh = [hp[0] + 3 + lean + (w ? 1 : 0), hp[1] - 50 + (w ? .4 * Math.cos(4 * Math.PI * w.p) : 0)];
+      var hc = [sh[0] + 6 + .8 * near - 1.5 * watch, sh[1] - 11 + 1.5 * hit - .65 * bob];
+      var sa = [sh[0] - 1, sh[1] + 2], tw = twist(w, hp, sa), A1, A2;
+      if (w) { A1 = B.swing(w.p, 16); A2 = carry(B.swing(w.p + .5, 16)); }
+      if (wo) {   // turning and walking off: from the standing arms into the walking swing
+        var sw = B.ease((t - TD) / (TURN + .35)), q = w ? w.p : 0;
+        A1 = B.mixA(FREE, B.swing(q, 16), sw); A2 = B.mixA(REST, carry(B.swing(q + .5, 16)), sw);
+      } else if (!w) {
+        var cl = B.ease((t - TW) / CLOSE), W1 = B.swing(N, 16), W2 = carry(B.swing(N + .5, 16));
+        A2 = B.mixA(W2, hammerArm(t, sa, [TAP[0] / K, TAP[1] / K]), cl);
+        A1 = B.mixA(W1, { a: 16 - 6 * near, f: 46 + 12 * near }, cl);   // the free arm stays a little forward (visible), braced for the blow
+        A1 = B.mixA(A1, FREE, B.ease((t - 5.4) / .5));
+        A1 = B.mixA(A1, B.solve(sa, [hc[0] + 20, hc[1] - 6]), B.win(t, 6.6, 7.2, 7.5, 8.05), 30, .8);   // hand to the brim
+      }
+      var tilt = (w ? 2 * Math.sin(4 * Math.PI * w.p) : 0) + 3 * near - 10 * watch + 5 * B.win(t, 7.3, 7.55, 7.7, 8.0);   // looks up at the turning wheel, a nod with the hat tip
+      var P = { hip: hp, sh: sh, sa: sa, head: hc, tilt: tilt, ff: fa, fb: fb, A1: A1, A2: A2, bow: [-2 - near, 0], shadow: 30, ground: gy + 2, shadowX: hip };
+      for (var n in tw) if (n !== 's1' && n !== 's2' || w) P[n] = tw[n];
+      var r = who.pose(P), G = B.grip(r.k2, HL, GRIP);
+      hh.setAttribute('x1', r.h2[0].toFixed(1)); hh.setAttribute('y1', r.h2[1].toFixed(1)); hh.setAttribute('x2', G.end[0].toFixed(1)); hh.setAttribute('y2', G.end[1].toFixed(1));
+      hd.setAttribute('transform', 'translate(' + G.end[0].toFixed(1) + ' ' + G.end[1].toFixed(1) + ') rotate(' + (90 - G.ang).toFixed(1) + ')');
+      fig(f, wo, u1);
+      spark.setAttribute('transform', 'translate(' + TAP[0].toFixed(1) + ' ' + (TAP[1] - 2).toFixed(1) + ') scale(' + (hit * 1.2) + ')'); spark.setAttribute('opacity', hit > 0 ? 1 : 0);
+    }
+    return { draw: draw, still: TD, end: TD + TURN + offN(u1) / WALKHZ + .2, spin: true };
+  }
+
+  var scenes = { wilderness: wilderness, shortless: shortless, scrollometer: scrollometer, engineering: engineering };
   Array.prototype.forEach.call(document.querySelectorAll('svg.app-stage'), function (svg) {
     var mk = scenes[svg.getAttribute('data-scene')]; if (!mk) return;
     var s = mk(svg), handle = null;
     B.scenes[svg.getAttribute('data-scene')] = s.draw;
-    function frame(t) { s.draw(Math.min(t, s.end)); if (t > s.end && handle && handle.stop) handle.stop(); }
-    handle = B.play(svg, frame, { loop: 0, still: s.still == null ? s.end : s.still });
+    // a scene with s.spin keeps drawing past its end (the waterwheel keeps turning while on screen); B.play pauses it off screen
+    // A spin scene keeps its own clock: B.play restarts at 0 each time the stage comes back on screen, so only the time that
+    // passed on screen and unpaused is added (it resumes, never replays). ready: B.play's first call is the still frame.
+    var acc = 0, prev = 0, ready = false, paused = false;
+    function frame(t) { if (s.spin && ready) { var dt = t < prev ? t : t - prev; prev = t; if (!paused) { acc += dt; s.draw(acc); } return; } s.draw(Math.min(t, s.end)); if (t > s.end && handle && handle.stop) handle.stop(); }
+    handle = B.play(svg, frame, { loop: 0, still: s.still == null ? s.end : s.still }); ready = true;
+    // A scene that keeps moving gets a pause button (WCAG 2.2.2), only when it really plays: not under reduced motion or ?eyes=1
+    var wrap = svg.parentNode, still = /[?&]eyes=1/.test(location.search) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (s.spin && !still && wrap && wrap.classList && wrap.classList.contains('scene-wrap')) {
+      var btn = document.createElement('button'), PAUSE = '<path d="M7 5v14M17 5v14"/>', PLAY = '<path d="M7 4l13 8-13 8z"/>';
+      btn.type = 'button'; btn.className = 'scene-pause';
+      var show = function () { btn.setAttribute('aria-label', paused ? 'Play the animation' : 'Pause the animation'); btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + (paused ? PLAY : PAUSE) + '</svg>'; };
+      btn.addEventListener('click', function () { paused = !paused; show(); });
+      show(); wrap.appendChild(btn);
+    }
   });
 })();
