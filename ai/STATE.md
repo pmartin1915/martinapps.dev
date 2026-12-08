@@ -14,6 +14,11 @@ fetchable at martinapps.dev/ai/STATE.md. Keep this file free of anything not mea
   heroes, one type scale; education-only note above the store badges on BoardBound and Burn Wizard. Builder: footer road
   and app-page scenes removed; kept the home logo build, the About photo scene, the Engineering waterwheel (in that
   page's footer), back-to-top and holiday dress. The footer-scene asset files remain in `assets/`, unused.
+  **The home headline must keep a bowl letter where the hammer can drop into it** (the toss in `assets/builder.js`
+  targets the headline's FIRST letter unless `data-hammer` names another): it starts with "Useful" for that reason.
+  A headline starting "Software" gave the toss no bowl (2026-12-08); `data-hammer="24"` ("u" in "built") landed
+  cleanly but as a flat sideways throw on desktop. Probe and filmstrip scripts for judging a toss: seek the page's
+  animations and screenshot, and read `window.__hammerPlan.tier` with `?hammerdebug` (0 best, 3 = no clean run).
   **Rebuild the search index from committed files only** (a clean `git archive HEAD` copy): local untracked `_*.html`
   previews otherwise land in the live site index and sitemap (happened once, 46f8031, fixed 25c222e).
 
