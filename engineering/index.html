@@ -24,16 +24,13 @@
 <style>
 /* Engineering line: accent #2F6296 (6.35:1 on white). */
 .eng { --eng: #2F6296; --eng-soft: #EAF0F7; }
-.eng .page-head { display: grid; grid-template-columns: auto 1fr; gap: 8px 24px; align-items: center; }
-.eng .page-head h1 { margin: 0; }
-.eng .page-head p { grid-column: 1 / -1; }
 .scene-wrap { position: relative; }
 .scene-pause { position: absolute; left: 0; top: 0; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-soft); cursor: pointer; }
 .scene-pause:hover { background: var(--surface-soft); color: var(--ink); }
-.scene-pause:focus-visible { outline: 3px solid var(--eng); outline-offset: 2px; }
+.scene-pause:focus-visible { outline: 3px solid #2F6296; outline-offset: 2px; }
 .scene-pause svg { width: 18px; height: 18px; }
-.eng .page-head .eng-stage {: 360 / 136; width: 300px; margin: 0; color: var(--eng); }   /* the Builder knocks the waterwheel loose (app-scenes.js) */
-@media (max-width: 640px) { .eng .page-head { grid-template-columns: 1fr; } .eng .page-head .scene-wrap, .eng .page-head .eng-stage { width: 100%; max-width: 360px; } }
+.foot-brand .scene-wrap { width: 300px; max-width: 100%; margin-top: 14px; }
+.foot-brand .eng-stage { aspect-ratio: 360 / 136; width: 300px; max-width: 100%; margin: 0; color: #2F6296; }   /* in the footer, under the company line: the Builder knocks the waterwheel loose (app-scenes.js) */
 .grp { display: flex; align-items: center; gap: 10px; font-size: 21px; margin: 32px 0 12px; }
 .grp svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .grp-farm { --g: #3E7B3A; } .grp-land { --g: #A4532A; } .grp-home { --g: var(--eng); }
@@ -66,7 +63,6 @@ h3.grp { color: var(--g); }
 <main id="main" class="eng">
 
 <div class="wrap page-head" style="padding-top:40px">
-  <div class="scene-wrap"><svg class="app-stage eng-stage" data-scene="engineering" viewBox="0 -16 360 136" aria-hidden="true" style="visibility:hidden"></svg></div>
   <h1>Engineering</h1>
   <p>Hands-on projects Martin Apps LLC is working on for farms, gardens, land and the home. All of them are early: research, drawings and small tests.</p>
 </div>
@@ -108,6 +104,7 @@ h3.grp { color: var(--g); }
     <div class="foot-brand">
       <a class="brand" href="/" aria-label="Martin Apps home"><svg viewBox="0 0 280 280" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0,0 H100 L140,50 L180,0 H280 V280 H0 Z M40,40 H80 L140,110 L200,40 H240 V80 H200 V120 H160 V160 H120 V200 H80 V240 H40 Z"/></svg><span>Martin Apps<sup class="tm">&trade;</sup></span></a>
       <p>Martin Apps LLC builds focused apps for learning, the outdoors and everyday life.</p>
+      <div class="scene-wrap"><svg class="app-stage eng-stage" data-scene="engineering" viewBox="0 -16 360 136" aria-hidden="true" style="visibility:hidden"></svg></div>
     </div>
     <div class="foot-grp" data-f="apps"><h2><svg class="g-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Apps</span></h2><ul><li><a href="/boardbound/">BoardBound</a></li><li><a href="/burn-wizard/">Burn Wizard</a></li><li><a href="/wilderness/">Wilderness Survival Companion</a></li><li><a href="/shortless/">Shortless</a></li><li><a href="/scrollometer/">Scrollometer</a></li></ul></div>
     <div class="foot-grp" data-f="company"><h2><svg class="g-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-3v19M12 9h8v12M4 21h17M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Company</span></h2><ul><li><a href="/about/">About</a></li><li><a href="/engineering/">Engineering</a></li><li><a href="/research/">Research</a></li></ul></div>
