@@ -46,7 +46,7 @@ const TOSS = {t: 12.5, x: 137.88, y: 91.37, ang: -37.2, style: "skate"};
   function target() {
     // Other pages name their own letter: data-hammer="<index of the letter in the element's first text>" (pick a bowl: u, U, w...)
     var own = document.querySelector('[data-hammer]');
-    if (own && own.firstChild && own.firstChild.nodeType === 3) return { node: own.firstChild, idx: +own.getAttribute('data-hammer') || 0, el: own, lmin: +own.getAttribute('data-hammer-lmin') || 11, floor: +own.getAttribute('data-hammer-floor') || 0 };
+    if (own && own.firstChild && own.firstChild.nodeType === 3) return { node: own.firstChild, idx: +own.getAttribute('data-hammer') || 0, el: own, lmin: +own.getAttribute('data-hammer-lmin') || 11, floor: +own.getAttribute('data-hammer-floor') || 0, lmax: (innerWidth >= 900 && +own.getAttribute('data-hammer-lmax-wide')) || 0 };
     var h2 = document.getElementById('apps-h');
     if (innerWidth >= 900 && h2 && h2.firstChild && h2.firstChild.nodeType === 3 && /^.u/.test(h2.firstChild.data)) {
       var r = document.createRange(); r.setStart(h2.firstChild, 1); r.setEnd(h2.firstChild, 2);
@@ -92,6 +92,7 @@ const TOSS = {t: 12.5, x: 137.88, y: 91.37, ang: -37.2, style: "skate"};
     };
     function hammer(g, st) {   // weighted contact points around a handle and a head
       var gap = Math.max(10, g.cr - g.cl), L = Math.max(g.lmin || 11, Math.min(70, gap * .72));
+      if (g.lmax) L = Math.min(L, g.lmax);   // data-hammer-lmax-wide: a size cap on wide screens (the home page keeps the old ~8.5 px laptop hammer)
       var Lh = L / 1.1, th = .2 * Lh, hh = .62 * Lh, rh = Math.max(1.1, .05 * Lh), pts = [], u;
       for (u = 0; u <= .76 * Lh; u += .25 * Lh) pts.push([u, 0, rh, .5]);
       [[Lh - th / 2, -hh / 2], [Lh - th / 2, hh / 2], [Lh + th / 2, -hh / 2], [Lh + th / 2, hh / 2], [Lh + th / 2, 0], [Lh, -hh / 2], [Lh, hh / 2]].forEach(function (p) { pts.push([p[0], p[1], 1.2, st.headW]); });
@@ -209,7 +210,7 @@ const TOSS = {t: 12.5, x: 137.88, y: 91.37, ang: -37.2, style: "skate"};
     var c = document.createElement('canvas').getContext('2d');
     c.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
     var m = c.measureText(ch), pad = 26;
-    return { ch: ch, c: c, pad: pad, lmin: tg.lmin, floor: tg.floor, abl: m.actualBoundingBoxLeft, abr: m.actualBoundingBoxRight, aa: m.actualBoundingBoxAscent, ad: m.actualBoundingBoxDescent,
+    return { ch: ch, c: c, pad: pad, lmin: tg.lmin, lmax: tg.lmax, floor: tg.floor, abl: m.actualBoundingBoxLeft, abr: m.actualBoundingBoxRight, aa: m.actualBoundingBoxAscent, ad: m.actualBoundingBoxDescent,
              ox: rc.left + scrollX - m.actualBoundingBoxLeft - pad, oy: rc.top + scrollY + m.fontBoundingBoxAscent - m.actualBoundingBoxAscent - pad };
   }
   function request() {   // build the ink mask and the toss geometry, hand the heavy part to the worker
@@ -228,9 +229,9 @@ const TOSS = {t: 12.5, x: 137.88, y: 91.37, ang: -37.2, style: "skate"};
     var mr = mark.getBoundingClientRect(), ox = q.ox, oy = q.oy;
     var sig = [Math.round(ox), Math.round(oy), W, H, Math.round(mr.left), Math.round(mr.top), Math.round(mr.width)].join();
     if (sig === asked) return; asked = sig;
-    sc0 = Math.min(1, Math.max(.1, .88 * mr.width / 280 * 58 / Math.max(q.lmin, (cr - cl) * .72)));
+    sc0 = Math.min(1, Math.max(.1, .88 * mr.width / 280 * 58 / (q.lmax ? Math.min(q.lmax, Math.max(q.lmin, (cr - cl) * .72)) : Math.max(q.lmin, (cr - cl) * .72))));
     var msg = { sig: sig, W: W, H: H, ink: ink, ox: ox, oy: oy, top: oy + top, bot: oy + bot, left: ox + left, right: ox + right, mid: ox + (left + right) / 2,
-                lmin: q.lmin, floor: q.floor, far: (oy + rty) - (mr.top + scrollY + TOSS.y * mr.height / 280) > 250, cl: ox + cl, cr: ox + cr, rtx: ox + rtx, rty: oy + rty, ang: TOSS.ang, style: STYLE, seed: SEED, vw: document.documentElement.clientWidth,
+                lmin: q.lmin, lmax: q.lmax, floor: q.floor, far: (oy + rty) - (mr.top + scrollY + TOSS.y * mr.height / 280) > 250, cl: ox + cl, cr: ox + cr, rtx: ox + rtx, rty: oy + rty, ang: TOSS.ang, style: STYLE, seed: SEED, vw: document.documentElement.clientWidth,
                 x0: mr.left + scrollX + TOSS.x * mr.width / 280, y0: mr.top + scrollY + TOSS.y * mr.height / 280 };
     if (worker) {
       if (pending) { worker.terminate(); worker = makeWorker(); }   // the layout moved again: drop the stale search, start fresh
