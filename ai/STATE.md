@@ -1,11 +1,21 @@
 # STATE — martinapps-site (martinapps.dev)
 
-**Last updated:** 2026-11-26
+**Last updated:** 2026-12-08
 **Branch:** `main`. Static site (plain HTML) served by GitHub Pages from `main`, custom domain via `CNAME`.
 The repo is PUBLIC and Pages serves every non-underscore directory, so anything under `ai/` would be
 fetchable at martinapps.dev/ai/STATE.md. Keep this file free of anything not meant to be public.
 
 ## Shipped
+
+- Professional pass 2026-12-08 (`ac89970`), from three independent design reviews (Sol, Sonnet, Gemini Flash) and
+  Perry's choices: header Apps, Engineering, Research, About, Support + teal Contact button + search box (desktop nav
+  from 991 px; Menu below); new /contact/ (app help, collaboration and research, general); home leads with the company
+  and the founder, with an Apps/Engineering/Research strip; flatter cards (12-16 px corners, light shadows), left-aligned
+  heroes, one type scale; education-only note above the store badges on BoardBound and Burn Wizard. Builder: footer road
+  and app-page scenes removed; kept the home logo build, the About photo scene, the Engineering waterwheel (in that
+  page's footer), back-to-top and holiday dress. The footer-scene asset files remain in `assets/`, unused.
+  **Rebuild the search index from committed files only** (a clean `git archive HEAD` copy): local untracked `_*.html`
+  previews otherwise land in the live site index and sitemap (happened once, 46f8031, fixed 25c222e).
 
 - Homepage `index.html`, redesigned 2026-07-07 (`dd8b7ca`), with app cards and a footer liability clause.
 - BoardBound: product page, support, terms, privacy, account deletion (`boardbound/`).
