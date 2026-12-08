@@ -7,6 +7,12 @@ fetchable at martinapps.dev/ai/STATE.md. Keep this file free of anything not mea
 
 ## Shipped
 
+- Message form 2026-12-08 (`e6d7c96`): the form is on /contact/ and /support/, script `assets/msg-form.js`. "What is it about?"
+  is grouped (apps, engineering projects, other). A link opens it with a topic picked: `/contact/?about=<option value>#message`
+  (Engineering cards and Contact's buttons do this). The topics must also be in `_contact-worker/worker.mjs` `APPS` (anything
+  else is emailed as General); `node --test _contact-worker/worker.test.mjs` checks every option on both pages is there. After
+  changing the list, redeploy the worker: `cd _contact-worker && npx wrangler@4 deploy` (deployed 2026-12-08, version 875d66b6).
+
 - Professional pass 2026-12-08 (`ac89970`), from three independent design reviews (Sol, Sonnet, Gemini Flash) and
   Perry's choices: header Apps, Engineering, Research, About, Support + teal Contact button + search box (desktop nav
   from 991 px; Menu below); new /contact/ (app help, collaboration and research, general); home leads with the company
