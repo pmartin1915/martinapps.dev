@@ -78,7 +78,7 @@ function createBox({ onClose, inline }) {
     const say = kind === 'filler' ? 'Type a word or two, like an app name.' : `No pages match \u201c${words.join(' ')}\u201d.`;
     empty.append(el('p', { text: say }), el('p', { text: 'Our apps:' }),
       el('ul', {}, ...APPS.map(([t, h]) => el('li', {}, el('a', { href: h, text: t })))),
-      el('p', { class: 'sx-more' }, el('a', { href: '/support/', text: 'Get help' }), ' or email ', el('a', { href: 'mailto:support@martinapps.dev', text: 'support@martinapps.dev' }), '.'));
+      el('p', { class: 'sx-more' }, el('a', { href: '/support/', text: 'Go to Support' }), ', ', el('a', { href: '/contact/', text: 'contact us' }), ' or email ', el('a', { href: 'mailto:support@martinapps.dev', text: 'support@martinapps.dev' }), '.'));
     empty.hidden = false;
   }
 
