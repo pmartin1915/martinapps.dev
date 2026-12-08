@@ -24,7 +24,7 @@
 //
 // Exit 0 all clear (notes allowed), 1 failures, 2 could not run. A missing meta description is a note. Store links (App Store, Play) are Store Watch's job
 // (dev-ops scripts/store-watch.mjs), so external links are listed but not fetched.
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -83,6 +83,16 @@ const AXE_RUN = `axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 
   .then((r) => r.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, n: v.nodes.length, at: v.nodes[0].target.join(' ') })))`;
 
 // ---------- Chrome over the DevTools protocol (same approach as brand/mascot/lite/tools/eyes.mjs) ----------
+// On Windows the chrome.exe we spawn is a launcher: it starts the real browser and exits, so child.kill() (or a tree
+// kill on its pid) leaves the browser and its renderer/GPU children running (455 found holding ~24 GB on 2026-12-08).
+// End every process started with THIS run's temporary profile folder, which no other Chrome uses.
+function killChrome(child, prof) {
+  if (process.platform === 'win32') {
+    const leaf = path.basename(prof).replace(/'/g, "''");
+    try { spawnSync('powershell', ['-NoProfile', '-Command', `Get-CimInstance Win32_Process -Filter "Name='chrome.exe' OR Name='msedge.exe'" | Where-Object { $_.CommandLine -like '*${leaf}*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`], { stdio: 'ignore', timeout: 20000 }); } catch {}
+  }
+  try { child.kill(); } catch {}
+}
 export async function openChrome() {
   const BROWSERS = ['C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
     'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'];
@@ -104,7 +114,7 @@ export async function openChrome() {
     else for (const l of listeners) l(m);
   });
   const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pend.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
-  const close = async () => { try { ws.close(); } catch {} child.kill(); await sleep(300); try { rmSync(prof, { recursive: true, force: true }); } catch {} };
+  const close = async () => { try { ws.close(); } catch {} killChrome(child, prof); await sleep(300); try { rmSync(prof, { recursive: true, force: true }); } catch {} };
   return { send, listeners, close };
 }
 
