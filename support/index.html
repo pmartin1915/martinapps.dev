@@ -51,8 +51,8 @@
     <form class="msg-form" id="msg-form" data-endpoint="https://contact.martinapps.dev/" novalidate hidden>
       <label for="mf-email">Your email, so we can reply</label>
       <input id="mf-email" name="email" type="email" autocomplete="email" maxlength="200" required>
-      <label for="mf-app">Which app is it about?</label>
-      <select id="mf-app" name="app"><option>General</option><option>BoardBound</option><option>Burn Wizard</option><option>Wilderness</option><option>Shortless</option><option>Scrollometer</option><option>Retold</option><option>Tellfolk</option></select>
+      <label for="mf-app">What is it about?</label>
+      <select id="mf-app" name="app"><optgroup label="Apps"><option value="BoardBound">BoardBound</option><option value="Burn Wizard">Burn Wizard</option><option value="Wilderness">Wilderness Survival Companion</option><option value="Homestead Field Guide">Homestead Field Guide</option><option value="Scrollometer">Scrollometer</option><option value="Shortless">Shortless</option><option value="Tellfolk">Tellfolk</option><option value="Retold">Retold</option></optgroup><optgroup label="Engineering projects"><option value="Garden forecasting">Garden forecasting</option><option value="Small-flock health">Small-flock health</option><option value="Goat herd checks">Goat herd checks</option><option value="Kudzu control">Kudzu control</option><option value="Mushroom growing">Mushroom growing</option><option value="Small creek power">Small creek power</option><option value="Off-grid land">Off-grid land</option><option value="Natural air freshener">Natural air freshener</option></optgroup><optgroup label="Other"><option value="Research">Research</option><option value="Working together">Working together</option><option value="General" selected>Something else</option></optgroup></select>
       <label for="mf-message">Your message</label>
       <textarea id="mf-message" name="message" rows="6" maxlength="4000" required></textarea>
       <div class="msg-trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -127,45 +127,8 @@
     } else { oldCopy(); }
   });
 })();
-// The message box. It shows only when a sending address is set on the form (data-endpoint),
-// so the page is safe to publish before the relay exists. Without JavaScript the email
-// button above is still there.
-(function () {
-  var open = document.getElementById('msg-open'), f = document.getElementById('msg-form');
-  if (!open || !f || !f.getAttribute('data-endpoint') || !window.fetch) return;
-  var done = document.getElementById('msg-done'), st = document.getElementById('msg-status'),
-      send = document.getElementById('msg-send'), cancel = document.getElementById('msg-cancel');
-  var FALLBACK = 'That did not send. Please email support@martinapps.dev instead.';
-  function show(on) {
-    f.hidden = !on; open.setAttribute('aria-expanded', on);
-    if (on) { done.hidden = true; f.elements.email.focus(); } else { open.focus(); }
-  }
-  open.hidden = false;
-  open.addEventListener('click', function () { show(f.hidden); });
-  cancel.addEventListener('click', function () { show(false); });
-  // While a message is in flight nothing else can be pressed, so a late answer cannot land on a changed form.
-  function busy(on) { send.disabled = cancel.disabled = open.disabled = on; send.textContent = on ? 'Sending' : 'Send message'; }
-  f.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var email = f.elements.email.value.trim(), message = f.elements.message.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { st.textContent = 'Please check your email address.'; f.elements.email.focus(); return; }
-    if (message.length < 10) { st.textContent = 'Please write a little more so we can help.'; f.elements.message.focus(); return; }
-    busy(true); st.textContent = '';
-    // Give up after 20 seconds so a stalled connection ends in the email fallback, not a stuck button.
-    var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);
-    fetch(f.getAttribute('data-endpoint'), {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl ? ctl.signal : undefined,
-      body: JSON.stringify({ email: email, app: f.elements.app.value, message: message, website: f.elements.website.value })
-    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok && j && j.ok, error: j && j.error }; }); })
-      .then(function (r) {
-        if (!r.ok) { st.textContent = r.error || FALLBACK; return; }
-        f.reset(); f.hidden = true; open.setAttribute('aria-expanded', 'false'); done.hidden = false; done.focus();
-      })
-      .catch(function () { st.textContent = FALLBACK; })
-      .then(function () { clearTimeout(timer); busy(false); });
-  });
-})();
 </script>
+<script defer src="/assets/msg-form.js"></script>
 <script defer src="/assets/holiday.js"></script><script defer src="/assets/builder.js"></script>
 <script type="module" src="/assets/search.js"></script>
 </body>

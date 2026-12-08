@@ -2,7 +2,7 @@
 // Runs the Worker's fetch handler against a fake email binding. No network, no Cloudflare.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import worker, { validate, buildEmail, FROM } from "./worker.mjs";
+import worker, { validate, buildEmail, FROM, APPS } from "./worker.mjs";
 
 const ORIGIN = "https://martinapps.dev";
 const GOOD = { email: "pat@example.com", name: "Pat", app: "Wilderness", message: "The knots page will not open on my phone.", website: "" };
@@ -115,4 +115,21 @@ test("a send failure or missing setup tells the visitor to email, and leaks noth
   assert.doesNotMatch(body, /owner@example\.net|E_RECIPIENT/);
   const unset = await worker.fetch(post(GOOD), { EMAIL: undefined, CONTACT_TO: undefined });
   assert.equal(unset.status, 500);
+});
+
+test("every topic in the Support and Contact forms is on the allowed list (so none is emailed as General by mistake)", async () => {
+  const { readFileSync } = await import("node:fs");
+  for (const page of ["../support/index.html", "../contact/index.html"]) {
+    const html = readFileSync(new URL(page, import.meta.url), "utf8");
+    const sel = html.match(/<select id="mf-app"[\s\S]*?<\/select>/);
+    assert.ok(sel, page + " has the topic dropdown");
+    const values = [...sel[0].matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
+    assert.ok(values.length >= 10, page + " lists its topics");
+    for (const v of values) assert.ok(APPS.includes(v), page + ": " + v + " is not on the worker's list");
+  }
+});
+
+test("an engineering topic becomes the subject", () => {
+  const v = validate({ ...GOOD, app: "Kudzu control" });
+  assert.equal(v.value.app, "Kudzu control");
 });

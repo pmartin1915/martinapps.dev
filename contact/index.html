@@ -55,13 +55,31 @@
     <article class="contact-card">
       <h2 id="collaboration-and-research">Collaboration and research</h2>
       <p>Universities, funders, clinicians and businesses interested in our apps, engineering projects or research.</p>
-      <a class="btn btn-primary" href="mailto:support@martinapps.dev?subject=Collaboration%20inquiry" aria-label="Email us about collaboration and research">Email us</a>
+      <a class="btn btn-primary" href="/contact/?about=Working%20together#message" aria-label="Write to us about collaboration and research">Write to us</a>
     </article>
     <article class="contact-card">
       <h2 id="general-and-press">General and press</h2>
       <p>Anything else.</p>
-      <a class="btn btn-primary" href="mailto:support@martinapps.dev?subject=General%20inquiry" aria-label="Email us about general or press inquiries">Email us</a>
+      <a class="btn btn-primary" href="/contact/?about=General#message" aria-label="Write to us about general or press inquiries">Write to us</a>
     </article>
+  </div>
+
+  <div class="panel help" id="message" style="margin-top:32px">
+    <div><h2 id="message-h">Write a message</h2><p>Pick what it is about and we will reply by email.</p></div>
+    <div class="help-actions"><a class="btn btn-primary" href="mailto:support@martinapps.dev">support@martinapps.dev</a><button type="button" class="btn btn-secondary" id="msg-open" aria-expanded="false" aria-controls="msg-form" hidden>Write a message</button></div>
+    <form class="msg-form" id="msg-form" data-endpoint="https://contact.martinapps.dev/" novalidate hidden>
+      <label for="mf-email">Your email, so we can reply</label>
+      <input id="mf-email" name="email" type="email" autocomplete="email" maxlength="200" required>
+      <label for="mf-app">What is it about?</label>
+      <select id="mf-app" name="app"><optgroup label="Apps"><option value="BoardBound">BoardBound</option><option value="Burn Wizard">Burn Wizard</option><option value="Wilderness">Wilderness Survival Companion</option><option value="Homestead Field Guide">Homestead Field Guide</option><option value="Scrollometer">Scrollometer</option><option value="Shortless">Shortless</option><option value="Tellfolk">Tellfolk</option><option value="Retold">Retold</option></optgroup><optgroup label="Engineering projects"><option value="Garden forecasting">Garden forecasting</option><option value="Small-flock health">Small-flock health</option><option value="Goat herd checks">Goat herd checks</option><option value="Kudzu control">Kudzu control</option><option value="Mushroom growing">Mushroom growing</option><option value="Small creek power">Small creek power</option><option value="Off-grid land">Off-grid land</option><option value="Natural air freshener">Natural air freshener</option></optgroup><optgroup label="Other"><option value="Research">Research</option><option value="Working together" selected>Working together</option><option value="General">Something else</option></optgroup></select>
+      <label for="mf-message">Your message</label>
+      <textarea id="mf-message" name="message" rows="6" maxlength="4000" required></textarea>
+      <div class="msg-trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <p class="msg-note">We use your email only to reply, and we keep the message only in our inbox. Please leave out patient or health details.</p>
+      <div class="help-actions"><button type="submit" class="btn btn-primary" id="msg-send">Send message</button><button type="button" class="btn btn-secondary" id="msg-cancel">Cancel</button></div>
+      <p class="msg-status" id="msg-status" role="status"></p>
+    </form>
+    <p class="msg-done" id="msg-done" tabindex="-1" hidden>Thank you. Your message is on its way, and we will reply by email.</p>
   </div>
 
   <div class="contact-details">
@@ -92,6 +110,7 @@
 })();
 </script>
 <script src="/assets/builder-lite.js" defer></script><script defer src="/assets/holiday.js"></script>
+<script defer src="/assets/msg-form.js"></script>
 <script type="module" src="/assets/search.js"></script>
 </body>
 </html>
