@@ -11,8 +11,8 @@ fetchable at martinapps.dev/ai/STATE.md. Keep this file free of anything not mea
   Perry's choices: header Apps, Engineering, Research, About, Support + teal Contact button + search box (desktop nav
   from 991 px; Menu below); new /contact/ (app help, collaboration and research, general); home leads with the company
   and the founder, with an Apps/Engineering/Research strip; flatter cards (12-16 px corners, light shadows), left-aligned
-  heroes, one type scale; education-only note above the store badges on BoardBound and Burn Wizard. Builder: footer road
-  and app-page scenes removed; kept the home logo build, the About photo scene, the Engineering waterwheel (in that
+  heroes, one type scale; education-only note above the store badges on BoardBound and Burn Wizard. Builder: app-page scenes removed (the home footer road was removed, then put back the same day at
+  Perry's request); kept the home logo build, the About photo scene, the Engineering waterwheel (in that
   page's footer), back-to-top and holiday dress. The footer-scene asset files remain in `assets/`, unused.
   **The home headline must keep a bowl letter where the hammer can drop into it** (the toss in `assets/builder.js`
   targets the headline's FIRST letter unless `data-hammer` names another): it starts with "Useful" for that reason.
