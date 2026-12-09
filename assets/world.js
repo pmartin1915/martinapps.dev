@@ -7,9 +7,9 @@
 (function () {
   var B = window.BuilderLite, g = document.getElementById('w-builder');
   if (!B || !g) return;
-  var X0 = +g.getAttribute('data-x0'), GY = +g.getAttribute('data-y'), K = +g.getAttribute('data-k');
+  var X0 = +g.getAttribute('data-x0'), GY = +g.getAttribute('data-y'), K = +g.getAttribute('data-k'), X1 = +g.getAttribute('data-x1');
   var who = B.create(g);
-  var CYC = 80, A = 20, N = 19, TC = .68, TW = N * TC, DIST = N * CYC * K;   // strides of 80 units, 19 of them, .68 s each
+  var CYC = 80, A = 20, N = X1 ? Math.max(1, Math.round((X1 - X0) / (CYC * K))) : 19, TC = .68, TW = N * TC, DIST = N * CYC * K;   // strides of 80 units, .68 s each, as many whole ones as reach the stop the scene asks for (data-x1)
   var T1 = 3, T2 = T1 + TW, T3 = T2 + 4.4, T4 = T3 + TW, LOOP = T4 + 1.2;   // door, walk out, campfire, walk home, door
   var STAND1 = { a: 7, f: 30 }, STAND2 = { a: -5, f: 26 }, UP = { a: 158, f: 18 };
 
@@ -62,6 +62,7 @@
       hf: [hip[0] + 2.2 * tc, hip[1]], hb: [hip[0] - 2.2 * tc, hip[1]], s1: [sh[0] - 1.5 * tc, sh[1]], s2: [sh[0] + 1.5 * tc, sh[1]],
       ff: [hu + fA[0], fA[1]], fb: [hu + fB[0], fB[1]], ffa: fA[2], fba: fB[2], A1: A1, A2: A2, bow: [-1, 0], shadow: 30, ground: 1.5 });
   }
+  draw.T = { T1: T1, T2: T2, T3: T3, T4: T4, LOOP: LOOP, N: N, K: K, X0: X0, stop: X0 + DIST };   // for the walk bench (brand/world/test/walk-bench.mjs)
   B.scenes.world = draw;
   var m = /[?&]worldT=([\d.]+)/.exec(location.search);
   if (m) { draw(parseFloat(m[1])); return; }
