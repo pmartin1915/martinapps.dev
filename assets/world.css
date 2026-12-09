@@ -4,8 +4,9 @@
 .wp-canvas { position: relative; }
 .wp-home-wrap { margin-top: 8px; margin-bottom: 40px; }
 .wp svg { display: block; width: 100%; height: auto; border-radius: inherit; }
-/* Phones: the picture keeps a readable size and pans sideways inside its frame. */
-@media (max-width: 760px) { .wp-frame { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; } .wp-canvas { width: 860px; } .wp-frame { border-radius: 16px; } .wp .cap { display: none; } }   /* phones: the frame clips; the names below carry the words */
+/* Phones: the picture shrinks to fit (a sideways-scrolling frame would be a scroll region a keyboard cannot reach); captions
+   are hidden there because tapping an object follows its link at once. */
+@media (max-width: 760px) { .wp-frame { border-radius: 16px; } .wp .cap { display: none; } }
 @media (prefers-reduced-motion: no-preference) { .wp .wo, .wp .ws { transition: opacity .45s ease, filter .45s ease, translate .45s cubic-bezier(.2,.7,.2,1); } }
 .wp .wo { cursor: pointer; outline: none; }
 .wp .wo .hit { fill: transparent; pointer-events: all; }
