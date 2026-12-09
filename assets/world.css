@@ -2,7 +2,10 @@
 .wp { position: relative; max-width: 1200px; margin: 0 auto; }
 .wp-frame { position: relative; border-radius: var(--r-card, 24px); background: linear-gradient(#F8F7F3, #F4F3F0 53.5%, #E9EEE3 53.5%, #E3EADB); box-shadow: var(--shadow-card); }
 .wp-canvas { position: relative; }
-.wp-home-wrap { margin-top: 8px; margin-bottom: 40px; }
+.wp-slot-home { margin-top: 8px; margin-bottom: 40px; }
+.wp-slot-about { margin-top: 8px; margin-bottom: 72px; }
+/* Phones: not shown on site pages for now (Perry 2026-12-08: it only works well on desktop). */
+@media (max-width: 760px) { .wp-slot { display: none; } }
 .wp svg { display: block; width: 100%; height: auto; border-radius: inherit; }
 /* Phones: the picture shrinks to fit (a sideways-scrolling frame would be a scroll region a keyboard cannot reach); captions
    are hidden there because tapping an object follows its link at once. */
