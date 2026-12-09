@@ -72,8 +72,8 @@
     /* he: falls in, stays out of sight, then drops out of the portal onto the stop */
     function sitDy(t) {
       if (t < 2.9) return 0;
-      if (t < 3.5) return fallDy(t) * 1.12;
-      if (t < 6.9) return 140;
+      if (t < 3.5) return fallDy(t) * 1.4;   // deep enough that a tall holiday hat is under the pavement too
+      if (t < 6.9) return 175;
       if (t < 7.5) { var u = (t - 6.9) / .6; return -175 * (1 - u * u); }
       return 0;
     }
