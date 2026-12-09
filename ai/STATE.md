@@ -7,7 +7,7 @@ fetchable at martinapps.dev/ai/STATE.md. Keep this file free of anything not mea
 
 ## Shipped
 
-- Research page 2026-12-08 (`e3db776`): built like Engineering. LLC groups Animal health and Trustworthy AI (cards open the
+- Research page 2026-12-08 (`e3db776`): built like Engineering. LLC groups Animal health and AI tools (cards open the
   message form with their topic); a separate "Founder's research" group (UAB brain tumor MRI study, OPG review, DNP project)
   is labeled as outside the LLC and is NOT clickable on purpose. Never present the UAB study as LLC research. Worker 456f3187.
 
