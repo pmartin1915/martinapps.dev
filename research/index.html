@@ -21,6 +21,25 @@
 <link rel="stylesheet" href="/assets/base.css">
 <link rel="stylesheet" href="/assets/theme-a.css">
 <link rel="stylesheet" href="/assets/extra.css">
+<style>
+.grp { display: flex; align-items: center; gap: 10px; font-size: 21px; margin: 32px 0 12px; }
+.grp svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.grp-animal { --g: #3E7B3A; } .grp-ai { --g: #2F6296; } .grp-founder { --g: #6B4C7A; }
+h3.grp { color: var(--g); }
+.grp-note { margin: -4px 0 12px; color: var(--ink-soft); font-size: 16px; }
+.projects { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.projects li { background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow-card); border-left: 5px solid var(--g); transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease; }
+.projects .proj { display: flex; flex-direction: column; height: 100%; padding: 16px 20px; color: inherit; text-decoration: none; border-radius: inherit; }
+.projects strong { display: block; font-size: 19px; }
+.projects span { color: var(--ink-soft); font-size: 16px; }
+.projects a.proj:focus-visible { outline: 3px solid var(--g); outline-offset: 3px; }
+.projects .proj-ask { margin-top: 10px; font-size: 15px; font-weight: 700; color: var(--g); opacity: 0; transform: translateX(-4px); transition: opacity .15s ease, transform .15s ease; }
+.projects .proj-ask span { color: inherit; font-size: inherit; }
+.projects li:not(.still):hover, .projects li:not(.still):focus-within { background: color-mix(in srgb, var(--g) 6%, var(--surface)); box-shadow: 0 8px 24px rgba(26,26,26,.10); transform: translateY(-2px); }
+.projects li:hover .proj-ask, .projects li:focus-within .proj-ask { opacity: 1; transform: none; }
+@media (hover: none), (pointer: coarse) { .projects .proj-ask { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .projects li, .projects .proj-ask { transition: none; } .projects li:hover, .projects li:focus-within { transform: none; } }
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -42,7 +61,7 @@
 
 <div class="wrap page-head" style="padding-top:48px">
   <h1>Research</h1>
-  <p>We study how to measure animal health on small farms, carefully enough that the numbers can be trusted.</p>
+  <p>We study how to measure things carefully enough that the numbers can be trusted: animal health on small farms, and AI tools that check their own work.</p>
 </div>
 <div class="wrap">
   <dl class="facts-strip">
@@ -51,13 +70,28 @@
     <div><dt class="fs-label">Led by</dt><dd>Perry H. Martin, DNP,&nbsp;RN,&nbsp;FNP-C</dd></div>
   </dl>
 </div>
+<section class="wrap section" style="padding-top:48px" aria-labelledby="projects-h">
+  <h2 id="projects-h">Projects</h2>
+  <p class="section-sub">Topic names only for now. We are not sharing methods yet, and nothing is for sale.</p>
+  <h3 class="grp grp-animal" id="animal-health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zm0 0l7-7"/></svg>Animal health</h3>
+  <ul class="projects" role="list">
+    <li class="grp-animal"><a class="proj" href="/contact/?about=Animal-health%20measurement#message"><strong>Animal-health measurement</strong><span>Routine health checks for small goat herds and backyard flocks.</span><span class="proj-ask">Write to us about it <span aria-hidden="true">&rarr;</span></span></a></li>
+  </ul>
+  <h3 class="grp grp-ai" id="trustworthy-ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Trustworthy AI</h3>
+  <ul class="projects" role="list">
+    <li class="grp-ai"><a class="proj" href="/contact/?about=AI%20that%20checks%20its%20own%20claims#message"><strong>AI that checks its own claims</strong><span>Every claim an AI tool produces is checked against its source before it is used.</span><span class="proj-ask">Write to us about it <span aria-hidden="true">&rarr;</span></span></a></li>
+    <li class="grp-ai"><a class="proj" href="/contact/?about=Contained%20local%20AI%20models#message"><strong>Contained local AI models</strong><span>Testing small AI models that run on our own computers, within strict limits.</span><span class="proj-ask">Write to us about it <span aria-hidden="true">&rarr;</span></span></a></li>
+  </ul>
+  <h3 class="grp grp-founder" id="founders-research"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6"/></svg>Founder&rsquo;s research</h3>
+  <p class="grp-note">Academic and clinical work by Perry H. Martin, outside Martin Apps LLC.</p>
+  <ul class="projects" role="list">
+    <li class="grp-founder still"><div class="proj"><strong>Brain tumor measurement on MRI</strong><span>Measuring optic pathway gliomas, a brain tumor in children with NF1, on MRI scans. Perry started the project and built its software; the study is run at the University of Alabama at Birmingham.</span></div></li>
+    <li class="grp-founder still"><div class="proj"><strong>Optic pathway glioma review</strong><span>A scoping review of the published methods for measuring the size of optic pathway gliomas in children with NF1.</span></div></li>
+    <li class="grp-founder still"><div class="proj"><strong>Pediatric psychiatric de-escalation</strong><span>Doctor of Nursing Practice project: a de-escalation protocol for a pediatric psychiatric emergency department.</span></div></li>
+  </ul>
+</section>
 <section class="wrap section" style="padding-top:48px">
   <div class="prose-page">
-    <section>
-      <h2 id="animal-health">Animal health measurement</h2>
-      <p>We study the routine health checks for small goat herds and backyard flocks listed on our <a href="/engineering/">Engineering</a> page.</p>
-      <p>The work is early: study design, simulation and small tests. We have no results to report yet, we are not sharing methods yet, and nothing is for sale.</p>
-    </section>
 
     <section>
       <h2 id="what-a-result-means">What a result means</h2>
@@ -91,7 +125,7 @@
 
     <section>
       <h2 id="talk-to-us">Talk to us</h2>
-      <p>If you keep goats or chickens, or you are a veterinarian or an animal scientist, and would like to talk about this work, write to support@martinapps.dev. Any conversation about methods happens under a short confidentiality agreement. Our hands-on projects are listed under <a href="/engineering/">Engineering</a>.</p>
+      <p>If you keep goats or chickens, or you are a veterinarian, an animal scientist or an AI researcher, and would like to talk about this work, write to support@martinapps.dev. Any conversation about methods happens under a short confidentiality agreement. Our hands-on projects are listed under <a href="/engineering/">Engineering</a>.</p>
       <a class="btn btn-primary" href="/contact/">Contact us</a>
     </section>
   </div>

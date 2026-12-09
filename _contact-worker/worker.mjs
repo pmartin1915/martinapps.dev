@@ -10,7 +10,8 @@
 export const ALLOWED_ORIGINS = ["https://martinapps.dev", "https://www.martinapps.dev"];
 export const APPS = ["General", "BoardBound", "Burn Wizard", "Wilderness", "Shortless", "Scrollometer", "Retold", "StoryCue", "Tellfolk",
   "Homestead Field Guide", "Garden forecasting", "Small-flock health", "Goat herd checks", "Kudzu control", "Mushroom growing",
-  "Small creek power", "Off-grid land", "Natural air freshener", "Research", "Working together"];   // the form's topics (support/ and contact/); a test checks every option is here
+  "Small creek power", "Off-grid land", "Natural air freshener", "Research", "Working together",
+  "Animal-health measurement", "AI that checks its own claims", "Contained local AI models"];   // the form's topics (support/ and contact/); a test checks every option is here
 export const FROM = "website@martinapps.dev";
 export const LIMITS = { bodyBytes: 20000, name: 100, email: 200, messageMin: 10, messageMax: 4000 };
 
