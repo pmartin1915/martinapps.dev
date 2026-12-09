@@ -12,7 +12,7 @@
     var bar = s.querySelector('#o-bar'), sit = s.querySelector('#o-sit'), th = s.querySelector('#o-th');
     if (!bar || !sit || !th || reduce) return;
     var NS = 'http://www.w3.org/2000/svg', G = 214, CX = 590, RX = 120, RY = 14, PIT_Y = G + 8, HX = 519, HY = 129, FX = 542;
-    var L = { x0: 470, x1: 710 }, T = 8.6, HOLD = 1.45, PX = 530, PY = 40, CLIPTOP = 62, ctx = null, running = false;
+    var L = { x0: 470, x1: 710 }, T = 8.6, HOLD = 1.45, PX = 530, PY = 40, CLIPTOP = 62, HATT = 7.3, ctx = null, running = false;
     function mk(n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
     function ss(u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
     function cl(u) { return Math.max(0, Math.min(1, u)); }
@@ -27,9 +27,10 @@
       var c = mk('g', { 'clip-path': 'url(#bonk-clip)' }), m = mk('g', {}, c), q = extra ? mk('g', {}, m) : m;
       el.parentNode.insertBefore(c, el); q.appendChild(el); return { c: c, m: m, q: q, el: el };
     }
+    function clipD(top) { return 'M-400 ' + top + 'H1400V600H-400Z M' + L.x0 + ' ' + (G + RY + 8) + 'H' + L.x1 + 'V600H' + L.x0 + 'Z'; }
     function setup() {
       var clip = mk('clipPath', { id: 'bonk-clip' }, defs());
-      mk('path', { 'clip-rule': 'evenodd', d: 'M-400 ' + CLIPTOP + 'H1400V600H-400Z M' + L.x0 + ' ' + (G + RY + 8) + 'H' + L.x1 + 'V600H' + L.x0 + 'Z' }, clip);
+      var cpath = mk('path', { 'clip-rule': 'evenodd', d: clipD(CLIPTOP) }, clip);
       var under = mk('g', {}), pit = mk('g', {}, under), over = mk('g', {}), i;
       bar.parentNode.insertBefore(under, bar);
       var crack = mk('path', { d: 'M910 ' + (G + 4) + ' l-70 10 l-44 -12 l-56 16 l-46 -9 l-40 12 l-34 -8 l-30 6 l-22 -7', fill: 'none', stroke: '#0E0E12', 'stroke-width': 3.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, under);
@@ -57,7 +58,7 @@
       mk('circle', { r: 6, fill: '#F5F2FF' }, flat);
       for (i = 0; i < 5; i++) sp.push(mk('path', { d: 'M0 -5 L1.5 -1.5 L5 0 L1.5 1.5 L0 5 L-1.5 1.5 L-5 0 L-1.5 -1.5Z', fill: '#FFF6C2', opacity: 0 }, over));
       s.appendChild(over);   // after every figure, so stars and dust are on top
-      return { under: under, pit: pit, crack: crack, len: len, branch: branch, over: over, tw: tw, bw: bw, sw: sw, stars: stars, rays: rays, puffs: puffs, P: P, hidden: shadowEls(), portal: portal, flat: flat, spin: spin, dash: dash, sp: sp };
+      return { under: under, pit: pit, crack: crack, len: len, branch: branch, over: over, tw: tw, bw: bw, sw: sw, stars: stars, rays: rays, puffs: puffs, P: P, hidden: shadowEls(), cpath: cpath, ctop: CLIPTOP, portal: portal, flat: flat, spin: spin, dash: dash, sp: sp };
     }
     function fallDy(t) { var u = (t - 2.9) / .6; return 125 * u * u; }
     /* the stop and the thermos: fall in with him, then the closing street spits them back up */
@@ -82,6 +83,8 @@
       if (t > 7.5) k = Math.exp(-(t - 7.5) * 6) * Math.cos((t - 7.5) * 20);
       var sway = t > .4 && t < 2.9 ? 2 * Math.sin(t * 5) * cl((t - .4) / .4) * (1 - cl((t - 2.5) / .4)) : 0;
       var tilt = t < 2.9 ? 0 : t < 3.5 ? 10 * ss((t - 2.9) / .3) : t < 6.9 ? 10 : t < 7.5 ? 10 + 350 * (1 - Math.pow(1 - (t - 6.9) / .6, 2)) : 0;
+      var top = t >= HATT ? PY - 22 : CLIPTOP;   // once he is through, raise the cut to the portal's top edge so a tall holiday hat is not sliced flat
+      if (top !== c.ctop) { c.ctop = top; c.cpath.setAttribute('d', clipD(top)); }
       var bm = 'translate(0 ' + barDy(t).toFixed(1) + ')', sm = 'translate(0 ' + sitDy(t).toFixed(1) + ')';
       c.tw.m.setAttribute('transform', bm); c.bw.m.setAttribute('transform', bm); c.sw.m.setAttribute('transform', sm);
       c.sw.q.setAttribute('transform', 'translate(' + FX + ' ' + G + ') rotate(' + (sway + tilt).toFixed(2) + ') scale(' + (1 + .08 * k).toFixed(3) + ' ' + (1 - .14 * k).toFixed(3) + ') translate(' + (-FX) + ' ' + (-G) + ')');

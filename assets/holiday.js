@@ -172,7 +172,8 @@
     thanksgiving: thanksgivingFooter,
     christmas: function (s) {
       beforeBar(s, tree(s, 722, 214));
-      var str = mk('g', { 'data-hd': 1 }, s);   // a lit string between the two standing cones
+      var str = mk('g', { 'data-hd': 1 }), bin = s.querySelector('#o-bin');   // a lit string between the two standing cones,
+      if (bin && bin.parentNode === s) s.insertBefore(str, bin); else s.appendChild(str);   // drawn behind the bin and the walker pushing it
       mk('path', { d: 'M273 169 Q330 200 387 167', fill: 'none', stroke: '#2F7D4A', 'stroke-width': 1.8 }, str);
       bulbs(str, [[291, 183], [310, 192], [330, 195], [350, 192], [369, 183]], ['#E8453C', '#F5C518', '#3C8DDE', '#7BD36B', '#F28AC0']);
       drift(s, rests(16, 215, 240).map(function (r) { return [r[0], r[1], FLAKE, '#FFFFFF', 1.1]; }), -230, 11);
