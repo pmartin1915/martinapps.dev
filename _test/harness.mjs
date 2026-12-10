@@ -22,7 +22,7 @@ const ROOT = path.resolve(path.dirname(THIS), '..');
 const RUNID = new Date().toISOString().slice(0, 19).replace(/[-:]/g, '') + 'Z' + Math.random().toString(16).slice(2, 6);
 const RUN = path.join(tmpdir(), 'martinapps-site-harness', RUNID);
 const COPY = path.join(RUN, 'copy');
-let RES = null, FIN = false;
+let RES = null, FIN = false, STOPPED = null, BADARG = null;
 
 // ---------- launcher ----------
 process.on('uncaughtException', (e) => finish(2, 'uncaught: ' + ((e && e.message) || e)));
@@ -34,7 +34,7 @@ for (let i = 0; i < args.length; i++) {
   else if (args[i] === '--with-worker') opt.withWorker = true;
   else if (args[i] === '--negative') opt.negative = true;
   else if (args[i] === '--ref' && args[i + 1]) opt.ref = args[++i];
-  else { console.error('unknown or incomplete argument: ' + args[i]); process.exit(2); }
+  else { BADARG = 'unknown or incomplete argument: ' + args[i]; break; }
 }
 mkdirSync(path.join(RUN, 'tmp'), { recursive: true });
 mkdirSync(path.join(RUN, 'shots'), { recursive: true });
@@ -52,6 +52,7 @@ RES = {
 writeRes();   // preliminary: overwritten on every exit path (normal, thrown, uncaught, timeout)
 console.log('run folder: ' + RUN);
 try {
+  if (BADARG) throw new Error(BADARG);
   const r = await main(opt);
   finish(r.code, r.reason);
 } catch (e) {
@@ -64,6 +65,8 @@ function finish(code, reason) {
   if (FIN) return; FIN = true;
   sweep();   // a browser sweep on every exit, normal or not
   RES ??= { scenarios: [] };
+  const bad = RES.scenarios.find((x) => x.outcome === 'fail');
+  if (bad && code !== 1) { reason = `${bad.name}: ${bad.reason}; then: ${reason}`; code = 1; }   // failure beats cannot-tell, also on timeout/exception paths
   RES.exit = code; RES.reason = reason; RES.finished = new Date().toISOString();
   writeRes();
   console.log('\nrun folder: ' + RUN);
@@ -154,15 +157,16 @@ export async function main(opt) {
     writeFileSync(qf, JSON.stringify(q, null, 2) + '\n');
   }
   await stepSearch(T);
-  await stepSupport(T);
-  await stepUnit(T);
-  await stepScore(T);
-  if (opt.withWorker) await stepWorker();
-  if (opt.full) await stepFull(TFULL);
+  if (!STOPPED) await stepSupport(T);
+  if (!STOPPED) await stepUnit(T);
+  if (!STOPPED) await stepScore(T);
+  if (opt.withWorker && !STOPPED) await stepWorker();
+  if (opt.full && !STOPPED) await stepFull(TFULL);
   sweep();
   const fails = RES.scenarios.filter((s) => s.outcome === 'fail');
   const unknowns = RES.scenarios.filter((s) => s.outcome === 'unknown');
-  if (fails.length) return { code: 1, reason: `${fails[0].name}: ${fails[0].reason}` };
+  if (fails.length) return { code: 1, reason: `${fails[0].name}: ${fails[0].reason}` + (STOPPED ? `; then ${STOPPED}` : '') };
+  if (STOPPED) return { code: 2, reason: STOPPED };
   if (unknowns.length) return { code: 2, reason: `${unknowns[0].name}: ${unknowns[0].reason}` };
   return { code: 0, reason: `all ${RES.scenarios.length} scenarios passed` };
 }
@@ -170,7 +174,7 @@ export async function main(opt) {
 async function stepSearch(T) {
   const dir = path.join(RUN, 'shots', 'search');
   const r = await runChild('search', ['_search/harness.mjs', '--shots', dir], T);
-  if (r.timedOut) { record('search', 'unknown', 'timeout', [r.log]); finish(2, 'timeout: search'); }
+  if (r.timedOut) { record('search', 'unknown', 'timeout', [r.log]); STOPPED = 'timeout: search'; return; }
   const pass = (r.stdout.match(/^PASS  /gm) || []).length, fail = (r.stdout.match(/^FAIL  /gm) || []).length;
   const need = 'PASS  Enter opens the selected answer itself (restore purchases -> BoardBound support FAQ)';
   const line = r.stdout.split('\n').find((l) => l.startsWith(need));
@@ -189,7 +193,7 @@ async function stepSupport(T) {
   const dir = path.join(RUN, 'shots', 'support');
   const r = await runChild('support-page', ['_test/site-check.mjs', '--only', '/boardbound/support.html', '--json', '--shots', dir], T);
   const shots = pngs(dir);
-  if (r.timedOut) { record('support-page', 'unknown', 'timeout', [r.log, ...shots]); finish(2, 'timeout: support-page'); }
+  if (r.timedOut) { record('support-page', 'unknown', 'timeout', [r.log, ...shots]); STOPPED = 'timeout: support-page'; return; }
   let j = null; try { j = JSON.parse(r.stdout); } catch {}
   const bad = ((j && j.findings) || []).filter((f) => f.kind !== 'note');
   let outcome, reason;
@@ -205,7 +209,7 @@ async function stepSupport(T) {
 async function stepUnit(T) {
   const r = await runChild('unit-tests', ['--test', '--test-reporter=tap',
     '_test/go-links.test.mjs', '_test/holiday.test.mjs', '_search/search.test.mjs', '_contact-worker/worker.test.mjs'], T);
-  if (r.timedOut) { record('unit-tests', 'unknown', 'timeout', [r.log]); finish(2, 'timeout: unit-tests'); }
+  if (r.timedOut) { record('unit-tests', 'unknown', 'timeout', [r.log]); STOPPED = 'timeout: unit-tests'; return; }
   const g = (re) => { const m = r.stdout.match(re); return m ? +m[1] : null; };
   const totals = { tests: g(/# tests (\d+)/), pass: g(/# pass (\d+)/), fail: g(/# fail (\d+)/) ?? 0 };
   let outcome, reason;
@@ -218,7 +222,7 @@ async function stepUnit(T) {
 
 async function stepScore(T) {
   const r = await runChild('score', ['_search/score.mjs'], T);
-  if (r.timedOut) { record('score', 'unknown', 'timeout', [r.log]); finish(2, 'timeout: score'); }
+  if (r.timedOut) { record('score', 'unknown', 'timeout', [r.log]); STOPPED = 'timeout: score'; return; }
   const m = r.stdout.match(/^== .*?: right page first (\d+)\/(\d+) \((\d+)%\), in top 3 (\d+)\/\d+/m);
   const meets = /frozen set: meets the bar/.test(r.stdout);
   RES.score = m ? { top1: +m[1], top3: +m[4], n: +m[2], bar: { top1: 68, top3: 73 }, meets_bar: meets } : null;
@@ -261,7 +265,7 @@ async function stepFull(T) {
   const dir = path.join(RUN, 'shots', 'full');
   const r = await runChild('full-site', ['_test/site-check.mjs', '--json', '--shots', dir], T);
   const art = [r.log, ...pngs(dir)];
-  if (r.timedOut) { record('full-site', 'unknown', 'timeout', art); finish(2, 'timeout: full-site'); }
+  if (r.timedOut) { record('full-site', 'unknown', 'timeout', art); STOPPED = 'timeout: full-site'; return; }
   let j = null; try { j = JSON.parse(r.stdout); } catch {}
   const bad = ((j && j.findings) || []).filter((f) => f.kind !== 'note');
   let outcome, reason;
