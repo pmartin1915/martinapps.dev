@@ -135,3 +135,20 @@ fetchable at martinapps.dev/ai/STATE.md. Keep this file free of anything not mea
   on the laptop (probably on perrypc). Open items: Burn Wizard's and Scrollometer's privacy policies live off this
   domain (netlify, github.io); no terms page except BoardBound's; no accessibility statement. BoardBound's age wording
   now matches its terms (18+, Perry 2026-11-23). Burn Wizard is "children and adults" everywhere (Perry 2026-11-23).
+
+## Harness
+
+- **Command:** `node _test/harness.mjs` (Node 24, Chrome or Edge installed, no `npm install`). Flags: `--full` (all pages, about 3 minutes),
+  `--with-worker` (fake-mail contact Worker, loopback, sends nothing), `--ref <git-ref>` (default `origin/main`), `--negative`.
+- **What it does:** `git archive` of the ref into a new run folder, then on that copy only: `_search/harness.mjs` (search dialog in headless
+  Chrome, includes "restore purchases -> BoardBound support FAQ"), `_test/site-check.mjs` on `/boardbound/support.html` at phone and desktop
+  width, `node --test` on the four test files, `_search/score.mjs`. Servers use a free port. Children get an allowlisted environment and
+  their TEMP set to the run folder.
+- **Output:** `<os tmp>/martinapps-site-harness/<run-id>/result.json` (commit, per-scenario outcome, quoted passed line, score), PNGs in
+  `shots/`, one log per step. Exit 0 pass, 1 a check failed, 2 could not tell. result.json is written on every exit path.
+- **Reports truthfully:** a red check is exit 1. At 82f8ff6 the stale-index test in `_search/search.test.mjs` fails (its hand edit no longer
+  changes the About page), so the harness exits 1 until that test is fixed in its own change.
+- **Timeout:** `MARTINAPPS_HARNESS_TIMEOUT_MS` (default 300000 per step, 900000 for `--full`). On expiry the child tree and any browser using the
+  run's profile folder are killed, exit 2, reason "timeout".
+- **Negative run:** `--negative` plants wrong expected answers in the copy's `_search/queries.json`; expect exit 1 (score below the bar).
+- **Does not cover:** `--live`, Worker deploy, Cloudflare, the deployed site, anything in `ai/`. It never opens or edits the live checkout.
