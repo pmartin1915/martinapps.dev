@@ -130,7 +130,10 @@ test('the stale-index check catches a hand edit, a new page and a page turned no
     return (async () => {
       await rebuild(); assert.equal(fresh(), true);
       const f = path.join(tmp, 'about/index.html');
-      writeFileSync(f, readFileSync(f, 'utf8').replace('What we believe', 'What we think'));
+      // edit the page's first h2, whatever it says today (a fixed phrase went stale when the About copy changed on 12-08)
+      const before = readFileSync(f, 'utf8'), after = before.replace(/(<h2[^>]*>)([^<]+)/, '$1$2 (edited)');
+      assert.notEqual(after, before, 'the hand edit must change the page');
+      writeFileSync(f, after);
       assert.equal(fresh(), false, 'hand edit');
       await rebuild(); assert.equal(fresh(), true);
       cpSync(path.join(tmp, 'about'), path.join(tmp, 'about2'), { recursive: true });
