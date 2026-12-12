@@ -347,7 +347,7 @@
   // conical flask slowly fills for as long as the page is open. Everything is a pure function of time. Reduced motion: the still.
   // Now and then (about one play in five) the tap is one too many: the still blows apart (flash, smoke, shards, the cork flies,
   // a puddle; the burner carries on). He jumps back, looks at the mess, rubs his neck, glances round, kicks a shard out of sight
-  // and speed-walks off (blowScene's guilty mode). ?lab=boom / ?lab=calm force one; reduced motion and ?eyes=1 always get calm.
+  // and speed-walks off (blowScene's guilty mode). ?lab=boom / ?lab=calm force one (even under reduced motion, which then shows the aftermath still); otherwise reduced motion and ?eyes=1 get calm.
   function research(svg) {
     var CC = 'currentColor', FX = 259, FY = 72, FR = 13, CA = 27 * Math.PI / 180, C0 = [270, 46], CLEN = 66;
     var OUT = [C0[0] + CLEN * Math.cos(CA), C0[1] + CLEN * Math.sin(CA)];   // where the drip leaves the condenser
