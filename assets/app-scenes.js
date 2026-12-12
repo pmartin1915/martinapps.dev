@@ -251,7 +251,9 @@
   var BLOW_HIT = 4.55, BLOW_TD = 8.2;
   function blowScene(svg, o) {
     stage(svg);
-    var HIT = BLOW_HIT, TD = BLOW_TD, TAP = o.TAP;
+    // o.guilty: the prop broke. He jumps back, looks at the mess, rubs his neck, glances round, kicks a bit of it away and leaves
+    // early on a faster clock (a speed walk). Off, every added term below is zero and the scene is the plain one.
+    var HIT = BLOW_HIT, GU = !!o.guilty, TD = GU ? 7.6 : BLOW_TD, TAP = o.TAP, FAST = GU ? 1.7 : 1;
     var g = B.el('g', { transform: 'scale(' + K + ')' }, svg), who = B.create(g), f = { g: g, who: who };   // behind the prop
     var hammer = who.behind(B.el('g', {})), hh = B.el('line', { stroke: '#7A5A2E', 'stroke-width': 4, 'stroke-linecap': 'round' }, hammer), hd = B.el('rect', { x: -3.5, y: -10, width: 7, height: 20, rx: 2, fill: '#555' }, hammer);
     var update = o.prop(svg);
@@ -274,31 +276,33 @@
     var HX = 208, N = 5, u1 = HX / K, u0 = u1 - N * CYC, TW = N / WALKHZ;
     function draw(t) {
       update(t);
-      var wo = off(t, TD, u1);
+      var tt = t > TD ? TD + (t - TD) * FAST : t, wo = off(tt, TD, u1);
       if (wo && wo.gone) { fig(f, wo, u1); spark.setAttribute('opacity', 0); return; }   // he has left: only the prop moves
       var w = wo ? wo.w : walk(t, u0, u1, N), hip, fa, fb, hit = t < HIT - .01 ? 0 : spikeNear(t, HIT, .1), bob = 0;   // the spark only from contact on
-      var near = B.win(t, HIT - .3, HIT - .03, HIT + .03, HIT + .45), watch = B.win(t, 5.0, 5.5, 7.0, 7.5);
+      var near = B.win(t, HIT - .3, HIT - .03, HIT + .03, HIT + .45), watch = GU ? 0 : B.win(t, 5.0, 5.5, 7.0, 7.5);
+      var recoil = GU ? B.win(t, 4.58, 4.72, 4.95, 5.4) : 0, down = GU ? B.win(t, 5.2, 5.6, 6.9, 7.4) : 0, glance = GU ? B.win(t, 5.85, 6.0, 6.2, 6.35) : 0, kick = GU ? B.win(t, 6.4, 6.58, 6.64, 6.9) : 0;
       if (w) { hip = w.hu; fa = w.fa; fb = w.fb; bob = w.bob; }
       else {
         hip = u1; var c = B.ease((t - TW) / CLOSE);
-        fa = [u1 + A, gy]; fb = [B.lerp(u1 - A, u1 - 4, c), gy - 7 * Math.sin(Math.PI * Math.min(c, 1))];
+        fa = GU ? [u1 + A + 26 * kick, gy - 14 * kick] : [u1 + A, gy]; fb = [B.lerp(u1 - A, u1 - 4, c), gy - 7 * Math.sin(Math.PI * Math.min(c, 1))];
       }
-      var lean = 4 * near - 1.2 * hit - 2 * watch;   // into the blow, then he leans back to look
+      var lean = 4 * near - 1.2 * hit - 2 * watch - (GU ? 5 * recoil + 1.5 * down - 1.5 * kick : 0);   // into the blow, then he leans back to look
       var hp = [hip + lean * .5, gy - 67 + bob + 1.5 * near], sh = [hp[0] + 3 + lean + (w ? 1 : 0), hp[1] - 50 + (w ? .4 * Math.cos(4 * Math.PI * w.p) : 0)];
-      var hc = [sh[0] + 6 + .8 * near - 1.5 * watch, sh[1] - 11 + 1.5 * hit - .65 * bob];
+      var hc = [sh[0] + 6 + .8 * near - 1.5 * watch + (GU ? 1.5 * down - 2 * glance : 0), sh[1] - 11 + 1.5 * hit - .65 * bob + (GU ? 2 * down : 0)];
       var sa = [sh[0] - 1, sh[1] + 2], tw = twist(w, hp, sa), A1, A2;
       if (w) { A1 = B.swing(w.p, 16); A2 = carry(B.swing(w.p + .5, 16)); }
       if (wo) {   // turning and walking off: from the standing arms into the walking swing
-        var sw = B.ease((t - TD) / (TURN + .35)), q = w ? w.p : 0;
+        var sw = B.ease((tt - TD) / (TURN + .35)), q = w ? w.p : 0;
         A1 = B.mixA(FREE, B.swing(q, 16), sw); A2 = B.mixA(REST, carry(B.swing(q + .5, 16)), sw);
       } else if (!w) {
         var cl = B.ease((t - TW) / CLOSE), W1 = B.swing(N, 16), W2 = carry(B.swing(N + .5, 16));
         A2 = B.mixA(W2, hammerArm(t, sa, [TAP[0] / K, TAP[1] / K]), cl);
         A1 = B.mixA(W1, { a: 16 - 6 * near, f: 46 + 12 * near }, cl);   // the free arm stays a little forward (visible), braced for the blow
         A1 = B.mixA(A1, FREE, B.ease((t - 5.4) / .5));
-        A1 = B.mixA(A1, B.solve(sa, [hc[0] + 20, hc[1] - 6]), B.win(t, 6.6, 7.2, 7.5, 8.05), 30, .8);   // hand to the brim
+        if (GU) A1 = B.mixA(A1, B.solve(sa, [hc[0] - 3, hc[1] + 9]), B.win(t, 5.45, 5.8, 6.25, 6.55), 30, .8);   // a sheepish rub of the back of his neck
+        else A1 = B.mixA(A1, B.solve(sa, [hc[0] + 20, hc[1] - 6]), B.win(t, 6.6, 7.2, 7.5, 8.05), 30, .8);   // hand to the brim
       }
-      var tilt = (w ? 2 * Math.sin(4 * Math.PI * w.p) : 0) + 3 * near - 10 * watch + 5 * B.win(t, 7.3, 7.55, 7.7, 8.0);   // looks up at what he started, a nod with the hat tip
+      var tilt = (w ? 2 * Math.sin(4 * Math.PI * w.p) : 0) + 3 * near - 10 * watch + (GU ? 9 * down - 14 * glance - 6 * recoil : 5 * B.win(t, 7.3, 7.55, 7.7, 8.0));   // looks up at what he started, a nod with the hat tip
       var P = { hip: hp, sh: sh, sa: sa, head: hc, tilt: tilt, ff: fa, fb: fb, A1: A1, A2: A2, bow: [-2 - near, 0], shadow: 30, ground: gy + 2, shadowX: hip };
       for (var n in tw) if (n !== 's1' && n !== 's2' || w) P[n] = tw[n];
       var r = who.pose(P), G = B.grip(r.k2, HL, GRIP);
@@ -307,7 +311,7 @@
       fig(f, wo, u1);
       spark.setAttribute('transform', 'translate(' + TAP[0].toFixed(1) + ' ' + (TAP[1] - 2).toFixed(1) + ') scale(' + (hit * 1.2) + ')'); spark.setAttribute('opacity', hit > 0 ? 1 : 0);
     }
-    return { draw: draw, still: TD, end: TD + TURN + offN(u1) / WALKHZ + .2, spin: true };
+    return { draw: draw, still: TD, end: TD + (TURN + offN(u1) / WALKHZ + .2) / FAST, spin: true };
   }
 
   // ------------------------------------------------------------------ Engineering: he knocks a stuck waterwheel loose
@@ -341,6 +345,9 @@
   // A glass still in currentColor (the page's founder purple): a round flask on a ring over a burner, a side arm into a slanted
   // condenser, a conical flask catching the drip. One tap on the cork: the flask starts to bubble, the condenser drips, and the
   // conical flask slowly fills for as long as the page is open. Everything is a pure function of time. Reduced motion: the still.
+  // Now and then (about one play in five) the tap is one too many: the still blows apart (flash, smoke, shards, the cork flies,
+  // a puddle; the burner carries on). He jumps back, looks at the mess, rubs his neck, glances round, kicks a shard out of sight
+  // and speed-walks off (blowScene's guilty mode). ?lab=boom / ?lab=calm force one; reduced motion and ?eyes=1 always get calm.
   function research(svg) {
     var CC = 'currentColor', FX = 259, FY = 72, FR = 13, CA = 27 * Math.PI / 180, C0 = [270, 46], CLEN = 66;
     var OUT = [C0[0] + CLEN * Math.cos(CA), C0[1] + CLEN * Math.sin(CA)];   // where the drip leaves the condenser
@@ -349,24 +356,28 @@
     function pt(p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }
     var NECK = [325, 333, 79, 88], BASE = [316.5, 341.5, 106.5];   // the conical flask: neck x0, x1, top, shoulder; base x0, x1, y
     function side(y) { var k = (y - NECK[3]) / (BASE[2] - NECK[3]); return [NECK[0] + (BASE[0] - NECK[0]) * k, NECK[1] + (BASE[1] - NECK[1]) * k]; }
-    return blowScene(svg, { TAP: TAP, prop: function (svg) {
-      var line = { stroke: CC, 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, glass = { fill: '#fff', 'fill-opacity': .75, stroke: CC, 'stroke-width': 2.2, 'stroke-linejoin': 'round' };
-      function el(tag, a, base) { var o = {}, k; for (k in base || {}) o[k] = base[k]; for (k in a) o[k] = a[k]; return B.el(tag, o, svg); }
-      // the burner and its flame, under a ring on a tripod
+    var q = /[?&]lab=(boom|calm)/.exec(location.search), quiet = /[?&]eyes=1/.test(location.search) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var BOOM = q ? q[1] === 'boom' : !quiet && Math.random() < .2;
+    return blowScene(svg, { TAP: TAP, guilty: BOOM, prop: function (svg) {
+      var line = { stroke: CC, 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, GL = { fill: '#fff', 'fill-opacity': .75, stroke: CC, 'stroke-width': 2.2, 'stroke-linejoin': 'round' };
+      var par = svg;
+      function el(tag, a, base) { var o = {}, k; for (k in base || {}) o[k] = base[k]; for (k in a) o[k] = a[k]; return B.el(tag, o, par); }
+      // the burner and its flame, under a ring on a tripod (these survive the bang)
       var flame = el('path', { d: 'M0 0 C-3 -2 -2.5 -5 0 -9 C2.5 -5 3 -2 0 0 Z', fill: '#F5B800' });
       el('rect', { x: FX - 2.5, y: 95, width: 5, height: 9, fill: CC });
       el('rect', { x: FX - 8, y: 104, width: 16, height: 4, rx: 1.5, fill: CC });
       el('path', { d: 'M' + (FX - 12) + ' 108 L' + (FX - 8) + ' 87 M' + (FX + 12) + ' 108 L' + (FX + 8) + ' 87 M' + (FX - 10) + ' 87 H' + (FX + 10), fill: 'none' }, line);
+      var still = par = B.el('g', {}, svg);   // all the glass, in one group so the bang can take it away
       // the condenser: a water jacket round an inner tube, with the hose stubs; then the side arm and the round flask over it
       el('line', { x1: C0[0], y1: C0[1], x2: OUT[0], y2: OUT[1], fill: 'none' }, line);
       var j0 = along(7, -5), j1 = along(57, -5), j2 = along(57, 5), j3 = along(7, 5);
-      el('path', { d: 'M' + pt(j0) + ' L' + pt(j1) + ' L' + pt(j2) + ' L' + pt(j3) + ' Z' }, glass);
+      el('path', { d: 'M' + pt(j0) + ' L' + pt(j1) + ' L' + pt(j2) + ' L' + pt(j3) + ' Z' }, GL);
       el('line', { x1: along(7, 0)[0], y1: along(7, 0)[1], x2: along(57, 0)[0], y2: along(57, 0)[1], 'stroke-opacity': .55 }, line);
       el('path', { d: 'M' + pt(along(13, 5)) + ' L' + pt(along(13, 10)) + ' M' + pt(along(51, -5)) + ' L' + pt(along(51, -10)), fill: 'none' }, line);
       el('path', { d: 'M' + (FX + 3) + ' 46 H' + C0[0], fill: 'none' }, line);
       var hw = Math.sqrt(FR * FR - 9), ny = (FY - hw).toFixed(2);   // hw: half the body's width 3 off its centre, so the 6-wide neck meets it at ny
-      el('path', { d: 'M' + (FX - 3) + ' ' + ny + ' V40 H' + (FX + 3) + ' V' + ny + ' A' + FR + ' ' + FR + ' 0 1 1 ' + (FX - 3) + ' ' + ny + ' Z' }, glass);
-      el('path', { d: 'M' + (FX - hw).toFixed(2) + ' ' + (FY + 3) + ' A' + FR + ' ' + FR + ' 0 0 0 ' + (FX + hw).toFixed(2) + ' ' + (FY + 3) + ' Z', fill: CC, 'fill-opacity': .35 });
+      el('path', { d: 'M' + (FX - 3) + ' ' + ny + ' V40 H' + (FX + 3) + ' V' + ny + ' A' + FR + ' ' + FR + ' 0 1 1 ' + (FX - 3) + ' ' + ny + ' Z' }, GL);
+      el('path', { d: 'M' + (FX - hw).toFixed(2) + ' ' + (FY + 3) + ' A' + FR + ' ' + FR + ' 0 0 0 ' + (FX + hw).toFixed(2) + ' ' + (FY + 3) + ' Z', fill: CC, 'fill-opacity': .35 });   // the liquid below FY + 3
       var bubbles = [];
       for (var i = 0; i < 4; i++) bubbles.push(el('circle', { r: 1, fill: '#fff', stroke: CC, 'stroke-width': .8, opacity: 0 }));
       el('rect', { x: FX - 4, y: 34, width: 8, height: 7, rx: 1.5, fill: '#7A5A2E' });   // the cork he taps
@@ -375,9 +386,8 @@
       el('path', { d: 'M' + NECK[0] + ' ' + NECK[2] + ' V' + NECK[3] + ' L' + BASE[0] + ' ' + BASE[2] + ' Q' + (BASE[0] - .5) + ' 108 ' + (BASE[0] + 2) + ' 108 H' + (BASE[1] - 2) + ' Q' + (BASE[1] + .5) + ' 108 ' + BASE[1] + ' ' + BASE[2] + ' L' + NECK[1] + ' ' + NECK[3] + ' V' + NECK[2], fill: 'none' }, line);
       var drop = el('circle', { r: 1.6, fill: CC, opacity: 0 });
       var X = [-6, 3, -1, 6], PER = .8, LAG = 1.2;
-      return function (t) {
-        var s = t - BLOW_HIT, on = s > 0 ? B.ease(s / 1.2) : 0;
-        flame.setAttribute('transform', 'translate(' + FX + ' 95) scale(' + (1 + .08 * Math.sin(11 * t)).toFixed(3) + ' ' + (1 + .15 * Math.sin(7 * t) + .25 * on).toFixed(3) + ')');
+      function calm(t, s) {
+        var on = s > 0 ? B.ease(s / 1.2) : 0;
         for (var i = 0; i < 4; i++) {   // bubbles rise through the liquid once it is going
           var p = s * 1.3 + i * .25; p -= Math.floor(p);
           bubbles[i].setAttribute('cx', (FX + X[i] + .8 * Math.sin(9 * p + i)).toFixed(1)); bubbles[i].setAttribute('cy', (FY + 12 - 9 * p).toFixed(1));
@@ -390,6 +400,54 @@
         if (u < .45) { var k = u / .45; drop.setAttribute('cx', OUT[0].toFixed(1)); drop.setAttribute('cy', (OUT[1] + 1.5 + (lvl - OUT[1] - 1.5) * k * k).toFixed(1)); drop.setAttribute('r', 1.6); }
         else { drop.setAttribute('cx', OUT[0].toFixed(1)); drop.setAttribute('cy', (OUT[1] + 1.5).toFixed(1)); drop.setAttribute('r', (1.6 * (u - .45) / .55).toFixed(2)); }   // the next drop forms at the tip
         drop.setAttribute('opacity', 1);
+      }
+      function flicker(t, on) { flame.setAttribute('transform', 'translate(' + FX + ' 95) scale(' + (1 + .08 * Math.sin(11 * t)).toFixed(3) + ' ' + (1 + .15 * Math.sin(7 * t) + .25 * on).toFixed(3) + ')'); }
+      if (!BOOM) return function (t) { var s = t - BLOW_HIT; flicker(t, s > 0 ? B.ease(s / 1.2) : 0); calm(t, s); };
+
+      // ---- the bang. Every piece flies on a fixed path (seeded, so every play of it looks the same), skids a little and stops.
+      par = B.el('g', { visibility: 'hidden' }, svg);
+      var fx = par, GR = 420, GROUND = GY - 1.5, KT = 6.6, R = 11;
+      function rnd() { R = (R * 16807) % 2147483647; return R / 2147483647; }
+      function fly(o, tau) {   // [x, y, turn] at tau seconds after the bang
+        var tl = (-o.vy + Math.sqrt(o.vy * o.vy + 2 * GR * (GROUND - o.y))) / GR;
+        if (tau < tl) return [o.x + o.vx * tau, o.y + o.vy * tau + .5 * GR * tau * tau, o.w * tau];
+        return [o.x + o.vx * tl + o.vx * .12 * (1 - Math.exp(-(tau - tl) / .12)), GROUND, o.w * tl];
+      }
+      var puddle = el('ellipse', { cx: FX + 6, cy: GY, rx: 0, ry: 2.2, fill: CC, 'fill-opacity': .3 });
+      var SRC = [[FX + 3, 70], [FX - 7, 64], [FX + 8, 76], [FX, 82], [FX - 1, 50], along(14, 0), along(30, 3), along(44, -3), along(56, 0), [329, 84], [321, 100], [337, 98]];
+      var shards = SRC.map(function (p) {
+        var s = 2.4 + 2.4 * rnd(), o = { x: p[0], y: p[1], vx: -30 + 130 * rnd(), vy: -160 + 100 * rnd(), w: 700 * (rnd() - .5) };
+        o.el = el('path', { d: 'M0 ' + (-s).toFixed(1) + ' L' + s.toFixed(1) + ' ' + (.7 * s).toFixed(1) + ' L' + (-.8 * s).toFixed(1) + ' ' + (.5 * s).toFixed(1) + ' Z', fill: '#fff', stroke: CC, 'stroke-width': 1.3, 'stroke-linejoin': 'round' });
+        return o;
+      });
+      shards[0].vx = -42; shards[0].vy = -60;   // the one that lands by his front foot: he kicks it at KT
+      var splash = [];
+      for (i = 0; i < 6; i++) splash.push({ x: FX + 4 * (rnd() - .5), y: 72, vx: 120 * (rnd() - .5), vy: -120 + 60 * rnd(), w: 0, el: el('circle', { r: 1.5, fill: CC, 'fill-opacity': .6 }) });
+      var cork = { x: FX, y: 37, vx: 40, vy: -170, w: 900, el: el('rect', { x: -4, y: -3.5, width: 8, height: 7, rx: 1.5, fill: '#7A5A2E' }) };
+      var flash = el('circle', { cx: FX + 14, cy: 58, r: 0, fill: '#F5B800', opacity: 0 });
+      var smoke = [];
+      for (i = 0; i < 5; i++) smoke.push({ x: FX + 4 + 34 * (rnd() - .3), y: 52 + 22 * rnd(), el: el('circle', { r: 0, fill: '#9A9A9A', opacity: 0 }) });
+      function place(o, p) { o.el.setAttribute('transform', 'translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ') rotate(' + p[2].toFixed(0) + ')'); }
+      return function (t) {
+        var s = t - BLOW_HIT;
+        flicker(t, 0);
+        if (s < 0) { still.setAttribute('visibility', 'visible'); fx.setAttribute('visibility', 'hidden'); calm(t, s); return; }
+        still.setAttribute('visibility', 'hidden'); fx.setAttribute('visibility', 'visible');
+        shards.forEach(function (o, i) {
+          var p = fly(o, s);
+          if (i === 0 && t > KT) { var k = 1 - Math.exp(-(t - KT) / .3); p[0] += 60 * k; p[1] -= 6 * Math.sin(Math.PI * Math.min((t - KT) / .35, 1)); p[2] += 540 * k; }   // kicked away to the right
+          place(o, p);
+        });
+        place(cork, fly(cork, s));
+        splash.forEach(function (o) { var p = fly(o, s); place(o, p); o.el.setAttribute('visibility', p[1] < GROUND ? 'visible' : 'hidden'); });
+        puddle.setAttribute('rx', (24 * B.ease((s - .3) / .7)).toFixed(1));
+        var f = Math.max(0, 1 - s / .22);
+        flash.setAttribute('r', (8 + 34 * (1 - f)).toFixed(1)); flash.setAttribute('opacity', (.85 * f).toFixed(2));
+        smoke.forEach(function (o, i) {
+          var u = Math.max(0, s - .04 * i);
+          o.el.setAttribute('cx', (o.x + 6 * u).toFixed(1)); o.el.setAttribute('cy', (o.y - 14 * u).toFixed(1));
+          o.el.setAttribute('r', (5 + 13 * B.ease(u / 1.2)).toFixed(1)); o.el.setAttribute('opacity', (.5 * Math.max(0, 1 - u / 1.8)).toFixed(2));
+        });
       };
     } });
   }
