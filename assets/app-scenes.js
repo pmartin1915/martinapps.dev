@@ -243,34 +243,19 @@
     return { draw: draw, still: TD, end: TD + TURN + offN(u1) / WALKHZ + .2 };
   }
 
-  // ------------------------------------------------------------------ Engineering: he knocks a stuck waterwheel loose
-  // The wheel is the Engineering mark, drawn solid in currentColor (the page's blue). One overhand blow on a paddle: the wheel
-  // lurches, nearly stops, then keeps turning slowly for as long as the page is open (s.spin). He watches it, tips his hat and
-  // walks off the way he came. Arms are joint angles (fk/solve/mixA, as on the About page): the hammer is in the far hand, so the
-  // raised arm passes behind his head. Reduced motion: the finished still, wheel at rest.
-  function engineering(svg) {
+  // ------------------------------------------------------------------ the footer beat shared by Engineering and Research
+  // He walks in, gives the prop one overhand blow at o.TAP (stage units), watches what it starts, tips his hat and walks off the
+  // way he came. o.prop(svg) draws the prop after the figure (so the prop is in front of him) and returns update(t), called every
+  // frame; it keeps running after he has gone (s.spin). Arms are joint angles (fk/solve/mixA, as on the About page): the hammer is in
+  // the far hand, so the raised arm passes behind his head. Reduced motion: the finished still.
+  var BLOW_HIT = 4.55, BLOW_TD = 8.2;
+  function blowScene(svg, o) {
     stage(svg);
-    var C = [300, 54], RO = 38, RI = 31, PR = 45, NP = 12, HIT = 4.55, TD = 8.2, WS = 20, TR = 2.6, KICK = 90, KR = 4, CC = 'currentColor';
-    var g = B.el('g', { transform: 'scale(' + K + ')' }, svg), who = B.create(g), f = { g: g, who: who };   // behind the wheel
+    var HIT = BLOW_HIT, TD = BLOW_TD, TAP = o.TAP;
+    var g = B.el('g', { transform: 'scale(' + K + ')' }, svg), who = B.create(g), f = { g: g, who: who };   // behind the prop
     var hammer = who.behind(B.el('g', {})), hh = B.el('line', { stroke: '#7A5A2E', 'stroke-width': 4, 'stroke-linecap': 'round' }, hammer), hd = B.el('rect', { x: -3.5, y: -10, width: 7, height: 20, rx: 2, fill: '#555' }, hammer);
-    var wheel = B.el('g', { transform: 'translate(' + C[0] + ' ' + C[1] + ')' }, svg), rot = B.el('g', {}, wheel);
-    for (var i = 0; i < NP; i++) B.el('rect', { x: RI, y: -4, width: PR - RI, height: 8, rx: 1.5, fill: CC, transform: 'rotate(' + (15 + 360 * i / NP) + ')' }, rot);   // paddles
-    B.el('circle', { r: (RO + RI) / 2, fill: 'none', stroke: CC, 'stroke-width': RO - RI + 1 }, rot);   // a solid rim
-    for (i = 0; i < 8; i++) { var s = i * Math.PI / 4; B.el('line', { x1: 7 * Math.cos(s), y1: 7 * Math.sin(s), x2: RI * Math.cos(s), y2: RI * Math.sin(s), stroke: CC, 'stroke-width': 2.8, 'stroke-linecap': 'round' }, rot); }
-    B.el('circle', { r: 8, fill: CC }, rot);
-    for (i = 0; i < 4; i++) { var b = i * Math.PI / 2 + Math.PI / 4; B.el('circle', { cx: 4.4 * Math.cos(b), cy: 4.4 * Math.sin(b), r: 1.1, fill: '#fff' }, rot); }
-    var stand = B.el('g', { stroke: CC, 'stroke-width': 3.6, 'stroke-linecap': 'round', fill: 'none' }, svg);   // the near A-frame, in front
-    B.el('path', { d: 'M' + (C[0] - 20) + ' ' + GY + ' L' + C[0] + ' ' + C[1] + ' L' + (C[0] + 20) + ' ' + GY + ' M' + (C[0] - 12.5) + ' 88 H' + (C[0] + 12.5) }, stand);
-    B.el('circle', { cx: C[0], cy: C[1], r: 3.2, fill: '#fff', 'stroke-width': 2 }, stand);
+    var update = o.prop(svg);
     var spark = B.el('path', { d: 'M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z', fill: '#F5B800', opacity: 0 }, svg);
-    // the struck paddle sits at 195 deg (left, a little up); the hammer comes down on its top face near the tip
-    var PA = 195 * Math.PI / 180, TAP = [C[0] + 41 * Math.cos(PA) + 4 * Math.cos(PA - Math.PI / 2), C[1] + 41 * Math.sin(PA) + 4 * Math.sin(PA - Math.PI / 2)];
-    // angle in degrees, negative = anticlockwise (the blow pushes the left side down): a decaying lurch plus a slow ramp to WS deg/s
-    function angle(t) {
-      var s = t - HIT; if (s <= 0) return 0;
-      var u = Math.min(s / TR, 1), ramp = s < TR ? TR * (u * u * u - u * u * u * u / 2) : TR / 2 + (s - TR);
-      return -(KICK / KR * (1 - Math.exp(-KR * s)) + WS * ramp);
-    }
     // the hammer arm, after about-frame.js: handle angle in deg from straight down (+ forward); a normal grip, head carried forward
     var H_HIT = 98, H_WIND = 205, GRIP = 1, HL = 19, FACE = 10, REST = { a: 14, f: 44, w: -20 };
     function handle(A, h) { A.w = h - (A.a + A.f) - GRIP * 90; A.w -= 360 * Math.round(A.w / 360); return A; }
@@ -288,9 +273,9 @@
     function carry(A) { A.w = REST.w; A.a += 6; A.f += 6; return A; }   // the far arm's walking swing, hammer held head forward
     var HX = 208, N = 5, u1 = HX / K, u0 = u1 - N * CYC, TW = N / WALKHZ;
     function draw(t) {
-      rot.setAttribute('transform', 'rotate(' + angle(t).toFixed(2) + ')');
+      update(t);
       var wo = off(t, TD, u1);
-      if (wo && wo.gone) { fig(f, wo, u1); spark.setAttribute('opacity', 0); return; }   // he has left: only the wheel moves
+      if (wo && wo.gone) { fig(f, wo, u1); spark.setAttribute('opacity', 0); return; }   // he has left: only the prop moves
       var w = wo ? wo.w : walk(t, u0, u1, N), hip, fa, fb, hit = t < HIT - .01 ? 0 : spikeNear(t, HIT, .1), bob = 0;   // the spark only from contact on
       var near = B.win(t, HIT - .3, HIT - .03, HIT + .03, HIT + .45), watch = B.win(t, 5.0, 5.5, 7.0, 7.5);
       if (w) { hip = w.hu; fa = w.fa; fb = w.fb; bob = w.bob; }
@@ -313,7 +298,7 @@
         A1 = B.mixA(A1, FREE, B.ease((t - 5.4) / .5));
         A1 = B.mixA(A1, B.solve(sa, [hc[0] + 20, hc[1] - 6]), B.win(t, 6.6, 7.2, 7.5, 8.05), 30, .8);   // hand to the brim
       }
-      var tilt = (w ? 2 * Math.sin(4 * Math.PI * w.p) : 0) + 3 * near - 10 * watch + 5 * B.win(t, 7.3, 7.55, 7.7, 8.0);   // looks up at the turning wheel, a nod with the hat tip
+      var tilt = (w ? 2 * Math.sin(4 * Math.PI * w.p) : 0) + 3 * near - 10 * watch + 5 * B.win(t, 7.3, 7.55, 7.7, 8.0);   // looks up at what he started, a nod with the hat tip
       var P = { hip: hp, sh: sh, sa: sa, head: hc, tilt: tilt, ff: fa, fb: fb, A1: A1, A2: A2, bow: [-2 - near, 0], shadow: 30, ground: gy + 2, shadowX: hip };
       for (var n in tw) if (n !== 's1' && n !== 's2' || w) P[n] = tw[n];
       var r = who.pose(P), G = B.grip(r.k2, HL, GRIP);
@@ -325,7 +310,91 @@
     return { draw: draw, still: TD, end: TD + TURN + offN(u1) / WALKHZ + .2, spin: true };
   }
 
-  var scenes = { wilderness: wilderness, shortless: shortless, scrollometer: scrollometer, engineering: engineering };
+  // ------------------------------------------------------------------ Engineering: he knocks a stuck waterwheel loose
+  // The wheel is the Engineering mark, drawn solid in currentColor (the page's blue). One overhand blow on a paddle: the wheel
+  // lurches, nearly stops, then keeps turning slowly for as long as the page is open. Reduced motion: the wheel at rest.
+  function engineering(svg) {
+    var C = [300, 54], RO = 38, RI = 31, PR = 45, NP = 12, WS = 20, TR = 2.6, KICK = 90, KR = 4, CC = 'currentColor';
+    // the struck paddle sits at 195 deg (left, a little up); the hammer comes down on its top face near the tip
+    var PA = 195 * Math.PI / 180, TAP = [C[0] + 41 * Math.cos(PA) + 4 * Math.cos(PA - Math.PI / 2), C[1] + 41 * Math.sin(PA) + 4 * Math.sin(PA - Math.PI / 2)];
+    // angle in degrees, negative = anticlockwise (the blow pushes the left side down): a decaying lurch plus a slow ramp to WS deg/s
+    function angle(t) {
+      var s = t - BLOW_HIT; if (s <= 0) return 0;
+      var u = Math.min(s / TR, 1), ramp = s < TR ? TR * (u * u * u - u * u * u * u / 2) : TR / 2 + (s - TR);
+      return -(KICK / KR * (1 - Math.exp(-KR * s)) + WS * ramp);
+    }
+    return blowScene(svg, { TAP: TAP, prop: function (svg) {
+      var wheel = B.el('g', { transform: 'translate(' + C[0] + ' ' + C[1] + ')' }, svg), rot = B.el('g', {}, wheel);
+      for (var i = 0; i < NP; i++) B.el('rect', { x: RI, y: -4, width: PR - RI, height: 8, rx: 1.5, fill: CC, transform: 'rotate(' + (15 + 360 * i / NP) + ')' }, rot);   // paddles
+      B.el('circle', { r: (RO + RI) / 2, fill: 'none', stroke: CC, 'stroke-width': RO - RI + 1 }, rot);   // a solid rim
+      for (i = 0; i < 8; i++) { var s = i * Math.PI / 4; B.el('line', { x1: 7 * Math.cos(s), y1: 7 * Math.sin(s), x2: RI * Math.cos(s), y2: RI * Math.sin(s), stroke: CC, 'stroke-width': 2.8, 'stroke-linecap': 'round' }, rot); }
+      B.el('circle', { r: 8, fill: CC }, rot);
+      for (i = 0; i < 4; i++) { var b = i * Math.PI / 2 + Math.PI / 4; B.el('circle', { cx: 4.4 * Math.cos(b), cy: 4.4 * Math.sin(b), r: 1.1, fill: '#fff' }, rot); }
+      var stand = B.el('g', { stroke: CC, 'stroke-width': 3.6, 'stroke-linecap': 'round', fill: 'none' }, svg);   // the near A-frame, in front
+      B.el('path', { d: 'M' + (C[0] - 20) + ' ' + GY + ' L' + C[0] + ' ' + C[1] + ' L' + (C[0] + 20) + ' ' + GY + ' M' + (C[0] - 12.5) + ' 88 H' + (C[0] + 12.5) }, stand);
+      B.el('circle', { cx: C[0], cy: C[1], r: 3.2, fill: '#fff', 'stroke-width': 2 }, stand);
+      return function (t) { rot.setAttribute('transform', 'rotate(' + angle(t).toFixed(2) + ')'); };
+    } });
+  }
+
+  // ------------------------------------------------------------------ Research: he knocks the stuck stopper on a still
+  // A glass still in currentColor (the page's founder purple): a round flask on a ring over a burner, a side arm into a slanted
+  // condenser, a conical flask catching the drip. One tap on the cork: the flask starts to bubble, the condenser drips, and the
+  // conical flask slowly fills for as long as the page is open. Everything is a pure function of time. Reduced motion: the still.
+  function research(svg) {
+    var CC = 'currentColor', FX = 259, FY = 72, FR = 13, CA = 27 * Math.PI / 180, C0 = [270, 46], CLEN = 66;
+    var OUT = [C0[0] + CLEN * Math.cos(CA), C0[1] + CLEN * Math.sin(CA)];   // where the drip leaves the condenser
+    var TAP = [FX, 34];   // the top of the cork in the flask's neck
+    function along(d, n) { return [C0[0] + d * Math.cos(CA) - n * Math.sin(CA), C0[1] + d * Math.sin(CA) + n * Math.cos(CA)]; }   // a point on the condenser, n across it
+    function pt(p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }
+    var NECK = [325, 333, 79, 88], BASE = [316.5, 341.5, 106.5];   // the conical flask: neck x0, x1, top, shoulder; base x0, x1, y
+    function side(y) { var k = (y - NECK[3]) / (BASE[2] - NECK[3]); return [NECK[0] + (BASE[0] - NECK[0]) * k, NECK[1] + (BASE[1] - NECK[1]) * k]; }
+    return blowScene(svg, { TAP: TAP, prop: function (svg) {
+      var line = { stroke: CC, 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, glass = { fill: '#fff', 'fill-opacity': .75, stroke: CC, 'stroke-width': 2.2, 'stroke-linejoin': 'round' };
+      function el(tag, a, base) { var o = {}, k; for (k in base || {}) o[k] = base[k]; for (k in a) o[k] = a[k]; return B.el(tag, o, svg); }
+      // the burner and its flame, under a ring on a tripod
+      var flame = el('path', { d: 'M0 0 C-3 -2 -2.5 -5 0 -9 C2.5 -5 3 -2 0 0 Z', fill: '#F5B800' });
+      el('rect', { x: FX - 2.5, y: 95, width: 5, height: 9, fill: CC });
+      el('rect', { x: FX - 8, y: 104, width: 16, height: 4, rx: 1.5, fill: CC });
+      el('path', { d: 'M' + (FX - 12) + ' 108 L' + (FX - 8) + ' 87 M' + (FX + 12) + ' 108 L' + (FX + 8) + ' 87 M' + (FX - 10) + ' 87 H' + (FX + 10), fill: 'none' }, line);
+      // the condenser: a water jacket round an inner tube, with the hose stubs; then the side arm and the round flask over it
+      el('line', { x1: C0[0], y1: C0[1], x2: OUT[0], y2: OUT[1], fill: 'none' }, line);
+      var j0 = along(7, -5), j1 = along(57, -5), j2 = along(57, 5), j3 = along(7, 5);
+      el('path', { d: 'M' + pt(j0) + ' L' + pt(j1) + ' L' + pt(j2) + ' L' + pt(j3) + ' Z' }, glass);
+      el('line', { x1: along(7, 0)[0], y1: along(7, 0)[1], x2: along(57, 0)[0], y2: along(57, 0)[1], 'stroke-opacity': .55 }, line);
+      el('path', { d: 'M' + pt(along(13, 5)) + ' L' + pt(along(13, 10)) + ' M' + pt(along(51, -5)) + ' L' + pt(along(51, -10)), fill: 'none' }, line);
+      el('path', { d: 'M' + (FX + 3) + ' 46 H' + C0[0], fill: 'none' }, line);
+      var hw = Math.sqrt(FR * FR - 9), ny = (FY - hw).toFixed(2);   // hw: half the body's width 3 off its centre, so the 6-wide neck meets it at ny
+      el('path', { d: 'M' + (FX - 3) + ' ' + ny + ' V40 H' + (FX + 3) + ' V' + ny + ' A' + FR + ' ' + FR + ' 0 1 1 ' + (FX - 3) + ' ' + ny + ' Z' }, glass);
+      el('path', { d: 'M' + (FX - hw).toFixed(2) + ' ' + (FY + 3) + ' A' + FR + ' ' + FR + ' 0 0 0 ' + (FX + hw).toFixed(2) + ' ' + (FY + 3) + ' Z', fill: CC, 'fill-opacity': .35 });
+      var bubbles = [];
+      for (var i = 0; i < 4; i++) bubbles.push(el('circle', { r: 1, fill: '#fff', stroke: CC, 'stroke-width': .8, opacity: 0 }));
+      el('rect', { x: FX - 4, y: 34, width: 8, height: 7, rx: 1.5, fill: '#7A5A2E' });   // the cork he taps
+      // the conical flask and what collects in it
+      var pool = el('path', { fill: CC, 'fill-opacity': .35, d: '' });
+      el('path', { d: 'M' + NECK[0] + ' ' + NECK[2] + ' V' + NECK[3] + ' L' + BASE[0] + ' ' + BASE[2] + ' Q' + (BASE[0] - .5) + ' 108 ' + (BASE[0] + 2) + ' 108 H' + (BASE[1] - 2) + ' Q' + (BASE[1] + .5) + ' 108 ' + BASE[1] + ' ' + BASE[2] + ' L' + NECK[1] + ' ' + NECK[3] + ' V' + NECK[2], fill: 'none' }, line);
+      var drop = el('circle', { r: 1.6, fill: CC, opacity: 0 });
+      var X = [-6, 3, -1, 6], PER = .8, LAG = 1.2;
+      return function (t) {
+        var s = t - BLOW_HIT, on = s > 0 ? B.ease(s / 1.2) : 0;
+        flame.setAttribute('transform', 'translate(' + FX + ' 95) scale(' + (1 + .08 * Math.sin(11 * t)).toFixed(3) + ' ' + (1 + .15 * Math.sin(7 * t) + .25 * on).toFixed(3) + ')');
+        for (var i = 0; i < 4; i++) {   // bubbles rise through the liquid once it is going
+          var p = s * 1.3 + i * .25; p -= Math.floor(p);
+          bubbles[i].setAttribute('cx', (FX + X[i] + .8 * Math.sin(9 * p + i)).toFixed(1)); bubbles[i].setAttribute('cy', (FY + 12 - 9 * p).toFixed(1));
+          bubbles[i].setAttribute('r', (.7 + .7 * p).toFixed(2)); bubbles[i].setAttribute('opacity', (on * (p < .85 ? 1 : 0)).toFixed(2));
+        }
+        var lvl = BASE[2] - (s > LAG ? 15 * (1 - Math.exp(-(s - LAG) / 40)) : 0), a = side(lvl);   // fills slowly, never quite to the shoulder
+        pool.setAttribute('d', s > LAG ? 'M' + a[0].toFixed(2) + ' ' + lvl.toFixed(2) + ' H' + a[1].toFixed(2) + ' L' + BASE[1] + ' ' + BASE[2] + ' H' + BASE[0] + ' Z' : '');
+        if (s <= LAG) { drop.setAttribute('opacity', 0); return; }
+        var u = (s - LAG) / PER; u -= Math.floor(u);
+        if (u < .45) { var k = u / .45; drop.setAttribute('cx', OUT[0].toFixed(1)); drop.setAttribute('cy', (OUT[1] + 1.5 + (lvl - OUT[1] - 1.5) * k * k).toFixed(1)); drop.setAttribute('r', 1.6); }
+        else { drop.setAttribute('cx', OUT[0].toFixed(1)); drop.setAttribute('cy', (OUT[1] + 1.5).toFixed(1)); drop.setAttribute('r', (1.6 * (u - .45) / .55).toFixed(2)); }   // the next drop forms at the tip
+        drop.setAttribute('opacity', 1);
+      };
+    } });
+  }
+
+  var scenes = { wilderness: wilderness, shortless: shortless, scrollometer: scrollometer, engineering: engineering, research: research };
   Array.prototype.forEach.call(document.querySelectorAll('svg.app-stage'), function (svg) {
     var mk = scenes[svg.getAttribute('data-scene')]; if (!mk) return;
     var s = mk(svg), handle = null;

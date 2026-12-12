@@ -39,6 +39,13 @@ h3.grp { color: var(--g); }
 .projects li:hover .proj-ask, .projects li:focus-within .proj-ask { opacity: 1; transform: none; }
 @media (hover: none), (pointer: coarse) { .projects .proj-ask { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .projects li, .projects .proj-ask { transition: none; } .projects li:hover, .projects li:focus-within { transform: none; } }
+.scene-wrap { position: relative; }
+.scene-pause { position: absolute; left: 0; top: 0; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-soft); cursor: pointer; }
+.scene-pause:hover { background: var(--surface-soft); color: var(--ink); }
+.scene-pause:focus-visible { outline: 3px solid #6B4C7A; outline-offset: 2px; }
+.scene-pause svg { width: 18px; height: 18px; }
+.foot-brand .scene-wrap { width: 300px; max-width: 100%; margin-top: 14px; }
+.foot-brand .lab-stage { aspect-ratio: 360 / 136; width: 300px; max-width: 100%; margin: 0; color: #6B4C7A; }   /* in the footer, under the company line: the Builder knocks the still's stuck cork loose (app-scenes.js) */
 </style>
 </head>
 <body>
@@ -128,6 +135,7 @@ h3.grp { color: var(--g); }
     <div class="foot-brand">
       <a class="brand" href="/" aria-label="Martin Apps home"><svg viewBox="0 0 280 280" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0,0 H100 L140,50 L180,0 H280 V280 H0 Z M40,40 H80 L140,110 L200,40 H240 V80 H200 V120 H160 V160 H120 V200 H80 V240 H40 Z"/></svg><span>Martin Apps<sup class="tm">&trade;</sup></span></a>
       <p>Martin Apps LLC builds focused apps for learning, the outdoors and everyday life.</p>
+      <div class="scene-wrap"><svg class="app-stage lab-stage" data-scene="research" viewBox="0 -16 360 136" aria-hidden="true" style="visibility:hidden"></svg></div>
     </div>
     <div class="foot-grp" data-f="apps"><h2><svg class="g-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Apps</span></h2><ul><li><a href="/boardbound/">BoardBound</a></li><li><a href="/burn-wizard/">Burn Wizard</a></li><li><a href="/wilderness/">Wilderness Survival Companion</a></li><li><a href="/apps/#homestead-field-guide">Homestead Field Guide</a></li><li><a href="/scrollometer/">Scrollometer</a></li></ul></div>
     <div class="foot-grp" data-f="company"><h2><svg class="g-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-3v19M12 9h8v12M4 21h17M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Company</span></h2><ul><li><a href="/about/">About</a></li><li><a href="/engineering/">Engineering</a></li><li><a href="/research/">Research</a></li><li><a href="/contact/">Contact</a></li></ul></div>
@@ -145,6 +153,7 @@ h3.grp { color: var(--g); }
 </script>
 <script src="/assets/builder-lite.js" defer></script><script defer src="/assets/holiday.js"></script>
 <script type="module" src="/assets/search.js"></script>
+<script src="/assets/app-scenes.js" defer></script>
 <script defer src="/assets/header-reveal.js"></script>
 </body>
 </html>
