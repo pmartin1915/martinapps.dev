@@ -212,3 +212,18 @@ html { scrollbar-gutter: stable; }
 .founder-row.has-scene img { align-self: flex-end; }
 @media (max-width: 600px) { .founder-row.has-scene { flex-direction: column; align-items: flex-start; } .founder-row.has-scene p { order: -1; } .founder-row.has-scene img { align-self: flex-start; width: 120px; height: 120px; } }   /* phone: text full width and flush left, photo under it */
 .frame-stage { aspect-ratio: 300 / 116; width: 300px; max-width: 100%; height: auto; overflow: visible; clip-path: inset(-48px 0 0 0); margin-top: 0; }   /* the hammer rises above the stage onto the photo edge; the sides still clip the walk-in */
+/* Home: the apps as rows, each with its own Support and Privacy links */
+.app-rows { list-style: none; margin: 20px 0 0; padding: 0; background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow-card); }
+.app-row { display: flex; align-items: center; gap: 16px 24px; padding: 14px 22px; }
+.app-row + .app-row { border-top: 1px solid var(--line); }
+.ar-main { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 18px; color: var(--ink); text-decoration: none; padding: 4px 0; }
+.ar-main .icon { width: 56px; height: 56px; border-radius: 14px; flex: none; }
+.ar-main strong { display: block; font-size: 20px; }
+.ar-main strong + span { display: block; color: var(--ink-soft); font-size: 17px; line-height: 1.4; }
+.ar-main:hover strong { text-decoration: underline; }
+.ar-links { display: flex; gap: 8px; flex: none; }
+.ar-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; font-size: 16px; }
+.ar-links a:hover { border-color: var(--accent); color: var(--accent); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 900px) { .app-row { flex-wrap: wrap; padding: 14px 18px; } .ar-main { flex-basis: 100%; } .ar-links { padding-left: 74px; } }
+@media (max-width: 400px) { .ar-links { padding-left: 0; } }
