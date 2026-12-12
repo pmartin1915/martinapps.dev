@@ -9,7 +9,7 @@
   css.textContent = '.site-header.hdr-pin{position:fixed;top:0;left:0;right:0;z-index:60;background:var(--ground);'
     + 'box-shadow:0 1px 0 rgba(0,0,0,.06),0 6px 18px rgba(0,0,0,.08);transform:translateY(-105%);'
     + 'transition:transform .32s cubic-bezier(.2,.7,.2,1);max-height:100vh;overflow-y:auto}'
-    + '.site-header.hdr-pin.hdr-show{transform:none}'
+    + '.site-header.hdr-pin.hdr-show,.site-header.hdr-pin:focus-within{transform:none}'
     + '.side{transition:top .32s cubic-bezier(.2,.7,.2,1)}html.hdr-shown .side{top:calc(var(--hdr-h,84px) + 16px)}'
     + '@media (prefers-reduced-motion: reduce){.site-header.hdr-pin{transition:none}}';
   document.head.appendChild(css);
