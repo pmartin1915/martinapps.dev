@@ -1,11 +1,13 @@
 # STATE — martinapps-site (martinapps.dev)
 
-**Last updated:** 2026-12-08
+**Last updated:** 2026-12-11
 **Branch:** `main`. Static site (plain HTML) served by GitHub Pages from `main`, custom domain via `CNAME`.
 The repo is PUBLIC and Pages serves every non-underscore directory, so anything under `ai/` would be
 fetchable at martinapps.dev/ai/STATE.md. Keep this file free of anything not meant to be public.
 
 ## Shipped
+
+- Document pages 2026-12-11 (`deaf259`..`fb12e7e`): every app's support, privacy, terms and account-deletion page and the 404 now use the current header/footer and `assets/doc.css` (document card, app tab row as pills, print styles). Their text was moved by `_test/migrate-doc-pages.py`, which refuses any page whose main text, title, description or canonical changes; nothing uses `assets/site.css` any more. New document pages: copy one of these, not an old page. Same day: Homestead Field Guide product page (`/homestead-field-guide/`, copy from its listing and terms only), structured data (app + breadcrumbs per listed product page, WebSite name on home), home app list as rows with Support/Privacy links. Shortless stays unlisted on purpose (has a page, no row). Reviewed by Sol (pmartin1913); its fixes are in `585a71f`.
 
 - Research page 2026-12-08 (`e3db776`): built like Engineering. LLC groups Animal health and AI tools (cards open the
   message form with their topic); a separate "Founder's research" group (UAB brain tumor MRI study, OPG review, DNP project)
