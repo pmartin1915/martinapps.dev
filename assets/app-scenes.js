@@ -348,7 +348,7 @@
   // Now and then (about one play in five) the tap is one too many: the still blows apart (flash, smoke, shards, the cork flies,
   // a puddle; the burner carries on). He jumps back, looks at the mess, rubs his neck, glances round, kicks a shard out of sight
   // and speed-walks off (blowScene's guilty mode). ?lab=boom / ?lab=calm force one (even under reduced motion, which then shows the aftermath still); otherwise reduced motion and ?eyes=1 get calm.
-  function research(svg) {
+  function research(svg, opt) {
     var CC = 'currentColor', FX = 259, FY = 72, FR = 13, CA = 27 * Math.PI / 180, C0 = [270, 46], CLEN = 66;
     var OUT = [C0[0] + CLEN * Math.cos(CA), C0[1] + CLEN * Math.sin(CA)];   // where the drip leaves the condenser
     var TAP = [FX, 34];   // the top of the cork in the flask's neck
@@ -357,7 +357,7 @@
     var NECK = [325, 333, 79, 88], BASE = [316.5, 341.5, 106.5];   // the conical flask: neck x0, x1, top, shoulder; base x0, x1, y
     function side(y) { var k = (y - NECK[3]) / (BASE[2] - NECK[3]); return [NECK[0] + (BASE[0] - NECK[0]) * k, NECK[1] + (BASE[1] - NECK[1]) * k]; }
     var q = /[?&]lab=(boom|calm)/.exec(location.search), quiet = /[?&]eyes=1/.test(location.search) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-    var BOOM = q ? q[1] === 'boom' : !quiet && Math.random() < .2;
+    var BOOM = opt && opt.boom != null ? !!opt.boom : q ? q[1] === 'boom' : !quiet && Math.random() < .2;   // opt.boom: a caller that must know (the /engineering/builder/ filmstrips)
     return blowScene(svg, { TAP: TAP, guilty: BOOM, prop: function (svg) {
       var line = { stroke: CC, 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, GL = { fill: '#fff', 'fill-opacity': .75, stroke: CC, 'stroke-width': 2.2, 'stroke-linejoin': 'round' };
       var par = svg;
@@ -453,6 +453,7 @@
   }
 
   var scenes = { wilderness: wilderness, shortless: shortless, scrollometer: scrollometer, engineering: engineering, research: research };
+  B.makers = scenes;   // the scene factories, for a page that draws its own frames (the filmstrips on /engineering/builder/)
   Array.prototype.forEach.call(document.querySelectorAll('svg.app-stage'), function (svg) {
     var mk = scenes[svg.getAttribute('data-scene')]; if (!mk) return;
     var s = mk(svg), handle = null;
