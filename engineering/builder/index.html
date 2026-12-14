@@ -71,7 +71,7 @@
 <div class="wrap crumb"><a href="/engineering/">&larr; Engineering</a></div>
 <div class="wrap page-head">
   <h1>How the Builder is made</h1>
-  <p>The stickman in the hard hat turns up all over this site. Nobody draws his frames. Each pose is worked out while the page runs, from a body with joints, a model of how a person walks, and a few rules of physics. Here is how.</p>
+  <p>The Builder is the stick figure in a hard hat you see around this site. Nobody draws his frames: the page works out each pose as he moves. His joints bend like real ones, his walk follows a human stride, and the things he hits follow simple physics.</p>
 </div>
 
 <section class="wrap section" style="padding-top:32px" aria-labelledby="live-h">
@@ -83,7 +83,7 @@
     </figure>
     <figure class="stage-card">
       <div class="scene-wrap"><svg class="app-stage st-lab" data-scene="research" viewBox="0 -16 360 136" aria-hidden="true" style="visibility:hidden"></svg></div>
-      <figcaption>He taps the stuck cork on a glass still and it starts to drip. About one time in five, the tap is one too many. Reload to try your luck (unless your device asks for reduced motion, which always gets the calm version).</figcaption>
+      <figcaption>He taps the stuck cork on a glass still and it starts to drip. About one time in five, the tap is one too many. Reload to try your luck. (With reduced motion turned on, you always get the calm version.)</figcaption>
     </figure>
   </div>
 </section>
@@ -93,60 +93,55 @@
   <ol class="steps">
     <li>
       <h3>A body with joints</h3>
-      <p>He is a head, a spine, two arms and two legs, each limb two bones joined at an elbow or a knee. A scene says where a hand or a foot should be. The elbow or knee is then solved, every frame, so the limb reaches that spot the way a real one would. That is why the hand stays on the hammer handle through the whole swing.</p>
+      <p>He is a head, a spine, two arms and two legs, each limb two bones joined at an elbow or a knee. A scene says where a hand or a foot should be. For each frame, the page works out how the elbow or knee bends to reach that spot. That is why the hand stays on the hammer handle through the whole swing.</p>
     </li>
     <li>
       <h3>A walk that is modeled, not traced</h3>
       <p>His walk comes from a small model of a human stride. The heel lands, the foot rolls to the toe, the hips turn with the front leg while the shoulders turn against them, and the head rides steadier than the body. Change the speed or the stride length and every walk on the site changes with it.</p>
     </li>
     <li>
-      <h3>Every scene is a function of time</h3>
-      <p>Give a scene a moment, say 4.5 seconds in, and it returns the exact picture for that moment. Nothing depends on the frame before. So a scene can be paused, frozen, or drawn out of order, like the strip below, which is the waterwheel scene drawn at eight moments by the same code that runs it above.</p>
+      <h3>Any moment, drawn on demand</h3>
+      <p>The page can draw any moment of a scene without drawing the ones before it. That makes pausing and freezing easy. The strip below is eight moments of the waterwheel scene above, drawn by the same code.</p>
       <ol class="strip strip-eng" data-strip="engineering" data-times="2 3.2 4 4.4 4.6 5.6 7 9.5" aria-hidden="true" hidden></ol>
     </li>
     <li>
       <h3>Physics for the props</h3>
-      <p>The props follow simple physics. Glass shards fly on arcs under gravity and skid to a stop, the cork pops up and falls, a puddle spreads, and smoke drifts and fades. Each shard starts from a fixed seed, so the same mess falls the same way every time it is drawn. Here is the bad-luck version of the lab scene.</p>
+      <p>Glass flies on arcs under gravity and skids to a stop, the cork pops up and falls, a puddle spreads, and smoke drifts away. The glass scatters the same way every time the scene is drawn. Here is the bad-luck version of the lab scene.</p>
       <ol class="strip strip-lab" data-strip="research" data-boom="1" data-times="4.3 4.6 4.8 5.3 5.9 6.6 7.3 8" aria-hidden="true" hidden></ol>
-      <p class="strip-note">He jumps back, looks at the mess, rubs his neck, glances round, kicks a shard out of sight and walks off quickly.</p>
+      <p class="strip-note">He jumps back, rubs his neck, looks around, kicks a shard out of sight and walks off quickly.</p>
     </li>
     <li>
       <h3>Checked by eye, frame by frame</h3>
-      <p>Motion that looks fine at full speed can hide a wrist bent the wrong way or a foot that slides. Each scene is checked as strips like these, looked at one frame at a time, before it goes live. When code the scenes share is changed, the other scenes are drawn at a couple of dozen moments before and after and compared, so a fix in one place cannot quietly change another.</p>
+      <p>Motion that looks fine at full speed can hide a wrist bent the wrong way or a foot that slides. Before a scene goes live, we check strips like these one frame at a time. His walks are also measured: bones keep their length and planted feet do not slide. When we change something the scenes share, we compare the other scenes before and after.</p>
     </li>
     <li>
-      <h3>Light and polite</h3>
-      <p>No video and no animation library: the scenes are plain SVG drawn by under 60 KB of script, before compression. A scene stops drawing when it scrolls off screen. Anything that keeps moving has a pause button. Visitors who ask their device for reduced motion get a single still frame, and screen readers skip the scenes because they are decoration.</p>
+      <h3>Light, and easy to stop</h3>
+      <p>There is no video. The scenes are simple drawings made by under 60 KB of script. A scene stops when it scrolls off screen, and anything that keeps moving has a pause button. With reduced motion turned on you see one still frame, and screen readers skip the scenes.</p>
     </li>
   </ol>
 </section>
 
 <section class="wrap section" aria-labelledby="world-h">
   <h2 id="world-h">The world on the About page</h2>
-  <p class="section-sub">At the bottom of the <a href="/about/">About</a> page is a small world in the same style: a mill on a creek, the workshop, a schoolhouse, a barn, a cow, goats and chickens, a tent by a campfire. Each building stands for part of the company. Point at one and the rest of the picture steps back while it lifts and says what it is. The Builder walks out of his workshop and back, and waves. It shows on wider screens.</p>
+  <p class="section-sub">At the bottom of the <a href="/about/">About</a> page is a small world in the same style: a mill on a creek, the workshop, a schoolhouse, a barn, a cow, goats and chickens, a tent by a campfire. Each building stands for part of the company: point to one and it lifts and shows its name while the rest fades back. The Builder walks out of his workshop and back, and waves. It shows on wider screens.</p>
   <ol class="steps">
     <li>
       <h3>Drawn to one set of rules</h3>
-      <p>Every object follows the same rules: one black outline weight, round line ends, pale fills, very little color, and no words inside the drawing. Every object sits side by side on one contact sheet next to the Builder, so a new one has to match its neighbors before it joins the picture.</p>
+      <p>Every object uses one black outline weight, round line ends, pale fills, little color and no words. All of them sit on one sheet next to the Builder, so a new one has to match before it joins the picture.</p>
     </li>
     <li>
       <h3>A scene is a list</h3>
-      <p>The picture is built from a short list of what stands where. A build step turns the list into the drawing and sorts it by depth, so whatever stands lower on the ground is drawn in front. Moving a barn is a one-line change, and the same list can be drawn on its own, at any size, away from the site.</p>
-    </li>
-    <li>
-      <h3>Measured walks</h3>
-      <p>His walk through the world is checked by numbers as well as by eye: his bones keep their length, a planted foot does not slide, and no joint jumps from one frame to the next, including where the loop starts over.</p>
+      <p>The picture is built from a short list of what stands where. Whatever stands lower on the ground is drawn in front. Moving a barn is a one-line change, and the same list can be drawn at any size, away from the site.</p>
     </li>
   </ol>
   <h3 style="margin-top:28px">Where it is going</h3>
   <ul class="where">
-    <li>A homestead family and more animals, drawn in the same style.</li>
+    <li>A homestead family and more animals.</li>
     <li>Small chores for the Builder at his stops.</li>
-    <li>Time of day and the seasons: dusk light, lit windows, snow in winter.</li>
+    <li>Time of day and the seasons, down to lit windows and snow.</li>
     <li>Everyday scenes from earlier times in history.</li>
-    <li>A world that grows: when an app ships, its building goes up.</li>
+    <li>New buildings that go up when an app ships.</li>
   </ul>
-  <p>Each new piece is checked as still frames before it goes live.</p>
 </section>
 
 <section class="wrap section" aria-labelledby="where-h">
