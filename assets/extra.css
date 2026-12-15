@@ -230,6 +230,7 @@ html { scrollbar-gutter: stable; }
 /* "How this world is drawn" under the About page's world (outside the generated world block, so a rebuild keeps it) */
 .world-how { margin-top: 12px; font-size: 17px; }
 .world-how a { color: var(--ink-soft); font-weight: 600; display: inline-flex; min-height: 44px; align-items: center; }
+@media (max-width: 760px) { .world-how { display: none; } }   /* the world itself is hidden there (world.css) */
 /* Print: the content pages print as plain pages, with the brand, the text and the still drawings; no menus, buttons or footer links.
    Document pages also load doc.css, whose own print rules drop the whole header and footer. */
 @media print {
