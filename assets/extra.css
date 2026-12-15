@@ -227,3 +227,17 @@ html { scrollbar-gutter: stable; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 900px) { .app-row { flex-wrap: wrap; padding: 14px 18px; } .ar-main { flex-basis: 100%; } .ar-links { padding-left: 74px; } }
 @media (max-width: 400px) { .ar-links { padding-left: 0; } }
+/* "How this world is drawn" under the About page's world (outside the generated world block, so a rebuild keeps it) */
+.world-how { margin-top: 12px; font-size: 17px; }
+.world-how a { color: var(--ink-soft); font-weight: 600; display: inline-flex; min-height: 44px; align-items: center; }
+/* Print: the content pages print as plain pages, with the brand, the text and the still drawings; no menus, buttons or footer links.
+   Document pages also load doc.css, whose own print rules drop the whole header and footer. */
+@media print {
+  .skip, .search-link, .desk-nav, .menu-btn, .phone-menu, .foot-cols, .foot-scene, .nf-scene, #to-top, .scene-pause, .replay, .btn:not([href^="mailto:"]), .world-how { display: none !important; }
+  body { background: #fff; color: #000; }
+  * { box-shadow: none !important; }
+  a { color: #000; }
+  .site-footer { margin-top: 24px; }
+  .steps > li, .stage-card, .strip, .app-row, figure, dl > div { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+}

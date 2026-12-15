@@ -14,7 +14,7 @@
 <meta property="og:title" content="How the Builder is made - Martin Apps">
 <meta property="og:description" content="How the hard-hatted stickman on martinapps.dev is animated: a body with joints, a walk model, scenes computed from time, simple physics, and a frame-by-frame check.">
 <meta property="og:url" content="https://martinapps.dev/engineering/builder/">
-<meta property="og:image" content="https://martinapps.dev/assets/og.png">
+<meta property="og:image" content="https://martinapps.dev/assets/og-builder.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
@@ -46,6 +46,9 @@
 @media (min-width: 720px) { .strip { grid-template-columns: repeat(4, 1fr); } }
 .strip-eng svg { color: #2F6296; } .strip-lab svg { color: #6B4C7A; }
 .strip-note { font-size: 15px; color: var(--ink-soft); }
+.replay { margin-top: 10px; min-height: 44px; padding: 0 16px; border: 1.5px solid #6B4C7A; border-radius: var(--r-btn); background: transparent; color: #6B4C7A; font: 600 16px "Atkinson Hyperlegible Next", sans-serif; cursor: pointer; }
+.replay:hover { background: var(--surface-soft); }
+.replay:focus-visible { outline: 3px solid #6B4C7A; outline-offset: 2px; }
 .where { columns: 2 260px; padding-left: 20px; }
 .where li { margin-bottom: 6px; break-inside: avoid; }
 </style>
@@ -83,7 +86,7 @@
     </figure>
     <figure class="stage-card">
       <div class="scene-wrap"><svg class="app-stage st-lab" data-scene="research" viewBox="0 -16 360 136" aria-hidden="true" style="visibility:hidden"></svg></div>
-      <figcaption>He taps the stuck cork on a glass still and it starts to drip. About one time in five, the tap is one too many. Reload to try your luck. (With reduced motion turned on, you always get the calm version.)</figcaption>
+      <figcaption>He taps the stuck cork on a glass still and it starts to drip. About one time in five, the tap is one too many. Reload to try your luck, or use the button to see it happen. (With reduced motion turned on, you see a still frame instead.)</figcaption>
     </figure>
   </div>
 </section>
@@ -189,6 +192,22 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     ol.hidden = false;   // decoration, described by the text around it: hidden from screen readers, and not shown at all without the scenes
   });
+  // The replay: a fresh lab stage that always takes the bad-luck branch. The scene picks its branch when it is made, so the
+  // stage is swapped for an empty copy; the first run's player was watching the old node and stops once it leaves the page.
+  var lab = document.querySelector('.st-lab'), card = lab && lab.closest('.stage-card');
+  if (!lab || !card || !B.makers.research) return;
+  var btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'replay'; btn.textContent = 'Show the bad-luck version';
+  btn.addEventListener('click', function () {
+    var old = card.querySelector('.st-lab'), svg = old.cloneNode(false), s, h = null;
+    old.parentNode.replaceChild(svg, old);
+    var stale = card.querySelector('.scene-pause'); if (stale) stale.remove();   // it paused the first run; the replay ends by itself
+    s = B.makers.research(svg, { boom: true });
+    said.textContent = ''; setTimeout(function () { said.textContent = 'This time the tap is one too many: the still breaks, and he kicks a shard away and walks off.'; }, 50);
+    h = B.play(svg, function (t) { s.draw(Math.min(t, s.end)); if (t > s.end && h) h.stop(); }, { loop: 0, still: s.end });
+  });
+  var said = document.createElement('p'); said.className = 'vh'; said.setAttribute('role', 'status');   // the drawing is hidden from screen readers, so say what the replay shows
+  card.appendChild(btn); card.appendChild(said);
 });
 </script>
 <script src="/assets/builder-lite.js" defer></script>
