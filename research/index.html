@@ -24,7 +24,7 @@
 <style>
 .grp { display: flex; align-items: center; gap: 10px; font-size: 21px; margin: 32px 0 12px; }
 .grp svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.grp-animal { --g: #3E7B3A; } .grp-ai { --g: #2F6296; } .grp-founder { --g: #6B4C7A; }
+.grp-animal { --g: #3E7B3A; } .grp-ai { --g: #2F6296; } .grp-founder { --g: #6B4C7A; } .grp-dna { --g: #8A4B14; }
 h3.grp { color: var(--g); }
 .grp-note { margin: -4px 0 12px; color: var(--ink-soft); font-size: 16px; }
 .projects { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
@@ -73,13 +73,13 @@ h3.grp { color: var(--g); }
 <div class="wrap">
   <dl class="facts-strip">
     <div><dt class="fs-label">Status</dt><dd>Early stage.</dd></div>
-    <div><dt class="fs-label">Results</dt><dd>None yet disclosed.</dd></div>
+    <div><dt class="fs-label">Results</dt><dd>DNA software: one target met in six tests. Other projects: none yet disclosed.</dd></div>
     <div><dt class="fs-label">Led by</dt><dd>Perry H. Martin, DNP,&nbsp;RN,&nbsp;FNP-C</dd></div>
   </dl>
 </div>
 <section class="wrap section" style="padding-top:48px" aria-labelledby="projects-h">
   <h2 id="projects-h">Projects</h2>
-  <p class="section-sub">We are not sharing methods yet. Nothing here is for sale.</p>
+  <p class="section-sub">We are not sharing detailed methods yet. Nothing here is for sale.</p>
   <h3 class="grp grp-animal" id="animal-health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zm0 0l7-7"/></svg>Animal health</h3>
   <ul class="projects" role="list">
     <li class="grp-animal"><a class="proj" href="/contact/?about=Animal-health%20measurement#message"><strong>Animal-health measurement</strong><span>Routine health checks for small goat herds and backyard flocks.</span><span class="proj-ask">Write to us about it <span aria-hidden="true">&rarr;</span></span></a></li>
@@ -88,6 +88,10 @@ h3.grp { color: var(--g); }
   <ul class="projects" role="list">
     <li class="grp-ai"><a class="proj" href="/contact/?about=AI%20that%20checks%20its%20own%20claims#message"><strong>AI that checks its own claims</strong><span>Checking what AI tools write against the sources they cite.</span><span class="proj-ask">Write to us about it <span aria-hidden="true">&rarr;</span></span></a></li>
     <li class="grp-ai"><a class="proj" href="/contact/?about=Contained%20local%20AI%20models#message"><strong>Contained local AI models</strong><span>Testing small AI models that run on our own computers.</span><span class="proj-ask">Write to us about it <span aria-hidden="true">&rarr;</span></span></a></li>
+  </ul>
+  <h3 class="grp grp-dna" id="dna-software"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3c0 6 10 6 10 12M17 3c0 6-10 6-10 12M7 15c0 3 1 4 3 6M17 15c0 3-1 4-3 6M8 5h8M8 13h8"/></svg>DNA software</h3>
+  <ul class="projects" role="list">
+    <li class="grp-dna"><a class="proj" href="#dna-tests"><strong>Naming species from DNA</strong><span>Testing our software against other teams&rsquo; studies.</span><span class="proj-ask">See the results <span aria-hidden="true">&rarr;</span></span></a></li>
   </ul>
   <h3 class="grp grp-founder" id="founders-research"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6"/></svg>Founder&rsquo;s research</h3>
   <p class="grp-note">Academic and clinical work by Perry H. Martin, outside Martin Apps LLC.</p>
@@ -101,13 +105,25 @@ h3.grp { color: var(--g); }
   <div class="prose-page">
 
     <section>
+      <h2 id="dna-tests">Six tests of our DNA software</h2>
+      <p>Can software tell closely related species apart by their DNA? We tested ours on DNA data from six studies by other teams. It met its target once and missed five times.</p>
+      <p>We set the rules for passing before we downloaded each study&rsquo;s DNA data. To meet the target, every main check in a test had to pass.</p>
+      <ul>
+        <li>The one pass was narrow. Of its 25 checks, 12 would pass even if the software had found nothing.</li>
+        <li>In some misses, the software stopped at a broader group name. Part of the cause was problems in the reference library it relies on.</li>
+        <li>A miss does not mean the original study was wrong. It means our software fell short of our own target.</li>
+        <li>The DNA data was public, and we handled no animals. No outside expert has reviewed this work yet.</li>
+      </ul>
+    </section>
+
+    <section>
       <h2 id="how-we-work">How we work</h2>
       <ul>
         <li>We write down the question and the analysis before we collect any data.</li>
         <li>We try a study on simulated data before we buy or build anything.</li>
         <li>We write the tests an analysis must pass before we write the analysis.</li>
         <li>Animals stay in their owner&rsquo;s care. We talk to a veterinarian before working with a partner herd, and partner farms work with us under a written agreement.</li>
-        <li>When we have results, we will say what we measured, on how many animals, and where the method fell short.</li>
+        <li>When we have animal-health results, we will say what we measured, on how many animals, and where the method fell short.</li>
       </ul>
     </section>
 
