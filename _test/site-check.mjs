@@ -248,6 +248,7 @@ export async function run({ root = SITE, live = false, only = [], shots = null }
   const findings = [], idsByPage = new Map();
   try {
     await cdp.send('Page.enable'); await cdp.send('Runtime.enable'); await cdp.send('Network.enable');
+    await cdp.send('Network.setBlockedURLs', { urls: ['*://static.cloudflareinsights.com/*'] });   // our own checks are not visits
     await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
     for (const page of pages) for (const width of WIDTHS) {
       const res = await checkPage(cdp, base, page, width, shots);

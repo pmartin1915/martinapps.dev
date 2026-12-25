@@ -50,6 +50,7 @@ async function main() {
 
   try {
     await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable');
+    await send('Network.setBlockedURLs', { urls: ['*://static.cloudflareinsights.com/*'] });   // our own checks are not visits
     await send('Network.setCacheDisabled', { cacheDisabled: true });
 
     // ---------- desktop, keyboard only ----------
@@ -209,8 +210,9 @@ async function main() {
     check(readFileSync(path.join(SITE, 'apps/index.html'), 'utf8').includes('<li><a href="/search/">Search</a></li>'), 'the footer links to /search/ (the way in on small phones without JavaScript)');
 
     // ---------- privacy: nothing but this site ----------
-    const foreign = [...new Set(requests.filter((u) => /^https?:/.test(u) && new URL(u).origin !== origin))];
-    check(!foreign.length, 'no request went to any other site', foreign.slice(0, 5).join(' '));
+    // The visit counter's script is the one allowed outside request (blocked above, so it never loads here).
+    const foreign = [...new Set(requests.filter((u) => /^https?:/.test(u) && new URL(u).origin !== origin && !u.startsWith('https://static.cloudflareinsights.com/')))];
+    check(!foreign.length, 'no request went to any other site (visit counter aside)', foreign.slice(0, 5).join(' '));
     check(!requests.some((u) => /[?&]q=/.test(u)), 'no query string ever carried what was typed');
   } finally { await cdp.close(); if (server) server.srv.close(); }
 

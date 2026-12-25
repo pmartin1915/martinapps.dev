@@ -99,6 +99,11 @@ fetchable at martinapps.dev/ai/STATE.md. Keep this file free of anything not mea
   file edited). It loads right after `builder-lite.js` on every page with a Builder. Test: `node --test _test/holiday.test.mjs`
   (every boundary, 2026-2030). Reduced motion: props show, nothing moves.
 
+- Visit counting 2026-12-25: Cloudflare Web Analytics (free, no cookies). Its script sits just before `</body>` on every
+  content page and the 404 page, not on the `/go/` or `storycue/` redirects. **A new page needs the same line** or its visits
+  are not counted (copy it from any page). The privacy page describes it. Numbers: Cloudflare dashboard, Web analytics.
+  The self-tests block the script, so checks (including `--live`) never count as visits.
+
 ## Self-test (any model can run it)
 
 - `node _test/site-check.mjs` serves this folder and opens every page in headless Chrome at phone (390 px) and
