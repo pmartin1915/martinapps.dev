@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worm eggs under the microscope - Martin Apps</title>
+<meta name="description" content="We traced five photographed barber pole worm eggs to test the shape of our 3D model. Two are too long and narrow for it, and three are borderline.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="canonical" href="https://martinapps.dev/embryo/microscopy/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Martin Apps LLC">
+<meta property="og:title" content="Worm eggs under the microscope - Martin Apps">
+<meta property="og:description" content="We traced five photographed barber pole worm eggs to test the shape of our 3D model. Two are too long and narrow for it, and three are borderline.">
+<meta property="og:url" content="https://martinapps.dev/embryo/microscopy/">
+<meta property="og:image" content="https://martinapps.dev/assets/og-embryo.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/theme-a.css">
+<link rel="stylesheet" href="/assets/extra.css">
+<style>
+.lab{--ink:#123832;--muted:#4a655f;--line:#cedbd1;--paper:#f6f6f0;--white:#fffefa;--base:#116854;--dark:#092827;--gold:#ffca80;--mint:#91ffe2;
+font:16px/1.5 "Atkinson Hyperlegible Next",system-ui,sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
+.lab *{box-sizing:border-box}
+.lab figure,.lab p,.lab h1,.lab h2,.lab h3{margin:0}
+.lab{width:min(1190px,94vw);margin:auto;padding:16px 0 38px}
+.lab a{color:var(--base);text-underline-offset:.2em}
+.lab a:hover{text-decoration-thickness:2px}
+.lab button,.lab input,.lab select{font:inherit;color:inherit;cursor:pointer;accent-color:var(--base)}
+.lab button,.lab select,.lab .link{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 12px;border-radius:7px;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--white);text-decoration:none}
+.lab :focus-visible{outline:3px solid #dd8720;outline-offset:3px}
+.lab button:hover,.lab .link:hover,.lab select:hover{border-color:var(--base)}
+.lab [hidden]{display:none!important}
+.lab header,.lab .brand,.lab .row,.lab .deck,.lab .checks,.lab .caption,.lab .switch,.lab .tabs,.lab .stats{display:flex;align-items:center;gap:12px}
+.lab header,.lab .row,.lab .caption{justify-content:space-between}
+.lab header{padding-bottom:13px;border-bottom:1px solid var(--line)}
+.lab .micro,.lab .brand{font:600 11.5px/1.35 Consolas,ui-monospace,monospace;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted)}
+.lab .brand{color:var(--ink);font-size:14px;letter-spacing:2px}
+.lab .brand svg{width:30px}
+.lab .brand .micro{letter-spacing:1.1px;padding-left:16px;border-left:1px solid var(--line)}
+.lab .deck{margin:20px 0;gap:28px}
+.lab h1,.lab h2,.lab .num{font:400 30px/1.1 var(--display);letter-spacing:-.035em}
+.lab h1{font-size:clamp(35px,4.1vw,52px);white-space:nowrap}
+.lab .deck p{max-width:655px;border-left:1px solid #bdcfc4;padding-left:24px;color:var(--muted)}
+.lab .tabs{gap:7px;margin:13px 0;flex-wrap:wrap}
+.lab .tabs button{padding:9px 14px;text-align:center;gap:7px}
+.lab .tabs b{font:600 12px Consolas,monospace;letter-spacing:.05em}
+.lab button[aria-pressed=true]{background:var(--base);color:white;border-color:var(--base)}
+.lab .study{display:grid;grid-template-columns:minmax(0,1.36fr) minmax(390px,1fr);border:1px solid var(--line);background:var(--white);border-radius:14px;overflow:hidden}
+.lab figure{min-width:0;background:radial-gradient(ellipse at center,#1b473e,var(--dark) 76%);padding:18px 22px;color:#fff;display:flex;flex-direction:column;gap:15px;justify-content:space-between}
+.lab figure .micro{color:#c8e2d6}
+.lab figure button{border-color:#7da99e;color:#e3f9f1;background:transparent;font-size:13px;min-height:32px}
+.lab figure button:hover{border-color:#dbfff4}
+.lab figure button[aria-pressed=true]{background:#deefe6;border-color:#deefe6;color:var(--dark)}
+.lab .viewport{display:flex;justify-content:center;align-items:center}
+.lab #photo{display:block;width:min(100%,405px);aspect-ratio:1;overflow:hidden;border-radius:6px}
+.lab .checks{gap:16px;flex-wrap:wrap;justify-content:center}
+.lab .checks label{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer}
+.lab .checks input{width:16px;height:16px;margin:0;accent-color:#4db298}
+.lab .checks i{height:0;width:20px;border-bottom:3px solid var(--mint)}
+.lab .checks .dashed{border-bottom:3px dashed var(--gold)}
+.lab .checks .mark{width:9px;height:9px;background:#fff;border:1px solid #437366;border-radius:50%}
+.lab figcaption{font-size:13px;line-height:1.4;text-align:center;color:#cde5da}
+.lab aside{padding:24px;display:flex;flex-direction:column;gap:15px;min-width:0}
+.lab aside p,.lab .small{font-size:14px;color:var(--muted);line-height:1.46}
+.lab .stats{align-items:flex-start;gap:12px;padding:15px 0;border-block:1px solid var(--line)}
+.lab .stats>div{flex:1}
+.lab .num{font-size:36px;margin-bottom:3px;display:block}
+.lab .stats small{display:block;font-size:13px;color:var(--muted);line-height:1.28}
+.lab #verdict{font-weight:600;font-size:16px;color:var(--ink)}
+.lab .settings{display:grid;gap:10px;font-size:14px;font-weight:600}
+.lab output{color:var(--base)}
+.lab input[type=range]{display:block;width:100%;margin:3px 0;height:20px}
+.lab .scale{padding:11px 14px;background:#edf3ec;border-radius:6px}
+.lab .scale b{font-size:14px}
+.lab .scale p{font-size:13px}
+.lab #credit{font-size:13px;border-top:1px solid var(--line);padding-top:12px;margin-top:auto}
+.lab .summary{margin:29px 0 18px}
+.lab .summary>.row{align-items:flex-start;gap:16px;flex-wrap:wrap}
+.lab .summary p{margin-top:7px}
+.lab .board{display:grid;grid-template-columns:minmax(0,1.55fr) 1fr;gap:32px;margin-top:20px}
+.lab table{border-collapse:collapse;width:100%;font-size:14px}
+.lab th,.lab td{border-bottom:1px solid var(--line);text-align:right;padding:9px 6px;vertical-align:middle;line-height:1.4}
+.lab th:first-child,.lab td:first-child{text-align:left;padding-left:0}
+.lab th{font-size:12.5px;color:var(--muted)}
+.lab tr.active td{background:#e3efe6}
+.lab td button{border:none;background:transparent;text-decoration:underline;text-underline-offset:3px;padding:2px 5px;color:var(--base);min-height:32px}
+.lab .plot{padding-top:5px}
+.lab .plot h3,.lab .notes h3{font-size:16px}
+.lab #chart{display:block;width:100%;max-width:540px}
+.lab .notes{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:35px;padding:19px 0}
+.lab .notes p,.lab details p{font-size:14px;margin-top:7px;color:var(--muted)}
+.lab details{padding:15px 0;border-block:1px solid var(--line)}
+.lab details p{max-width:95ch}
+.lab summary{cursor:pointer;font-weight:600;color:var(--base)}
+.lab footer{margin-top:21px;font-size:13px;color:var(--muted)}
+@media(max-width:960px){
+ .lab .deck{gap:8px;display:block}
+ .lab .deck p{border:0;padding:0;margin-top:9px}
+ .lab .study{grid-template-columns:1fr minmax(350px,1fr)}
+ .lab .checks{gap:8px}.lab .checks label{font-size:12px}
+ .lab .board{grid-template-columns:1fr;gap:14px}.lab aside{padding:18px}
+ .lab .tabs button{flex:1 0 auto}
+ .lab figure{padding:16px 12px}
+}
+@media(max-width:760px){
+ .lab{width:94vw;max-width:580px}
+ .lab .study,.lab .notes{grid-template-columns:1fr}
+ .lab .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+ .lab .tabs button{flex-direction:column;gap:3px;font-size:11.5px;padding:6px 2px}
+ .lab .tabs b{font-size:13px}
+ .lab .deck p{font-size:14px}
+ .lab .brand .micro{display:none}
+ .lab .brand{font-size:12px;gap:7px}
+ .lab figure .micro{font-size:10px;letter-spacing:.5px}
+ .lab .checks i{width:13px}.lab .checks label{font-size:11px}
+ .lab .notes{gap:20px}
+ .lab .num{font-size:32px}
+ .lab #viewField{padding:4px 7px}
+ .lab td,.lab th{font-size:12px;padding:8px 2px}
+ .lab th{font-size:11px}
+ .lab .link{font-size:12px}
+ .lab h1{white-space:normal}
+ .lab #stats{gap:6px}
+ .lab #chart{max-width:470px}
+}
+@media(max-width:400px){.lab .tabs button span{font-size:10px}.lab aside{padding:15px}.lab .checks i{display:none}.lab .stats small{font-size:12px}.lab .num{font-size:27px}.lab .settings{font-size:13px}.lab select{font-size:13px;padding:5px}}
+.lab{width:auto;margin-top:28px;padding:0;background:none}
+.lab summary::before{content:"\25B8";display:inline-block;width:1.1em}
+.lab details[open]>summary::before{content:"\25BE"}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="/" aria-label="Martin Apps home"><svg viewBox="0 0 280 280" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0,0 H100 L140,50 L180,0 H280 V280 H0 Z M40,40 H80 L140,110 L200,40 H240 V80 H200 V120 H160 V160 H120 V200 H80 V240 H40 Z"/></svg><span>Martin Apps<sup class="tm">&trade;</sup></span></a>
+    <a class="search-link" href="/search/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="search-word">Search</span></a>
+    <nav class="desk-nav" aria-label="Main"><a href="/apps/">Apps</a><a href="/engineering/">Engineering</a><a href="/research/">Research</a><a href="/about/">About</a><a href="/support/">Support</a><a class="btn btn-primary btn-sm" href="/contact/">Contact</a></nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="phone-menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+      <span class="menu-word">Menu</span>
+    </button>
+  </div>
+  <nav class="phone-menu wrap" id="phone-menu" aria-label="Main" hidden>
+    <a href="/">Home</a><a href="/apps/">Apps</a><a href="/engineering/">Engineering</a><a href="/research/">Research</a><a href="/about/">About</a><a href="/support/">Support</a><a href="/contact/">Contact</a><a class="search-link menu-search" href="/search/">Search</a>
+  </nav>
+</header>
+<main id="main">
+<div class="wrap crumb"><a href="/embryo/" data-go="model">&larr; A worm egg in 3D</a></div>
+<div class="wrap page-head">
+  <h1>Under the microscope</h1>
+  <p>Does our <a href="/embryo/">3D egg</a> have the right shape? We traced five photographed <i>Haemonchus contortus</i> eggs to find out. Two are too long and narrow for the model, even allowing two pixels of error at each end, and one of those two is identified only by its photo label. The other three are borderline. The photos cannot show where each cell sits.</p>
+</div>
+<div class="wrap"><div class="lab">
+<div class="tabs" id="tabs" role="group" aria-label="Select a published egg"></div>
+<section class="study" aria-label="Compare observed and simulated egg outlines">
+  <figure>
+    <div class="row"><span class="micro" id="panel"></span><button id="viewField" aria-pressed="false">Wider field</button></div>
+    <div class="viewport">
+      <svg id="photo" viewBox="0 0 420 420" role="img" aria-labelledby="image-title description">
+        <title id="image-title">Published micrograph with projected shell outline</title><desc id="description"></desc>
+        <svg id="crop" x="0" y="0" width="420" height="420" preserveAspectRatio="xMidYMid meet">
+          <image id="picD" href="/assets/embryo/delgado-nunez-2020-fig3.jpg" width="767" height="1141" x="-.5" y="-.5"/>
+          <image id="picP" href="/assets/embryo/perez-anzurez-2024-fig4.jpg" width="754" height="524" x="-.5" y="-.5"/>
+          <image id="picU" href="/assets/embryo/usda-ars-ellison.jpg" width="800" height="533" x="-.5" y="-.5"/>
+          <g id="marks"></g>
+        </svg>
+      </svg>
+    </div>
+    <div class="checks">
+      <label><input id="fit" type="checkbox" checked><i></i>Shell fit</label>
+      <label><input id="model" type="checkbox" checked><i class="dashed"></i>Model</label>
+      <label><input id="points" type="checkbox"><i class="mark"></i>Trace points</label>
+    </div>
+    <figcaption id="overlayNote"></figcaption>
+  </figure>
+  <aside>
+    <div><p class="micro" id="which"></p><h2 id="title"></h2></div>
+    <div class="stats" id="stats" aria-live="polite">
+      <div><span class="num" id="observed"></span><small>Traced ratio</small></div>
+      <div><span class="num" id="projected"></span><small>Model ratio</small></div>
+      <div><span class="num" id="limit">1.543</span><small>Model limit</small></div>
+    </div>
+    <div><p id="verdict"></p><p id="why"></p></div>
+    <div class="settings">
+      <div><div class="row"><label for="yaw">Tilt out of the image plane</label><output for="yaw" id="angle"></output></div><input type="range" min="0" max="90" id="yaw" value="0" step="1"></div>
+      <label class="row" for="trace">Outline annotation<select id="trace"><option value="0">First pass</option><option value="1">Second pass</option></select></label>
+      <label class="row" for="mode">Overlay size<select id="mode"><option value="relative">Match width</option><option value="physical">Use scale bar</option></select></label>
+    </div>
+    <div class="scale"><b id="dims"></b><p id="scaleNote"></p></div>
+    <p id="credit"></p>
+  </aside>
+</section>
+<section class="summary">
+  <div class="row">
+    <div><h2 id="five-outlines-two-traces-each">Five outlines, two traces each</h2><p class="small">A side view gives the largest possible length-to-width ratio. Tilting only reduces it.</p></div>
+    <button id="download">Export measurements ↓</button>
+  </div>
+  <div class="board">
+    <div>
+      <table aria-label="Fitted shell aspect ratios and tracing sensitivity">
+        <thead><tr><th>Egg</th><th>Pass 1</th><th>Pass 2</th><th>±2 px range</th><th>Shape test</th></tr></thead>
+        <tbody id="results"></tbody>
+      </table>
+      <p class="small">The range lets each end of both axes move two pixels in opposite directions and includes both traces. It is a sensitivity check. It has no statistical confidence level.</p>
+    </div>
+    <div class="plot"><h3 id="where-tilt-alone-falls-short">Where tilt alone falls short</h3>
+    <svg id="chart" viewBox="0 0 375 210" role="img" aria-label="Both fitted ratios for each image, compared with the maximum model ratio of 1.543"></svg>
+    <p class="small">The green region spans all possible model ratios. The line for each egg spans its sensitivity range. Dots show the two traces.</p>
+    </div>
+  </div>
+</section>
+<section class="notes">
+  <article><h3 id="what-we-can-check">What we can check</h3><p>The model stays 46 µm wide at every tilt. The first traces of A1 and A2 give widths of about 40 and 37 µm. B1 and B2 measure about 53 and 56 µm if panels A and D share panel C’s magnification and resizing.</p>
+  <p>In a separate <a href="https://repository.ipb.ac.id/handle/123456789/107816">30-egg study</a>, three worms contributed ten eggs each. Mean dimensions were 64.87 × 38.21 µm. Those means give a ratio of about 1.70, above the model limit of 1.543, so the shell is rounder than that study’s mean dimensions.</p>
+  <p><a href="https://www.aeeisp.com/hljxmsy/article/doi/10.13881/j.cnki.hljxmsy.2023.03.0272">Another microscopy study</a> reported an aspect ratio of 1.51, just inside the limit. One fixed shell fits some reported eggs and is too round for others.</p></article>
+  <article><h3 id="what-we-still-need">What we still need</h3><p>These published views do not locate the cells in three dimensions. Granules, shadows and overlapping cells can all look like boundaries. The paired confocal view in Figure 3C was excluded to avoid counting the same eggs twice.</p>
+  <p>To test the internal model we need calibrated images at multiple depths through one egg, with cell boundaries identified. To test the order of divisions we also need repeated views over time. <a href="https://scholarsarchive.byu.edu/etd/7777/">A 1974 film record</a> describes time-lapse footage. Its availability and calibration remain unconfirmed.</p></article>
+</section>
+<details><summary>Measurement method and source credits</summary>
+<p>We used software to mark the visible shell twice on each published image. No person checked the outlines. The first pass used a magnified image grid. The second followed the dark rim with green-channel intensity checks. These were separate exploratory annotations. The export includes the points in native pixels, fit parameters, image hashes and source links.</p>
+<p>For each outline we centered the points and fitted a quadratic ellipse by least squares. The edge of a thick shell can be ambiguous. Image files report equal pixel densities along x and y. Earlier resizing, optical distortion and compression during imaging cannot be ruled out.</p>
+<p>The simulation uses a prolate spheroid and orthographic projection. At tilt θ measured from the image plane, the projected length is √(71² cos²θ + 46² sin²θ) µm. The width remains 46 µm. Matching width removes absolute size and aligns both major axes to compare shape. The angle control changes the simulated projection only.</p>
+<p>The images are selected examples from three sources. We kept the model fixed and checked the outlines after building the shell. A compatible ratio cannot establish a correct three-dimensional shape or a species-wide frequency.</p>
+<div id="sources"></div>
+<p>Each image is included in its original JPEG form. The viewer shows selected areas with optional annotations. Copyright in the published figures belongs to the authors, used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The USDA photograph is in the public domain.</p>
+</details>
+<noscript>JavaScript is required to display the local micrographs and overlays.</noscript>
+</div></div>
+</main>
+<footer class="site-footer">
+  <div class="wrap foot-cols">
+    <div class="foot-brand">
+      <a class="brand" href="/" aria-label="Martin Apps home"><svg viewBox="0 0 280 280" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0,0 H100 L140,50 L180,0 H280 V280 H0 Z M40,40 H80 L140,110 L200,40 H240 V80 H200 V120 H160 V160 H120 V200 H80 V240 H40 Z"/></svg><span>Martin Apps<sup class="tm">&trade;</sup></span></a>
+      <p>Martin Apps LLC builds focused apps for learning, the outdoors and everyday life.</p>
+    </div>
+    <div class="foot-grp" data-f="apps"><h2><svg class="g-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Apps</span></h2><ul><li><a href="/boardbound/">BoardBound</a></li><li><a href="/burn-wizard/">Burn Wizard</a></li><li><a href="/wilderness/">Wilderness Survival Companion</a></li><li><a href="/homestead-field-guide/">Homestead Field Guide</a></li><li><a href="/scrollometer/">Scrollometer</a></li></ul></div>
+    <div class="foot-grp" data-f="company"><h2><svg class="g-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-3v19M12 9h8v12M4 21h17M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Company</span></h2><ul><li><a href="/about/">About</a></li><li><a href="/engineering/">Engineering</a></li><li><a href="/research/">Research</a></li><li><a href="/contact/">Contact</a></li></ul></div>
+    <div class="foot-grp" data-f="help"><h2><svg class="g-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Help</span></h2><ul><li><a href="/support/">Support</a></li><li><a href="/search/">Search</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="mailto:support@martinapps.dev">support@martinapps.dev</a></li></ul></div>
+  </div>
+  <div class="wrap legal">&copy; 2026 Martin Apps LLC, an Alabama limited liability company.<br>BoardBound and Burn Wizard are tools for education and are not medical advice; they must not be used for direct patient care, diagnosis, or treatment decisions. Wilderness Survival Companion is a tool for reference and does not replace professional training, search-and-rescue services, or emergency medical care.</div>
+</footer>
+<script>
+(function () {
+  var b = document.querySelector('.menu-btn'), m = document.getElementById('phone-menu');
+  function set(open) { b.setAttribute('aria-expanded', open); m.hidden = !open; b.querySelector('.menu-word').textContent = open ? 'Close' : 'Menu'; }
+  b.addEventListener('click', function () { set(m.hidden); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) { set(false); b.focus(); } });
+})();
+</script>
+<script type="application/json" id="measurements">{"species":"Haemonchus contortus","measured":"Visible egg outlines only. Neither the number nor location of cells was resolved.","coordinates":"Pixel centers indexed from (0,0) at upper left. x right, y down. Major axis angle clockwise from +x modulo 180 degrees.","measurement":"Two separate exploratory digital annotations. First traced visible outer rim on a magnified grid. Second used the dark rim with green-channel intensity checks. No blinded or expert validation.","fit":"Algebraic least squares on centered x, y with terms x², 2xy, y², x, y and target 1. RMS is radial point-to-ellipse distance.","sources":{"D":{"credit":"Delgado-Núñez et al. (2020)","reference":"Biomolecules 10, 773 · Figure 3A","source":"https://doi.org/10.3390/biom10050773","image":"https://pmc-oa-opendata.s3.amazonaws.com/PMC7277221.1/biomolecules-10-00773-g003.jpg","license":"CC BY 4.0","sha256":"790f53d047c4cf43cd4ba37af1990bdbb25b3eea038cd860523bce4507c22287","image_size_px":[767,1141],"field_xywh_px":[8,17,368,371],"bar":{"length_um":20,"length_px":53,"span_inclusive_px":[312,364],"y_px":364,"scope":"Same panel"}},"P":{"credit":"Pérez-Anzúrez et al. (2024)","reference":"Pathogens 13, 588 · Figure 4A and D","source":"https://doi.org/10.3390/pathogens13070588","image":"https://pmc-oa-opendata.s3.amazonaws.com/PMC11280379.1/pathogens-13-00588-g004.jpg","license":"CC BY 4.0","sha256":"0a248f38173792a9d1de76bffc71f7e9e25c18f6ea0d7b8e2666922883e48c45","image_size_px":[754,524],"field_xywh_px":[8,8,506,169],"bar":{"length_um":50,"length_px":63,"span_inclusive_px":[19,81],"y_px":506,"scope":"Shared bar in panel C, assumes identical magnification and resizing"}},"U":{"credit":"Jeff Ellison · USDA ARS","reference":"Haemonchus contortus · Wikimedia Commons","source":"https://commons.wikimedia.org/wiki/File:Haemonchus_contortus.jpg","image":"https://upload.wikimedia.org/wikipedia/commons/8/8e/Haemonchus_contortus.jpg","license":"Public domain","sha256":"b29325da67f2383d0f89f7bb9d633d929217a5c78881232a7e898e26324dd869","image_size_px":[800,533],"field_xywh_px":[0,0,800,533],"bar":null}},"eggs":[{"id":"A1","source":"D","location":"Upper egg · 3A","viewport_xywh_px":[5,27,250,250],"traces":[{"x_px":130.020534,"y_px":153.1222952,"major_px":164.4973131,"minor_px":105.0152462,"angle_deg":87.3148797,"rms_px":0.6975482,"points_px":[[127,71],[141,73],[155,83],[168,99],[176,117],[181,140],[182,163],[180,188],[172,207],[158,224],[143,232],[130,234],[117,232],[103,223],[92,209],[83,187],[79,168],[78,147],[81,122],[87,103],[98,85],[111,75]]},{"x_px":130.7395943,"y_px":153.5773377,"major_px":162.8778057,"minor_px":103.4933238,"angle_deg":87.4299308,"rms_px":0.8438918,"points_px":[[102,83],[121,73],[133,73],[148,78],[168,100],[177,120],[182,150],[181,179],[173,205],[163,220],[148,230],[129,233],[101,220],[90,204],[83,180],[80,150],[83,121],[90,99]]}]},{"id":"A2","source":"D","location":"Lower egg · 3A","viewport_xywh_px":[121,138,250,250],"traces":[{"x_px":246.5685863,"y_px":268.1713437,"major_px":168.6342274,"minor_px":99.0961564,"angle_deg":83.2803264,"rms_px":1.2758161,"points_px":[[244,183],[257,187],[269,198],[281,217],[288,235],[294,255],[296,278],[297,295],[294,312],[287,329],[276,342],[264,348],[251,349],[235,346],[223,337],[212,323],[204,307],[199,286],[197,263],[198,241],[202,223],[212,202],[225,188]]},{"x_px":247.2254041,"y_px":268.0728514,"major_px":168.5731535,"minor_px":97.1702285,"angle_deg":83.750355,"rms_px":1.2828294,"points_px":[[221,190],[237,184],[254,186],[266,195],[278,210],[287,230],[293,255],[297,282],[294,310],[285,332],[267,346],[249,349],[233,345],[216,328],[205,305],[200,282],[199,256],[202,229],[209,210]]}]},{"id":"B1","source":"P","location":"Left egg · 4A","viewport_xywh_px":[58,14,160,160],"traces":[{"x_px":138.6167257,"y_px":93.803662,"major_px":101.933142,"minor_px":67.2932443,"angle_deg":52.4210772,"rms_px":0.53739,"points_px":[[124,48],[135,50],[148,57],[157,65],[167,76],[175,89],[179,102],[179,114],[176,126],[170,134],[161,139],[150,139],[139,136],[127,128],[116,118],[106,107],[100,94],[98,82],[99,70],[103,59],[110,52]]},{"x_px":138.8387289,"y_px":93.9308752,"major_px":101.7454227,"minor_px":66.6068667,"angle_deg":53.304302,"rms_px":0.4973146,"points_px":[[116,49],[125,48],[139,52],[157,65],[170,81],[178,99],[179,115],[174,130],[164,138],[154,139],[139,136],[128,129],[110,111],[100,92],[99,76],[105,58]]}]},{"id":"B2","source":"P","location":"Right egg · 4D","viewport_xywh_px":[317,17,160,160],"traces":[{"x_px":397.5071049,"y_px":104.5300385,"major_px":102.5631328,"minor_px":70.3698648,"angle_deg":122.0914241,"rms_px":0.8927012,"points_px":[[410,58],[419,60],[428,65],[436,75],[439,85],[438,98],[434,111],[427,122],[419,132],[409,142],[398,149],[388,153],[376,152],[368,147],[362,138],[359,129],[358,117],[360,103],[365,90],[372,79],[381,69],[392,62],[400,59]]},{"x_px":397.553844,"y_px":104.9673371,"major_px":102.370381,"minor_px":68.7423542,"angle_deg":121.0617416,"rms_px":0.7363037,"points_px":[[391,63],[406,58],[419,60],[431,69],[438,86],[436,103],[427,121],[414,138],[396,150],[385,153],[374,151],[366,144],[360,131],[358,112],[365,95],[376,76]]}]},{"id":"U","source":"U","location":"USDA egg","viewport_xywh_px":[325,164,206,206],"traces":[{"x_px":427.9265663,"y_px":267.0370004,"major_px":122.7185246,"minor_px":62.8818024,"angle_deg":56.435618,"rms_px":0.5905556,"points_px":[[403,213],[413,215],[423,219],[434,226],[445,237],[454,249],[461,262],[466,275],[470,292],[470,304],[467,315],[461,320],[451,321],[440,318],[430,313],[420,305],[410,296],[400,282],[392,267],[387,252],[385,236],[386,227],[393,218]]},{"x_px":428.1340731,"y_px":266.2983592,"major_px":116.8021819,"minor_px":58.4429835,"angle_deg":55.6914776,"rms_px":0.8085174,"points_px":[[403,215],[416,219],[433,228],[450,246],[462,266],[467,285],[467,304],[457,318],[446,317],[422,302],[403,282],[392,259],[387,240],[390,224]]}]}],"readers":{"pass_1":"Software annotation 1, magnified grid and scale bars","pass_2":"Software annotation 2, dark rim and green-channel checks","scope":"Exploratory digital readings by the project, separate from the cited image authors. No person checked the outlines."}}</script>
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+const db=JSON.parse($("measurements").textContent);
+const fmt=v=>v.toFixed(3);
+const limit=71/46;
+let index=1,wide=false;
+const ratio=t=>t.major_px/t.minor_px;
+function range(e){
+  const low=Math.min(...e.traces.map(t=>(t.major_px-4)/(t.minor_px+4)));
+  const high=Math.max(...e.traces.map(t=>(t.major_px+4)/(t.minor_px-4)));
+  const label=low>limit?"Outside":high>limit?"Borderline":"Compatible";
+  return {low,high,label};
+}
+function projection(deg){
+  const angle=deg*Math.PI/180;
+  return Math.hypot(71*Math.cos(angle),46*Math.sin(angle))/46;
+}
+function choose(i){
+  index=i;
+  if(!db.sources[db.eggs[i].source].bar)$("mode").value="relative";
+  render();
+}
+function render(){
+  const e=db.eggs[index],src=db.sources[e.source],t=e.traces[Number($("trace").value)];
+  const {low,label}=range(e);
+  const inclination=Number($("yaw").value),lengthRatio=projection(inclination);
+  const [x,y,w,h]=wide?src.field_xywh_px:e.viewport_xywh_px;
+  const physical=src.bar&&$("mode").value==="physical";
+  const scale=src.bar?src.bar.length_um/src.bar.length_px:null;
+  const W=physical?46/scale:t.minor_px;
+  const L=W*lengthRatio;
+  const unit=Math.max(w,h)/420;
+  for(const key of Object.keys(db.sources))$("pic"+key).style.display=e.source===key?"":"none";
+  $("viewField").setAttribute("aria-pressed",wide);
+  $("viewField").textContent=wide?"Focus egg":"Wider field";
+  $("crop").setAttribute("viewBox",[x-.5,y-.5,w,h].join(" "));
+  // Restrict the larger view to the designated source panel.
+  $("crop").setAttribute("width",420*w/Math.max(w,h));
+  $("crop").setAttribute("height",420*h/Math.max(w,h));
+  $("crop").setAttribute("x",210*(1-w/Math.max(w,h)));
+  $("crop").setAttribute("y",210*(1-h/Math.max(w,h)));
+  let rings="";
+  function ellipse(d1,d2,col,dash){
+    const shape=`rx="${d1/2}" ry="${d2/2}" transform="translate(${t.x_px} ${t.y_px}) rotate(${t.angle_deg})" fill="none" ${dash?'stroke-dasharray="'+9*unit+' '+6*unit+'"':""}`;
+    return `<ellipse ${shape} stroke="#092827" stroke-opacity=".85" stroke-width="${4*unit}"/><ellipse ${shape} stroke="${col}" stroke-width="${2.15*unit}"/>`;
+  }
+  if($("fit").checked)rings+=ellipse(t.major_px,t.minor_px,"#91ffe2",false);
+  if($("model").checked)rings+=ellipse(L,W,"#ffca80",true);
+  if($("points").checked)rings+=t.points_px.map(([px,py])=>`<circle cx="${px}" cy="${py}" r="${3*unit}" fill="white" stroke="#093835" stroke-width="${1.4*unit}"/>`).join("");
+  $("marks").innerHTML=rings;
+  $("panel").textContent=e.id+"  /  "+e.location;
+  $("description").textContent=`${e.location}, ${src.credit}. Measured ratio ${fmt(ratio(t))}, projected model ratio ${fmt(lengthRatio)}.`;
+  $("which").textContent=e.source==="U"?"Public-domain photograph":e.source==="P"?"Baseline micrograph":"Control micrograph";
+  $("title").textContent=src.credit;
+  $("observed").textContent=fmt(ratio(t));
+  $("projected").textContent=fmt(lengthRatio);
+  $("angle").textContent=inclination+"°";
+  $("mode").disabled=!src.bar;
+  if(label==="Outside"){
+    $("verdict").textContent="Too elongated for the fixed shell";
+    $("why").textContent=`Even the low end of the tracing range (${fmt(low)}) exceeds ${fmt(limit)}. A different tilt cannot explain this outline.`;
+  }else if(label==="Borderline"){
+    $("verdict").textContent="Borderline · the traced edge matters";
+    $("why").textContent=`This trace falls ${ratio(t)>limit?"above":"within"} the model limit. The two-pixel allowance puts the outline on either side of that limit.`;
+  }else{
+    $("verdict").textContent="Within the possible shape range";
+    $("why").textContent="Tilt can reproduce this ratio. Matching the outline alone cannot establish egg size or cell positions.";
+  }
+  $("dims").textContent=scale?`${e.source==="P"?"Conditional":"Estimated"} axes · ${(t.major_px*scale).toFixed(1)} × ${(t.minor_px*scale).toFixed(1)} µm`:`No scale · ${t.major_px.toFixed(1)} × ${t.minor_px.toFixed(1)} pixels`;
+  $("scaleNote").textContent=e.source==="D"?"The 20 µm bar spans about 53 pixels in the same panel. The dimensions assume the published image preserves that scale.":e.source==="P"?"The 50 µm bar spans about 63 pixels in panel C. These estimates require the same magnification and resizing across egg panels. Use the ratio for comparison.":"The original photo has no scale bar. Only shape can be compared. The broad dark rim makes the boundary less certain. The species comes from the photo’s label, and eggs of related worms look alike.";
+  $("overlayNote").textContent=!$("model").checked?"The simulated outline is hidden.":physical?`Projected model at image scale · ${(lengthRatio*46).toFixed(1)} × 46 µm${e.source==="P"?" (conditional)":""}`:"Model width matched to the traced egg for a shape comparison.";
+  $("credit").innerHTML=`<a href="${src.source}">${src.reference}</a> · ${src.license==="CC BY 4.0"?'<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · cropped, outlines added':src.license}<br>${t.points_px.length} points · ${t.rms_px.toFixed(2)} px radial RMS error`;
+  for(const el of document.querySelectorAll("[data-egg]"))el.setAttribute("aria-pressed",Number(el.dataset.egg)===index);
+  for(const row of $("results").rows)row.classList.toggle("active",row.rowIndex-1===index);
+  chart();
+}
+function chart(){
+  const x=v=>45+(v-1)*249;
+  let s=`<rect x="45" y="12" width="${x(limit)-45}" height="167" fill="#d7ede2"/>
+    <path d="M${x(limit)} 12V179" stroke="#286558" stroke-dasharray="4 3"/>
+    <text x="${x(limit)+6}" y="21" fill="#15453e" font-size="12">1.543</text>`;
+  for(const k of [1,1.25,1.5,1.75,2,2.25]){
+    s+=`<text x="${x(k)}" y="199" text-anchor="middle" fill="#46645a" font-size="12">${k}</text>`;
+  }
+  db.eggs.forEach((e,i)=>{
+    const {low,high}=range(e),y=36+i*32;
+    const ink=low>limit?"#974b18":"#0b6856";
+    s+=`<text x="9" y="${y+4}" font-size="14" fill="#143830" font-weight="${i===index?700:400}">${e.id}</text><path d="M${x(low)} ${y}H${x(high)}" stroke="${ink}" stroke-width="${i===index?3:1.5}"/>`;
+    e.traces.forEach((t,j)=>{s+=`<circle cx="${x(ratio(t))}" cy="${y+(j?3:-3)}" r="4" fill="${j?"#fffefa":ink}" stroke="${ink}" stroke-width="1.6"/>`;});
+  });
+  $("chart").innerHTML=s;
+}
+db.eggs.forEach((e,i)=>{
+  const {low,high,label}=range(e);
+  const tab=document.createElement("button");
+  tab.innerHTML=`<b>${e.id}</b><span>${["Upper","Lower","Left","Right","USDA"][i]}</span>`;
+  tab.dataset.egg=i;
+  tab.onclick=()=>choose(i);
+  $("tabs").append(tab);
+  const tr=$("results").insertRow();
+  tr.innerHTML=`<td><button aria-label="Show ${e.id}">${e.id}</button></td><td>${fmt(ratio(e.traces[0]))}</td><td>${fmt(ratio(e.traces[1]))}</td><td>${fmt(low)}–${fmt(high)}</td><td>${label}</td>`;
+  tr.querySelector("button").onclick=()=>{choose(i);tab.focus();};
+});
+$("sources").innerHTML=Object.values(db.sources).map(s=>`<p>${s.credit} · <a href="${s.source}">${s.reference}</a> · <a href="${s.image}">Image file</a> · ${s.license}</p>`).join("");
+for(const el of document.querySelectorAll("input,select"))el.addEventListener("input",render);
+$("viewField").onclick=()=>{wide=!wide;render()};
+$("download").onclick=()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));
+  const a=document.createElement("a");
+  a.download="egg-outlines.json";a.href=url;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+choose(index);
+</script>
+<script type="module" src="/assets/search.js"></script>
+<script defer src="/assets/header-reveal.js"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f40c5eced67e4fa891d6716cfe415593"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

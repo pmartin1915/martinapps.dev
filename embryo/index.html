@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A worm egg in 3D - Martin Apps</title>
+<meta name="description" content="Turn, slice and step through an illustrated barber pole worm egg as it goes from one cell to 32. The cell positions are invented, and the page says what is known.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="canonical" href="https://martinapps.dev/embryo/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Martin Apps LLC">
+<meta property="og:title" content="A worm egg in 3D - Martin Apps">
+<meta property="og:description" content="Turn, slice and step through an illustrated barber pole worm egg as it goes from one cell to 32. The cell positions are invented, and the page says what is known.">
+<meta property="og:url" content="https://martinapps.dev/embryo/">
+<meta property="og:image" content="https://martinapps.dev/assets/og-embryo.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/theme-a.css">
+<link rel="stylesheet" href="/assets/extra.css">
+<style>
+.lab{
+  --paper:#f6f6f0;--ink:#123832;--muted:#516760;--line:#d5ded6;--base:#116854;
+  --mint:#9ce6ca;--amber:#ffbd77;--night:#092827;--white:#fffefa;
+  font:16px/1.5 "Atkinson Hyperlegible Next",system-ui,sans-serif;color:var(--ink);background:var(--paper);
+  font-variant-numeric:tabular-nums;
+}
+.lab *{box-sizing:border-box}
+.lab h1,.lab h2,.lab h3,.lab p,.lab dl,.lab dd,.lab figure{margin:0}
+.lab [hidden]{display:none!important}
+.lab{width:min(1190px,94vw);margin:auto;padding:16px 0 34px}
+.lab a{color:var(--base);text-decoration-thickness:1px;text-underline-offset:.22em}
+.lab a:hover{text-decoration-thickness:2px}
+.lab button,.lab input,.lab select{color:inherit;font:inherit;cursor:pointer;accent-color:var(--base)}
+.lab button,.lab select,.lab .link{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:36px;padding:6px 12px;background:transparent;border:1px solid var(--line);
+  border-radius:7px;font-size:14px;font-weight:600;line-height:1.25;text-decoration:none;
+}
+.lab button:disabled,.lab input:disabled{cursor:default;opacity:.38}
+.lab button:enabled:hover,.lab .link:hover,.lab select:hover{background:#1269570d;border-color:#87b2a4}
+.lab button[aria-pressed=true],.lab button[aria-pressed=true]:hover{background:var(--base);color:white;border-color:transparent}
+.lab :focus-visible{outline:3px solid #bd720c;outline-offset:3px}
+.lab svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.lab .symbols{position:absolute;width:0;height:0;overflow:hidden}
+.lab .row,.lab .group,.lab .brand,.lab header,.lab .title,.lab .field,.lab .timeline,.lab .metrics,.lab .inspect,.lab .sceneHead,.lab .sceneFoot{
+  display:flex;align-items:center;gap:10px;
+}
+.lab .row,.lab header,.lab .title,.lab .field,.lab .sceneHead,.lab .sceneFoot{justify-content:space-between}
+.lab header{padding-bottom:13px;border-bottom:1px solid var(--line)}
+.lab .brand,.lab .micro,.lab .kicker,.lab #angles,.lab #scale{
+  font:600 12px/1.4 Consolas,ui-monospace,monospace;letter-spacing:1.4px;text-transform:uppercase;
+}
+.lab .brand{font-size:14px;letter-spacing:2px}
+.lab .brand svg{height:30px;width:30px}
+.lab .micro{color:var(--muted);font-size:11px}
+.lab .brand .micro{border-left:1px solid #bfcac2;margin-left:5px;padding-left:15px}
+.lab .title{margin:21px 0 19px;gap:18px;justify-content:flex-start}
+.lab h1,.lab h2,.lab .number{font:400 36px/1.1 var(--display);letter-spacing:-.035em}
+.lab h1{font-size:clamp(34px,4vw,54px);white-space:nowrap}
+.lab .title p{max-width:600px;font-size:15px;color:var(--muted);border-left:1px solid #c1cfc6;padding-left:20px}
+.lab .title i{color:var(--ink)}
+.lab .study{
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(344px,32%,390px);
+  background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+}
+.lab figure{
+  display:flex;flex-direction:column;min-width:0;color:#f6fdf6;
+  background:radial-gradient(ellipse at 45% 40%,#1a4a46 0%,#0c302f 48%,#072525 85%);
+}
+.lab .viewport{
+  display:flex;min-height:0;flex:1;flex-direction:column;
+  background:radial-gradient(#dff7eb11 .8px,transparent 1px) 0 0/20px 20px;
+}
+.lab .sceneHead,.lab .sceneFoot{padding:15px 19px 0}
+.lab .sceneFoot{padding:0 21px 14px;gap:8px;font-size:12.5px;color:#c3d6ce}
+.lab .sceneFoot .group{gap:6px}
+.lab #scale{font-weight:400;color:#def7eb;font-size:12px;letter-spacing:.2px;text-transform:none}
+.lab #bar{display:inline-block;height:5px;border:1.5px solid;border-top:0;margin-right:7px;transform:translateY(-2px)}
+.lab #angles{font-size:11.5px;text-transform:none;letter-spacing:0;font-weight:400}
+.lab figure button{color:#e3f6ee;border-color:#a6d6cb45;background:#062b2b66}
+.lab figure button:enabled:hover{background:#f2fff320;border-color:#bed6d488}
+.lab figure button[aria-pressed=true],.lab figure button[aria-pressed=true]:hover,.lab #play{background:var(--mint);color:#082f2a}
+.lab figure :focus-visible{outline-color:var(--amber)}
+.lab .square{width:36px;padding:0;flex:none}
+.lab .group{gap:6px}
+.lab .switch{gap:0;border-radius:8px;background:#051f20b3;border:1px solid #abcec938;padding:3px}
+.lab .switch button{border:0;background:none;font-size:13px;min-height:32px;border-radius:5px}
+.lab #reset{margin-left:4px}
+.lab #zoom{display:inline-block;min-width:40px;text-align:center;font-size:12px;color:#deece7}
+.lab #space{position:relative;flex:1;min-height:clamp(330px,32vw,404px)}
+.lab canvas{display:block;width:100%;height:100%;position:absolute;inset:0;cursor:grab;touch-action:none}
+.lab canvas:focus-visible{outline-offset:-4px}
+.lab canvas:active{cursor:grabbing}
+.lab #axis{position:absolute;left:18px;bottom:6px;width:76px;height:76px;pointer-events:none}
+.lab #tip{
+  position:absolute;pointer-events:none;background:#071e1ddd;color:#effff7;padding:2px 9px;
+  border-radius:5px;border:1px solid #86b7ac87;font:600 13px/22px Consolas,monospace;
+}
+.lab .timeline{
+  background:#061e20a6;border-top:1px solid #abcec92b;padding:16px 21px;gap:20px;min-height:103px;
+}
+.lab .timeline .transport{gap:8px}
+.lab .timeline .square{border-radius:50%;height:36px}
+.lab #play{width:44px;height:44px}
+.lab #play:hover{background:#bcf5de}
+.lab .timeline .track{min-width:0;flex:1;line-height:1.1}
+.lab .timeline .number{font-size:25px;color:#fbfff7}
+.lab #event{color:#bad6cc;font-size:13px}
+.lab #stage{accent-color:var(--mint)}
+.lab input[type=range]{display:block;width:100%;margin:2px 0;height:23px}
+.lab #marks{margin:0 8px;position:relative;height:22px}
+.lab #marks button{
+  position:absolute;min-height:24px;top:0;transform:translateX(-50%);width:min(34px,9.6%);background:none;
+  padding:0;border:0;font:400 12px/1 Consolas,monospace;color:#c1dad2;
+}
+.lab #marks button:hover,.lab #marks button[aria-current=true]{color:var(--mint);font-weight:bold;text-decoration:underline;text-underline-offset:3px}
+.lab #referenceBar{justify-content:space-between}
+.lab #referenceBar p{color:#c1dad2;font-size:14px}
+.lab #leave{flex:none}
+.lab aside{padding:20px 23px 18px;min-width:0;display:flex;flex-direction:column;gap:15px}
+.lab h2{font-size:28px}
+.lab h3{font-size:15px}
+.lab p,.lab .note,.lab .field{font-size:14px;line-height:1.48;color:var(--muted)}
+.lab .note{font-size:13px}
+.lab .inspect{gap:6px}
+.lab #cell{min-width:78px;flex:1;min-height:38px;font-size:16px;padding-left:11px;background:#fafbf7}
+.lab #focus{font-size:13px}
+.lab #focus svg{width:16px;height:16px}
+.lab #status{margin-top:6px}
+.lab .metrics{justify-content:space-between;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.lab .metrics dt,.lab .position{font-size:12px;color:var(--muted)}
+.lab .metrics dd{font-size:13px;color:var(--base)}
+.lab .number{font-size:26px;color:var(--ink);white-space:nowrap}
+.lab .position{display:flex;gap:9px;font-size:13px;justify-content:space-between;margin-top:9px}
+.lab .position span{font-family:Consolas,monospace;color:var(--ink)}
+.lab .family{display:grid;grid-template-columns:minmax(90px,1fr) minmax(155px,1.4fr);gap:8px}
+.lab .family p{font-size:13px;margin-bottom:5px}
+.lab .family button{min-width:65px;background:#eef5ef;color:var(--base);padding:6px 9px;min-height:34px}
+.lab .family button svg{width:13px;height:13px}
+.lab .family .note{min-height:34px;display:flex;align-items:center}
+.lab .depthBox{border-top:1px solid var(--line);padding-top:14px;margin-top:auto}
+.lab .depthBox label{font-weight:600;color:var(--ink);font-size:15px}
+.lab #depthOut{font-size:14px;color:var(--base);font-weight:600}
+.lab #depth{margin-top:5px}
+.lab #sectionInfo{margin:4px 0 8px}
+.lab #sectionInfo b{color:var(--ink)}
+.lab .textBtn{display:inline-flex;align-items:center;gap:5px;font-size:13px;min-height:30px;padding:0;border:0;color:var(--base)}
+.lab .textBtn:enabled:hover{background:transparent;text-decoration:underline;text-underline-offset:4px}
+.lab #export{width:100%;min-height:38px}
+.lab .notes{display:grid;grid-template-columns:1fr 1fr;gap:42px;padding:23px 0}
+.lab .notes h3{margin-bottom:6px}
+.lab .notes p+p{margin-top:7px}
+.lab details{border-top:1px solid var(--line);padding:15px 0;font-size:14px}
+.lab summary{font-weight:600;cursor:pointer;color:var(--base)}
+.lab details p{margin:8px 0;max-width:86ch}
+.lab kbd,.lab code{font:13px Consolas,monospace;background:#e5ece4;border-radius:4px;padding:1px 5px}
+.lab #live,.lab .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:1020px){
+  .lab .title p{font-size:14px}
+  .lab .study{grid-template-columns:minmax(0,1fr) 333px}
+  .lab aside{padding:18px 16px;gap:13px}
+  .lab .timeline{gap:12px;padding:14px 18px}
+  .lab .timeline .transport{gap:5px}
+  .lab .sceneFoot{flex-wrap:wrap}
+  .lab .timeline .number{font-size:22px}
+  .lab #event{font-size:12px}
+  .lab .minor{display:none}
+}
+@media(max-width:875px){
+  .lab{width:min(95vw,730px)}
+  .lab .title{align-items:flex-start;flex-direction:column;gap:6px;margin:17px 0}
+  .lab .title p{border:0;padding:0;max-width:100%}
+  .lab .study{grid-template-columns:1fr}
+  .lab .minor{display:inline}
+  .lab #space{min-height:clamp(265px,55vw,395px)}
+  .lab aside{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;padding:21px}
+  .lab .depthBox{grid-row:1/3;grid-column:2;align-self:center;border:0;padding-top:0;margin:0}
+  .lab .family,.lab #layoutNote{grid-column:2;grid-row:3}
+  .lab .info{grid-column:1;grid-row:3}
+  .lab .metrics{border:0;padding-bottom:0}
+  .lab #export{grid-column:1/-1}
+  .lab .sceneFoot{font-size:12px}
+  .lab #marks button{min-height:28px}
+}
+@media(max-width:700px){
+  .lab aside{display:flex;padding:18px 5vw;gap:14px}
+  .lab .metrics,.lab .depthBox{border-bottom:1px solid var(--line);padding-bottom:12px}
+  .lab .depthBox{width:100%;padding:13px 0 0;border:0;border-top:1px solid var(--line)}
+  .lab .notes{grid-template-columns:1fr;gap:17px;padding:17px 4px}
+  .lab .brand .micro,.lab .minor{display:none}
+  .lab .sceneHead,.lab .sceneFoot{padding-inline:12px}
+  .lab #axis{width:55px;height:55px;left:7px}
+  .lab #angles{font-size:11px}
+  .lab .timeline{flex-wrap:wrap;gap:10px}
+  .lab #marks button{min-height:32px}
+  .lab #marks{height:29px}
+  .lab .title p{font-size:14px}
+}
+@media(max-width:540px){
+  .lab{width:96vw;padding-top:10px}
+  .lab header,.lab .title{padding-inline:6px}
+  .lab header{padding-bottom:9px;gap:4px}
+  .lab .brand{font-size:12px;gap:6px;letter-spacing:1px}
+  .lab .brand svg{height:25px;width:25px}
+  .lab .link{font-size:12px;padding:7px 8px;gap:4px}
+  .lab .link svg{width:15px;height:15px}
+  .lab .title{margin:13px 0}
+  .lab .title h1{font-size:35px}
+  .lab .sceneHead,.lab .sceneFoot{padding-inline:9px;gap:4px}
+  .lab .sceneHead{padding-top:10px}
+  .lab .switch button{padding:6px 8px;font-size:12.5px;min-height:34px}
+  .lab .sceneHead .group{gap:3px}
+  .lab #reset{margin-left:1px}
+  .lab #zoom{display:none}
+  .lab .sceneFoot{font-size:11px;padding:0 10px 11px}
+  .lab #axis{width:48px;height:48px;bottom:0}
+  .lab #space{min-height:max(224px,60vw)}
+  .lab .timeline{padding:10px 14px 9px;position:relative}
+  .lab .timeline .transport{position:absolute;top:10px;left:13px;gap:6px}
+  .lab .timeline .track .row{height:45px;align-items:flex-end;justify-content:center;flex-direction:column;gap:4px}
+  .lab #marks button[data-n="12"],.lab #marks button[data-n="20"],.lab #marks button[data-n="28"]{display:none}
+  .lab #event{font-size:11.5px;white-space:nowrap}
+  .lab #stage{height:28px;margin-top:6px}
+  .lab .inspect button,.lab #cell{min-height:41px}
+  .lab .depthBox input{height:30px}
+}
+@media(max-width:370px){
+  .lab .link svg,.lab #focus svg{display:none}
+  .lab #angles{font-size:10px}
+  .lab .sceneHead .square{width:32px}
+  .lab .switch button{padding:6px}
+  .lab #scale{font-size:10px}
+  .lab .sceneFoot .group{gap:4px}
+  .lab .timeline .transport{gap:4px}
+  .lab #event{font-size:10.5px}
+  .lab .position{font-size:12px}
+  .lab #bar{margin-right:4px}
+}
+.lab{width:auto;margin-top:28px;padding:0;background:none}
+.lab summary::before{content:"\25B8";display:inline-block;width:1.1em}
+.lab details[open]>summary::before{content:"\25BE"}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="/" aria-label="Martin Apps home"><svg viewBox="0 0 280 280" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0,0 H100 L140,50 L180,0 H280 V280 H0 Z M40,40 H80 L140,110 L200,40 H240 V80 H200 V120 H160 V160 H120 V200 H80 V240 H40 Z"/></svg><span>Martin Apps<sup class="tm">&trade;</sup></span></a>
+    <a class="search-link" href="/search/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="search-word">Search</span></a>
+    <nav class="desk-nav" aria-label="Main"><a href="/apps/">Apps</a><a href="/engineering/">Engineering</a><a href="/research/">Research</a><a href="/about/">About</a><a href="/support/">Support</a><a class="btn btn-primary btn-sm" href="/contact/">Contact</a></nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="phone-menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+      <span class="menu-word">Menu</span>
+    </button>
+  </div>
+  <nav class="phone-menu wrap" id="phone-menu" aria-label="Main" hidden>
+    <a href="/">Home</a><a href="/apps/">Apps</a><a href="/engineering/">Engineering</a><a href="/research/">Research</a><a href="/about/">About</a><a href="/support/">Support</a><a href="/contact/">Contact</a><a class="search-link menu-search" href="/search/">Search</a>
+  </nav>
+</header>
+<main id="main">
+
+<div class="wrap page-head">
+  <h1>A worm egg in 3D</h1>
+  <p>The barber pole worm (<i>Haemonchus contortus</i>) is a parasite of sheep and goats. Its egg is about as long as a hair is wide. Press play to watch one cell become 32. This is an illustration: we made up where each cell sits and the order they divide. <a href="/embryo/microscopy/" data-go="microscopy">See how the egg shape compares with real photos</a>.</p>
+</div>
+<div class="wrap"><div class="lab">
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="home" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="forward" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="start" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8Z" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+  <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v5m11 6h-5m-6 11v-5M1 12h5"/></symbol>
+</svg>
+<section class="study" aria-label="Illustrative cleavage model">
+    <figure>
+      <div class="viewport">
+        <div class="sceneHead">
+          <div class="switch group" role="group" aria-label="Display mode">
+            <button id="whole" aria-pressed="true">Whole egg</button>
+            <button id="slice" aria-pressed="false">4 µm section</button>
+          </div>
+          <div class="group" role="group" aria-label="Camera controls">
+            <button id="out" class="square" aria-label="Zoom out" title="Zoom out"><svg aria-hidden="true"><use href="#minus"/></svg></button>
+            <output id="zoom">100%</output>
+            <button id="in" class="square" aria-label="Zoom in" title="Zoom in"><svg aria-hidden="true"><use href="#plus"/></svg></button>
+            <button id="reset" class="square" title="Set yaw and roll to 0° and zoom to 100%" aria-label="Reset to straight-on view"><svg aria-hidden="true"><use href="#home"/></svg></button>
+          </div>
+        </div>
+        <div id="space">
+          <canvas id="scene" tabindex="0" role="img" aria-label="Interactive 3D model of an egg" aria-describedby="keys live">This model needs a browser with Canvas support.</canvas>
+          <svg id="axis" viewBox="-40 -40 80 80" aria-hidden="true"></svg>
+          <div id="tip" hidden></div>
+        </div>
+        <div class="sceneFoot">
+          <span id="scale"><i id="bar"></i><span id="length"></span></span>
+          <span>Drag to rotate<span class="minor"> &nbsp; · &nbsp; Tap a cell to inspect</span></span>
+          <span id="angles"></span>
+        </div>
+      </div>
+      <figcaption class="timeline" id="timeline">
+        <div class="transport group" role="group" aria-label="Step through model divisions">
+          <button id="prev" class="square" aria-label="Previous division" title="Previous division"><svg aria-hidden="true"><use href="#back"/></svg></button>
+          <button id="play" class="square" aria-label="Play divisions" title="Play divisions"><svg aria-hidden="true"><use href="#start"/></svg></button>
+          <button id="next" class="square" aria-label="Next division" title="Next division"><svg aria-hidden="true"><use href="#forward"/></svg></button>
+        </div>
+        <div class="track">
+          <div class="row"><label for="stage" class="number" id="count"></label><span id="event"></span></div>
+          <input type="range" min="1" max="32" value="24" id="stage" aria-label="Model cell count">
+          <div id="marks" role="group" aria-label="Jump to cell count"></div>
+        </div>
+      </figcaption>
+      <div class="timeline" hidden id="referenceBar">
+        <div><h3 id="static-24-cell-layout">Static 24-cell layout</h3><p>This fixed counting example has no divisions.</p></div>
+        <button id="leave">Resume sequence</button>
+      </div>
+    </figure>
+    <aside aria-labelledby="inspector">
+      <div class="row"><h2 id="inspector">Cell inspector</h2><span class="micro" id="modelName">Simulated</span></div>
+      <div>
+        <div class="inspect">
+          <button id="prevCell" aria-label="Previous cell" title="Previous cell" class="square"><svg aria-hidden="true"><use href="#back"/></svg></button>
+          <label for="cell" class="sr">Selected cell</label><select id="cell"></select>
+          <button id="nextCell" aria-label="Next cell" title="Next cell" class="square"><svg aria-hidden="true"><use href="#forward"/></svg></button>
+          <button id="focus" aria-pressed="false" title="Fade other cells to reveal the selection"><svg aria-hidden="true"><use href="#target"/></svg>Focus</button>
+        </div>
+        <p id="status" class="note"></p>
+      </div>
+      <div class="info">
+        <dl class="metrics">
+          <div><dt>Diameter</dt><dd><span class="number" id="size"></span> µm</dd></div>
+          <div><dt>Volume</dt><dd><span class="number" id="volume"></span> µm³</dd></div>
+          <div><dt>View depth</dt><dd><span class="number" id="z"></span> µm</dd></div>
+        </dl>
+        <div class="position">Center (µm) <span id="position"></span></div>
+      </div>
+      <div class="family" id="family">
+        <div><p>Parent</p><div id="parent" class="group"></div></div>
+        <div><p>Daughters</p><div id="daughters" class="group"></div></div>
+      </div>
+      <p id="layoutNote" hidden>A01–A24 label this static example only. Resume the sequence to follow a division.</p>
+      <div class="depthBox">
+        <div class="field"><label for="depth">Section depth</label><output for="depth" id="depthOut"></output></div>
+        <input type="range" id="depth" min="-35" max="35" step=".5" value="0">
+        <p class="note" id="sectionInfo"></p>
+        <div class="row">
+          <button class="textBtn" id="centerCell">Slice at selected cell</button>
+          <button class="textBtn" id="zero">Midplane</button>
+        </div>
+      </div>
+      <button id="export"><svg aria-hidden="true"><use href="#download"/></svg>Export cell table <span class="micro">CSV</span></button>
+      <div aria-live="polite" aria-atomic="true" id="live"></div>
+    </aside>
+  </section>
+  <noscript>Turn on JavaScript to use the 3D model.</noscript>
+  <section class="notes" aria-label="Evidence and assumptions">
+    <article>
+      <h3 id="what-the-microscopy-supports">What the microscopy supports</h3>
+      <p><a href="https://doi.org/10.3390/ruminants6030052">Cuenca-Verde et al., section 3.5</a> report 16–32 blastomeres in fecal eggs measuring 70–85 × 41–48 µm. The model’s 71 × 46 µm outline sits at the short, wide end of those sizes. <a href="https://repository.up.ac.za/bitstreams/3e3166e4-f603-49fb-9541-044288a8f841/download#page=5">Veglia, pp. 352–353</a> describes three layers of eight. Neither source traces the same cells through these divisions.</p>
+      <p>An earlier layout of ours arranged 24 equal spheres in three layers. At +5 µm a 4 µm section touches 16 cells and misses every center.</p>
+      <button id="reference" class="textBtn">Try the static 24-cell layout <svg aria-hidden="true"><use href="#expand"/></svg></button>
+    </article>
+    <article>
+      <h3 id="what-the-model-assumes">What the model assumes</h3>
+      <p>Each step replaces one sphere with two half-volume daughters. Step back and the previous positions return. The playback speed is arbitrary. The model assigns no cell fates or biological times.</p>
+      <p>The 71 × 46 × 46 µm shell encloses a 69 × 44 × 44 µm cavity. The third axis and shell allowance are assumptions. The spheres occupy about 31% of the cavity at every step. The remaining space and surface shading are illustrative.</p>
+    </article>
+  </section>
+  <details>
+    <summary>Geometry, section counts and exported data</summary>
+    <p>All distances are in micrometers. The shell dimensions round the mean egg length and width reported by Veglia (1916). A 1 µm allowance on each side of each axis defines the cavity. The initial volume is that of 24 spheres of radius 6 µm. With index <code>i</code> in C01–C63, radius is <code>6 × ∛(24 / 2^floor(log₂ i))</code>. At 24 cells, eight larger spheres and sixteen smaller spheres share this total.</p>
+    <p>At count <code>n</code>, cells C<sub>n</sub> through C<sub>2n−1</sub> are present. C<sub>n</sub> splits next into C<sub>2n</sub> and C<sub>2n+1</sub> until the model reaches 32 cells. It tries 96 directions, then nudges spheres apart and inward toward a target clearance of 0.22 µm. This is a geometric packing rule. It omits tissue mechanics and cell deformation.</p>
+    <p>The origin is the egg center. At zero angles, x points right along the long axis, y up and z toward the viewer. The camera uses orthographic projection. Roll about x precedes yaw about y. Positive view depth is closer. The section is always parallel to the screen, extending 2 µm on either side of the chosen depth.</p>
+    <p>Count a center when its distance from the section midplane is at most 2 µm. Count a cell when that distance is at most 2 µm plus its radius, including tangencies. The cut faces show a geometric slab. Dots mark centers inside it. A dashed amber ring locates the selection when its center is obscured or the cell misses the section. Focus fades neighbors and brings the selected cell forward for inspection, without changing the counts.</p>
+    <p>The CSV contains all cells in the current state, including obscured ones. Center coordinates stay in the egg frame. View coordinates follow the angles. Parent and daughter IDs describe the model graph only. The fixed A labels belong to a separate example. Section fields are empty in whole-egg mode.</p>
+  </details>
+  <details>
+    <summary>Controls and keyboard shortcuts</summary>
+    <p id="keys">Drag to turn the egg. Pinch or use the zoom buttons to magnify it. Tap a cell or choose its ID from the list, including cells hidden from view. Follow a parent or a daughter to its step. Moving through the steps preserves the selected branch, following the lower-numbered daughter by default.</p>
+    <p>With the egg focused, use the arrow keys to rotate, <kbd>+</kbd> and <kbd>−</kbd> to zoom, <kbd>[</kbd> and <kbd>]</kbd> to step and <kbd>Esc</kbd> for the straight-on view. Tab to the cell list or the section and count sliders to use their arrow keys. Playback starts only on request, and it begins at one cell unless you have already moved through the steps. The movement between steps is drawn for clarity. It is not a model of how a cell divides, and it is skipped when your device asks for reduced motion.</p>
+  </details>
+</div></div>
+</main>
+<footer class="site-footer">
+  <div class="wrap foot-cols">
+    <div class="foot-brand">
+      <a class="brand" href="/" aria-label="Martin Apps home"><svg viewBox="0 0 280 280" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0,0 H100 L140,50 L180,0 H280 V280 H0 Z M40,40 H80 L140,110 L200,40 H240 V80 H200 V120 H160 V160 H120 V200 H80 V240 H40 Z"/></svg><span>Martin Apps<sup class="tm">&trade;</sup></span></a>
+      <p>Martin Apps LLC builds focused apps for learning, the outdoors and everyday life.</p>
+    </div>
+    <div class="foot-grp" data-f="apps"><h2><svg class="g-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Apps</span></h2><ul><li><a href="/boardbound/">BoardBound</a></li><li><a href="/burn-wizard/">Burn Wizard</a></li><li><a href="/wilderness/">Wilderness Survival Companion</a></li><li><a href="/homestead-field-guide/">Homestead Field Guide</a></li><li><a href="/scrollometer/">Scrollometer</a></li></ul></div>
+    <div class="foot-grp" data-f="company"><h2><svg class="g-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-3v19M12 9h8v12M4 21h17M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Company</span></h2><ul><li><a href="/about/">About</a></li><li><a href="/engineering/">Engineering</a></li><li><a href="/research/">Research</a></li><li><a href="/contact/">Contact</a></li></ul></div>
+    <div class="foot-grp" data-f="help"><h2><svg class="g-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Help</span></h2><ul><li><a href="/support/">Support</a></li><li><a href="/search/">Search</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="mailto:support@martinapps.dev">support@martinapps.dev</a></li></ul></div>
+  </div>
+  <div class="wrap legal">&copy; 2026 Martin Apps LLC, an Alabama limited liability company.<br>BoardBound and Burn Wizard are tools for education and are not medical advice; they must not be used for direct patient care, diagnosis, or treatment decisions. Wilderness Survival Companion is a tool for reference and does not replace professional training, search-and-rescue services, or emergency medical care.</div>
+</footer>
+<script>
+(function () {
+  var b = document.querySelector('.menu-btn'), m = document.getElementById('phone-menu');
+  function set(open) { b.setAttribute('aria-expanded', open); m.hidden = !open; b.querySelector('.menu-word').textContent = open ? 'Close' : 'Menu'; }
+  b.addEventListener('click', function () { set(m.hidden); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) { set(false); b.focus(); } });
+})();
+</script>
+<script>
+"use strict";
+const A=34.5, B=22, PI=Math.PI, padding=.22;
+const code=i=>"C"+String(i).padStart(2,"0");
+function sphere(i,x,y,z,r){
+  return {id:code(i),parent:i>1?code(i>>1):null,daughters:i<=31?[code(2*i),code(2*i+1)]:[],
+          x,y,z,r,volume:4*PI*r*r*r/3};
+}
+// For an axially symmetric ellipsoid, the nearest boundary point lies in
+// the meridian of the center. Find its ellipse parameter u = cos(t).
+function wall(p){
+  const x=Math.abs(p.x), m=Math.hypot(p.y,p.z);
+  let lo=0,hi=1;
+  for(let k=0;k<28;k++){
+    const u=(lo+hi)/2;
+    if((A*A-B*B+B*m/Math.sqrt(1-u*u))*u < A*x)lo=u;
+    else hi=u;
+  }
+  const u=(lo+hi)/2,v=Math.sqrt(1-u*u);
+  const dx=u/A, dm=v/B, length=Math.hypot(dx,dm);
+  return {d:((A*u-x)*dx+(B*v-m)*dm)/length,
+          nx:(p.x<0?-dx:dx)/length,
+          ny:(m?p.y/m:1)*dm/length,
+          nz:(m?p.z/m:0)*dm/length};
+}
+function distance(p,q){return Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z)}
+function split(n,old){
+  const [p,...rest]=old.map(c=>({...c}));
+  const r=p.r/Math.cbrt(2);
+  let pair, best=Infinity;
+  // Deterministic trial directions on a hemisphere. Prefer a split that
+  // intrudes least into the shell or surviving neighbors before relaxation.
+  for(let k=0;k<96;k++){
+    const x=1-k/96, s=Math.sqrt(1-x*x), a=k*2.39996322973+n*1.724;
+    const tryPair=[-1,1].map((sign,j)=>{
+      const h=sign*(r+padding/2);
+      return sphere(2*n+j,p.x+h*x,p.y+h*s*Math.cos(a),p.z+h*s*Math.sin(a),r);
+    });
+    let cost=0;
+    for(const c of tryPair){
+      cost+=Math.max(0,r+padding-wall(c).d)**2;
+      for(const q of rest) cost+=Math.max(0,r+q.r+padding-distance(c,q))**2;
+    }
+    if(cost<best){best=cost;pair=tryPair;}
+  }
+  const cells=rest.concat(pair);
+  for(let pass=0;pass<500;pass++){
+    let violation=0;
+    for(let i=0;i<cells.length;i++){
+      const a=cells[i];
+      for(let j=0;j<i;j++){
+        const b=cells[j], d=distance(a,b), overlap=a.r+b.r+padding-d;
+        if(overlap<=0)continue;
+        violation=Math.max(violation,overlap);
+        const scale=overlap/(2*d);
+        for(const axis of ["x","y","z"]){
+          const move=(a[axis]-b[axis])*scale;
+          a[axis]+=move;b[axis]-=move;
+        }
+      }
+      const w=wall(a), excess=a.r+padding-w.d;
+      if(excess>0){
+        violation=Math.max(violation,excess);
+        a.x-=excess*w.nx;a.y-=excess*w.ny;a.z-=excess*w.nz;
+      }
+    }
+    if(violation<.001)break;
+  }
+  return cells;
+}
+const stages=[null,[sphere(1,0,0,0,6*Math.cbrt(24))]];
+for(let n=1;n<32;n++) stages.push(split(n,stages[n]));
+
+// Layout A from the separate section study. Its IDs never enter the split graph.
+const layoutA=[];
+for(const z of [-10.5,0,10.5]){
+  const points=[];
+  if(z===0){
+    for(const y of [-12,12])for(const x of [-12,0,12])points.push([x,y]);
+    points.push([-24,0],[24,0]);
+  }else{
+    for(const y of [-6,6])for(const x of [-18,-6,6,18])points.push([x,y]);
+  }
+  for(const [x,y] of points){
+    layoutA.push({...sphere(1,x,y,z,6),id:"A"+String(layoutA.length+1).padStart(2,"0"),daughters:[]});
+  }
+}
+
+const $=id=>document.getElementById(id);
+const set=(id,value)=>$(id).textContent=value;
+const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+const pressed=(id,on)=>$(id).setAttribute("aria-pressed",String(on));
+const signed=v=>(v>=.05?"+":"")+Number(v.toFixed(1));
+const rad=PI/180;
+const canvas=$("scene"), ctx=canvas.getContext("2d");
+const state={count:24,selected:"C24",leaf:48,reference:false,depth:null,lastDepth:0,yaw:-16,roll:20,zoom:1,focus:false};
+let saved, timer, projected=[], current, frame=0;
+const pointers=new Map();
+let tween=null, stepped=false, quality=1, settle=0;
+const calm=matchMedia("(prefers-reduced-motion: reduce)");
+const active=()=>state.reference?layoutA:stages[state.count];
+function rotate(x,y,z){
+  const a=state.roll*rad,b=state.yaw*rad;
+  const z1=y*Math.sin(a)+z*Math.cos(a);
+  return [x*Math.cos(b)+z1*Math.sin(b),y*Math.cos(a)-z*Math.sin(a),z1*Math.cos(b)-x*Math.sin(b)];
+}
+function project(c){
+  const [viewX,viewY,viewDepth]=rotate(c.x,c.y,c.z);
+  const gap=state.depth===null?0:Math.abs(viewDepth-state.depth)-2;
+  return {...c,viewX,viewY,viewDepth,center:gap<=1e-9,touch:gap<=c.r+1e-9,
+          profile:Math.sqrt(Math.max(0,c.r*c.r-Math.max(0,gap)**2))};
+}
+// Spheres never intersect, so their depth intervals along an orthographic
+// ray are disjoint. Painting by center depth exactly orders those intervals.
+function drawOrder(){
+  return projected.filter(c=>c.touch).sort((a,b)=>
+    (state.focus?(a.id===state.selected)-(b.id===state.selected):0)||a.viewDepth-b.viewDepth);
+}
+function cellAt(x,y){
+  let hit=null;
+  for(const c of drawOrder()){
+    if((x-c.viewX)**2+(y-c.viewY)**2<=c.profile**2)hit=c;
+  }
+  return hit;
+}
+function camera(){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  const base=Math.min((w-24)/71,(h-14)/46);
+  // When magnified, keep the selected cell at its original screen position.
+  const k=base*state.zoom, offset=Math.max(0,k-base);
+  return {w,h,k,ox:w/2-current.viewX*offset,oy:h/2+current.viewY*offset};
+}
+function shellRadius(a,b){
+  return Math.hypot(a*Math.cos(state.yaw*rad),b*Math.sin(state.yaw*rad));
+}
+// Decorative grain is fixed and has no role in the geometry or counts.
+const grain=new Float32Array(256*256);
+let seed=1543;
+for(let i=0;i<grain.length;i++){
+  seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+  grain[i]=seed/4294967296-.5;
+}
+function shadeSphere(c,pixels,W,H,k,ox,oy,zbuf){
+  const selected=c.id===current.id, alpha=state.focus&&!selected?62:255;
+  const radius=c.r*k, radius2=radius*radius, profile=c.profile*k;
+  const cx=ox+c.viewX*k, cy=oy-c.viewY*k;
+  const x0=Math.max(0,Math.floor(cx-profile)),x1=Math.min(W-1,Math.ceil(cx+profile));
+  const y0=Math.max(0,Math.floor(cy-profile)),y1=Math.min(H-1,Math.ceil(cy+profile));
+  const near=state.depth===null?Infinity:(state.depth+2-c.viewDepth)/c.r;
+  const depth=clamp(.85+c.viewDepth*.014,.49,1.1);
+  const neighbors=[];
+  for(const q of projected){
+    if(q===c||!q.touch)continue;
+    const d=distance(c,q);
+    if(d>c.r+q.r*2.4||d<1e-6)continue;
+    neighbors.push([(q.viewX-c.viewX)/d,(q.viewY-c.viewY)/d,(q.viewDepth-c.viewDepth)/d,(q.r/Math.max(d-c.r,q.r))**2]);
+  }
+  for(let y=y0;y<=y1;y++){
+    const py=cy-(y+.5),ny=py/radius;
+    for(let x=x0;x<=x1;x++){
+      const px=x+.5-cx,d2=px*px+py*py;
+      if(d2>profile*profile)continue;
+      // Orthographic ray / sphere intersection, clipped by the near section face.
+      const nx=px/radius,nz=Math.sqrt(Math.max(0,1-d2/radius2));
+      const cut=nz>near;
+      if(zbuf){
+        const z=c.viewDepth+c.r*Math.min(nz,near), at=y*W+x;
+        if(z<=zbuf[at])continue;
+        zbuf[at]=z;
+      }
+      const rim=1-nz;
+      const light=Math.max(0,-.47*nx+.69*ny+.55*nz);
+      const highlight=Math.max(0,-.27*nx+.402*ny+.875*nz);
+      let shadow=0;
+      for(let j=0;j<neighbors.length;j++){
+        const q=neighbors[j];
+        const a=nx*q[0]+ny*q[1]+nz*q[2]-.26;
+        if(a>0)shadow+=a*a*q[3];
+      }
+      const tint=selected?1:depth;
+      const noise=grain[(x&255)+((y&255)<<8)]*10+grain[((x>>2)&255)+(((y>>2)&255)<<8)]*4;
+      let intensity=(.21+.73*light+.18*nz)*(1-Math.min(.78,.82*shadow));
+      let shine=38*highlight**12+83*highlight**74+99*rim**3+noise;
+      if(cut){
+        const edge=d2/(radius2*(1-near*near));
+        intensity=.95-.2*edge;
+        shine=24+25*edge**6+noise;
+      }
+      const i=4*(y*W+x);
+      if(selected){
+        pixels[i]=127+139*intensity+shine;
+        pixels[i+1]=54+115*intensity+shine;
+        pixels[i+2]=25+46*intensity+shine;
+      }else{
+        pixels[i]=(12+80*intensity+shine)*tint;
+        pixels[i+1]=(43+150*intensity+shine)*tint;
+        pixels[i+2]=(46+125*intensity+shine)*tint;
+      }
+      pixels[i+3]=alpha;
+    }
+  }
+}
+function drawShell({ox,oy,k}){
+  const outer=shellRadius(A+1,B+1),inner=shellRadius(A,B);
+  ctx.save();
+  ctx.translate(ox,oy);
+  ctx.globalCompositeOperation="destination-over";
+  ctx.save();ctx.scale(outer*k,23*k);
+  const glass=ctx.createRadialGradient(0,0,.12,0,0,1);
+  for(const [offset,col] of [[0,"#438f8908"],[.68,"#5aaf9d1b"],[.9,"#90d5ba2d"],[.965,"#8ce4ce46"],[1,"#c5ecd961"]])glass.addColorStop(offset,col);
+  ctx.beginPath();ctx.arc(0,0,1,0,2*PI);ctx.fillStyle=glass;ctx.fill();
+  ctx.restore();
+  ctx.globalCompositeOperation="source-over";
+  const rim=ctx.createLinearGradient(-outer*k*.65,-23*k,outer*k*.65,23*k);
+  for(const [offset,col] of [[0,"#f0fff3"],[.25,"#abe3db95"],[.54,"#88c3bd68"],[.83,"#acede7c0"],[1,"#d2f4e8"]])rim.addColorStop(offset,col);
+  function ring(a,b,style,width){
+    ctx.beginPath();ctx.ellipse(0,0,a*k,b*k,0,0,2*PI);
+    ctx.lineWidth=width;ctx.strokeStyle=style;ctx.stroke();
+  }
+  ring(outer,23,rim,1.5);
+  ring(inner,22,"#90d5bd95",1);
+  ring((outer+inner)/2,22.5,"#c5f9f32d",.7);
+  // Draw the shell's intersection with the midplane of the moving slab.
+  if(state.depth!==null){
+    const b=state.yaw*rad,d=state.depth,zRadius=Math.hypot(A*Math.sin(b),B*Math.cos(b));
+    if(Math.abs(d)<zRadius){
+      const scale=Math.sqrt(1-(d/zRadius)**2);
+      ctx.translate(k*d*(B*B-A*A)*Math.cos(b)*Math.sin(b)/(zRadius*zRadius),0);
+      ctx.setLineDash([4,5]);
+      ring(A*B/zRadius*scale,B*scale,"#c6f9ebae",1);
+    }
+  }
+  ctx.restore();
+}
+function circle(x,y,r,fill,line,width){
+  ctx.beginPath();ctx.arc(x,y,r,0,2*PI);
+  if(fill){ctx.fillStyle=fill;ctx.fill()}
+  if(line){ctx.strokeStyle=line;ctx.lineWidth=width;ctx.stroke()}
+}
+function drawSelection({ox,oy,k}){
+  const cx=ox+current.viewX*k,cy=oy-current.viewY*k;
+  if(state.depth!==null){
+    for(const c of drawOrder()){
+      const x=ox+c.viewX*k,y=oy-c.viewY*k;
+      circle(x,y,Math.max(.9,c.profile*k),null,c.id===current.id?"#ffcc94":"#c7f8e3be",1);
+      if(c.center)circle(x,y,3.25,"#fffef4","#15372b",1);
+    }
+  }
+  const exposed=!!tween||current===cellAt(current.viewX,current.viewY);
+  ctx.save();
+  if(!exposed)ctx.setLineDash([4,4]);
+  const r=(current.touch?current.profile:current.r)*k;
+  circle(cx,cy,Math.max(4,r+2),null,"#1c21176b",3.5);
+  circle(cx,cy,Math.max(4,r+2),null,"#ffd1a0",1.7);
+  ctx.setLineDash([]);
+  // Keep the label clear of section centers and the cell surface.
+  const dy=cy>canvas.clientHeight/2?-1:1;
+  const dir=cx>canvas.clientWidth/2?-1:1;
+  const dist=Math.min(r*.82,canvas.clientHeight*.24);
+  const tx=clamp(cx+(dist+25)*dir,24,canvas.clientWidth-24);
+  const ty=clamp(cy+(dist+11)*dy,14,canvas.clientHeight-14);
+  ctx.beginPath();ctx.moveTo(cx+dist*.65*dir,cy+dist*.65*dy);ctx.lineTo(tx,ty);
+  ctx.lineWidth=1.3;ctx.strokeStyle="#ffdeb4";ctx.stroke();
+  ctx.beginPath();ctx.roundRect(tx-21,ty-11,42,22,6);ctx.fillStyle="#ffce98";ctx.fill();
+  ctx.font="bold 13px Consolas, monospace";ctx.fillStyle="#472e16";ctx.textAlign="center";
+  ctx.textBaseline="middle";ctx.fillText(current.id,tx,ty+.5);
+  ctx.restore();
+}
+function drawAxes(){
+  const axes=[[1,0,0,"x","#ffa977"],[0,1,0,"y","#a1e5b6"],[0,0,1,"z","#9fd8fb"]]
+    .map(([a,b,c,label,color])=>[...rotate(a,b,c),label,color]).sort((a,b)=>a[2]-b[2]);
+  $("axis").innerHTML=axes.map(([x,y,z,label,color])=>{
+    const endX=23*x,endY=-23*y,center=Math.hypot(x,y)<.25;
+    const lx=center?-10:32*x,ly=center?10:-32*y;
+    return '<g stroke="'+color+'"><path d="M0 0 L'+endX+' '+endY+'"/><circle cx="'+endX+'" cy="'+endY+'" r="2" fill="'+color+'"/><text x="'+lx+'" y="'+(ly+4)+'" font-family="Consolas, monospace" font-size="13" text-anchor="middle" fill="'+color+'" stroke="none">'+label+'</text></g>';
+  }).join("");
+}
+// Drawing between two steps. Both daughters start as copies of the parent and
+// shrink as they part. Only the picture moves: selection, section counts and
+// exports always read the finished step.
+const STEP_MS=620;
+function between(p){
+  const e=p*p*(3-2*p), old=new Map(stages[tween.low].map(c=>[c.id,c]));
+  const mix=(a,b)=>a+(b-a)*e;
+  return stages[tween.low+1].map(c=>{
+    const from=old.get(c.id)||old.get(c.parent);
+    return project({...c,id:tween.back?from.id:c.id,x:mix(from.x,c.x),y:mix(from.y,c.y),z:mix(from.z,c.z),r:mix(from.r,c.r)});
+  });
+}
+function draw(){
+  frame=0;
+  const began=performance.now(), rest=[projected,current];
+  const p=tween?(began-tween.start)/STEP_MS:1;
+  if(p>=1)tween=null;
+  else{
+    projected=between(clamp(tween.back?1-p:p,0,1));
+    current=projected.find(c=>c.id===state.selected);
+  }
+  paint();
+  [projected,current]=rest;
+  // Slow devices draw fewer pixels while moving, then one sharp frame at rest.
+  const spent=performance.now()-began, moving=tween||pointers.size;
+  if(moving&&spent>20)quality=Math.max(.4,quality*Math.sqrt(16/spent));
+  clearTimeout(settle);
+  if(tween)scheduleDraw();
+  else if(quality<1&&!timer)settle=setTimeout(()=>{quality=1;scheduleDraw()},160);
+}
+function paint(){
+  const cam=camera();
+  const {w,h,k,ox,oy}=cam;
+  const ratio=quality*Math.min(2,Math.max(1.4,window.devicePixelRatio||1));
+  const W=Math.round(w*ratio),H=Math.round(h*ratio);
+  if(W<1||H<1)return;
+  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+  const picture=ctx.createImageData(W,H);
+  // The parting daughters overlap, so sort them per pixel. Finished steps never overlap.
+  const zbuf=tween&&!state.focus?new Float32Array(W*H).fill(-Infinity):null;
+  for(const c of drawOrder())shadeSphere(c,picture.data,W,H,k*ratio,ox*ratio,oy*ratio,zbuf);
+  ctx.putImageData(picture,0,0);
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  drawShell(cam);
+  drawSelection(cam);
+  drawAxes();
+  const length=10*k<Math.min(w*.2,115)?10:5*k<110?5:2;
+  $("bar").style.width=(length*k)+"px";
+  set("length",length+" µm");
+}
+function scheduleDraw(){
+  if(!frame)frame=requestAnimationFrame(draw);
+}
+function sectionCounts(){
+  return {touched:projected.filter(c=>c.touch).length,centers:projected.filter(c=>c.center).length};
+}
+function updateView(){
+  $("tip").hidden=true;
+  projected=active().map(project);
+  current=projected.find(c=>c.id===state.selected);
+  const {count,depth,focus,zoom,yaw,roll}=state;
+  const whole=depth===null, {touched,centers}=sectionCounts();
+  const obscured=cellAt(current.viewX,current.viewY)!==current;
+  const status=!current.touch?"Outside the section.":obscured?"Hidden at its center. Try Focus.":
+    whole?"Selected in amber.":current.center?"Center inside the section.":"Edge only. Center outside the section.";
+  set("status",current.id+" · "+status);
+  set("size",(current.r*2).toFixed(1));
+  set("volume",Math.round(current.volume).toLocaleString("en-US"));
+  set("z",signed(current.viewDepth));
+  set("position",["x","y","z"].map(axis=>axis+" "+signed(current[axis])).join("  "));
+  pressed("focus",focus);
+  pressed("whole",whole);
+  pressed("slice",!whole);
+  $("depth").value=state.lastDepth;
+  $("depth").setAttribute("aria-valuetext",signed(state.lastDepth)+" micrometers");
+  set("depthOut",whole?"Whole egg":signed(depth)+" µm");
+  $("sectionInfo").innerHTML=whole?"Move the slider to cut a 4 µm section. Positive depths are closer.":
+    "<b>"+touched+" of "+count+"</b> "+(count===1?"cell":"cells")+" touched · <b>"+centers+"</b> "+(centers===1?"center":"centers")+" inside";
+  set("zoom",Math.round(zoom*100)+"%");
+  $("out").disabled=zoom<=.65;
+  $("in").disabled=zoom>=2.5;
+  set("angles","Yaw "+signed(yaw)+"° · Roll "+signed(roll)+"°");
+  const summary=count+(count===1?" cell. ":" cells. ")+current.id+" selected. "+status+
+    (whole?"":" "+touched+" touched, "+centers+" centers inside.");
+  if($("live").textContent!==summary)set("live",summary);
+  scheduleDraw();
+}
+function showFamily(container,ids,empty){
+  const group=$(container);
+  group.replaceChildren();
+  if(!ids.length){
+    const note=document.createElement("span");
+    note.className="note";
+    note.textContent=empty;
+    group.append(note);
+  }
+  for(const id of ids){
+    const button=document.createElement("button");
+    button.textContent=id;
+    const parent=container==="parent", step=parent?Number(id.slice(1)):Number(current.id.slice(1))+1;
+    button.title="Show "+id+" at "+step+(step===1?" cell":" cells");
+    button.onclick=()=>{
+      stage(step,parent?null:id);
+      $("cell").focus({preventScroll:true});
+    };
+    group.append(button);
+  }
+}
+function updateSelection(){
+  updateView();
+  const {count,reference}=state;
+  $("cell").value=state.selected;
+  $("prevCell").disabled=$("nextCell").disabled=count===1;
+  $("family").hidden=reference;
+  $("layoutNote").hidden=!reference;
+  if(!reference){
+    showFamily("parent",current.parent?[current.parent]:[],"First cell");
+    showFamily("daughters",current.daughters,"Model ends here");
+  }
+}
+function updateStage(){
+  const {reference,count}=state;
+  $("timeline").hidden=reference;
+  $("referenceBar").hidden=!reference;
+  set("modelName",reference?"Static":"Simulated");
+  $("stage").value=count;
+  set("count",count+(count===1?" cell":" cells"));
+  set("event",count===1?"First cell":code(count-1)+" → "+code(2*count-2)+" + "+code(2*count-1));
+  $("prev").disabled=count===1;
+  $("next").disabled=count===32;
+  for(const mark of $("marks").children)mark.setAttribute("aria-current",String(Number(mark.dataset.n)===count));
+  $("cell").replaceChildren(...active().map(c=>new Option(c.id,c.id)));
+  updateSelection();
+}
+// Remember a final descendant so reversing through a split restores the chosen daughter.
+function track(id){
+  state.selected=id;
+  if(state.reference)return;
+  let leaf=Number(id.slice(1));
+  while(leaf<32)leaf*=2;
+  state.leaf=leaf;
+}
+function selectCell(id){
+  if(!active().some(c=>c.id===id))throw new RangeError("Cell absent at this count");
+  pause();
+  tween=null;
+  track(id);
+  updateSelection();
+}
+function stage(n,id=null,playing=false,animate=playing){
+  if(!Number.isInteger(n)||n<1||n>32)throw new RangeError("Expected a cell count from 1 to 32");
+  if(!playing||n===32)pause();
+  tween=animate&&!calm.matches&&!state.reference&&Math.abs(n-state.count)===1?
+    {low:Math.min(n,state.count),back:n<state.count,start:performance.now()}:null;
+  stepped=true;
+  if(state.reference)Object.assign(state,saved);
+  state.count=n;
+  if(id)track(id);
+  let i=state.leaf;
+  while(i>=2*n)i>>=1;
+  state.selected=code(i);
+  updateStage();
+}
+function reference(){
+  pause();
+  tween=null;
+  if(!state.reference)saved={...state};
+  Object.assign(state,{reference:true,count:24,selected:"A15",yaw:0,roll:0,zoom:1,focus:false,depth:5,lastDepth:5});
+  updateStage();
+}
+function section(depth){
+  if(depth!==null){
+    if(!Number.isFinite(depth)||Math.abs(depth)>35)throw new RangeError("Section depth must be within ±35 µm");
+    state.lastDepth=depth;
+  }
+  state.depth=depth;
+  updateView();
+}
+function playButton(playing){
+  const label=playing?"Pause divisions":"Play divisions";
+  $("play").title=label;
+  $("play").setAttribute("aria-label",label);
+  $("play").querySelector("use").setAttribute("href",playing?"#pause":"#start");
+}
+function pause(){
+  if(!timer)return;
+  clearInterval(timer);
+  timer=null;
+  playButton(false);
+  scheduleDraw();
+}
+function play(){
+  if(timer)return pause();
+  if(state.count===32||!stepped)stage(1);
+  playButton(true);
+  timer=setInterval(()=>stage(state.count+1,null,true),900);
+}
+for(const n of [1,4,8,12,16,20,24,28,32]){
+  const mark=document.createElement("button");
+  mark.dataset.n=n;
+  mark.style.left=(n-1)/31*100+"%";
+  mark.textContent=n;
+  mark.setAttribute("aria-label","Show "+n+(n===1?" cell":" cells"));
+  mark.onclick=()=>stage(n);
+  $("marks").append(mark);
+}
+$("prev").onclick=()=>stage(state.count-1,null,false,true);
+$("next").onclick=()=>stage(state.count+1,null,false,true);
+$("stage").oninput=e=>stage(e.target.valueAsNumber);
+$("play").onclick=play;
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+$("reference").onclick=()=>{
+  reference();
+  canvas.focus({preventScroll:true});
+  $("space").scrollIntoView({block:"center"});
+};
+$("leave").onclick=()=>{
+  stage(saved.count);
+  $("stage").focus({preventScroll:true});
+};
+$("cell").onchange=e=>selectCell(e.target.value);
+for(const [id,step] of [["prevCell",-1],["nextCell",1]]){
+  $(id).onclick=()=>selectCell(active()[($("cell").selectedIndex+step+state.count)%state.count].id);
+}
+$("focus").onclick=()=>{state.focus=!state.focus;updateView()};
+$("whole").onclick=()=>section(null);
+$("slice").onclick=()=>section(state.lastDepth);
+$("zero").onclick=()=>section(0);
+$("centerCell").onclick=()=>section(current.viewDepth);
+$("depth").oninput=e=>section(e.target.valueAsNumber);
+
+function view(yaw,roll,zoom=state.zoom){
+  const wrap=degrees=>((degrees+180)%360+360)%360-180;
+  if(![yaw,roll,zoom].every(Number.isFinite))throw new RangeError("Invalid view");
+  Object.assign(state,{yaw:wrap(yaw),roll:wrap(roll),zoom:clamp(zoom,.65,2.5)});
+  updateView();
+}
+function magnify(factor){view(state.yaw,state.roll,state.zoom*factor)}
+$("in").onclick=()=>magnify(1.2);
+$("out").onclick=()=>magnify(1/1.2);
+$("reset").onclick=()=>view(0,0,1);
+canvas.onkeydown=e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  const {yaw,roll,count}=state;
+  switch(e.key){
+    case "ArrowLeft": view(yaw-5,roll);break;
+    case "ArrowRight": view(yaw+5,roll);break;
+    case "ArrowUp": view(yaw,roll-5);break;
+    case "ArrowDown": view(yaw,roll+5);break;
+    case "+": case "=": magnify(1.2);break;
+    case "-": magnify(1/1.2);break;
+    case "Escape": view(0,0,1);break;
+    case "[": if(!state.reference&&count>1)stage(count-1,null,false,true);break;
+    case "]": if(!state.reference&&count<32)stage(count+1,null,false,true);break;
+    default:return;
+  }
+  e.preventDefault();
+};
+function pick(e){
+  const {k,ox,oy}=camera(),rect=canvas.getBoundingClientRect();
+  return cellAt((e.clientX-rect.left-ox)/k,(oy-e.clientY+rect.top)/k);
+}
+let gesture;
+function startGesture(canTap){
+  const [a,b]=pointers.values();
+  gesture={canTap,x:a.clientX,y:a.clientY,yaw:state.yaw,roll:state.roll,zoom:state.zoom,
+           span:b?Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)):0};
+}
+canvas.onpointerdown=e=>{
+  if(e.button!==0||pointers.size>=2)return;
+  $("tip").hidden=true;
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,e);
+  startGesture(pointers.size===1);
+};
+canvas.onpointermove=e=>{
+  if(!pointers.size){
+    const cell=pick(e), tip=$("tip");
+    tip.hidden=!cell||e.pointerType==="touch";
+    if(!tip.hidden){
+      tip.textContent=cell.id;
+      tip.style.left=Math.min(e.offsetX+14,canvas.clientWidth-55)+"px";
+      tip.style.top=Math.max(0,e.offsetY-34)+"px";
+    }
+    return;
+  }
+  if(!pointers.has(e.pointerId))return;
+  pointers.set(e.pointerId,e);
+  const [a,b]=pointers.values();
+  if(b){
+    const span=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+    view(gesture.yaw,gesture.roll,gesture.zoom*span/gesture.span);
+    return;
+  }
+  const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+  if(gesture.canTap&&Math.hypot(dx,dy)<4)return;
+  gesture.canTap=false;
+  view(gesture.yaw+dx*.45,gesture.roll+dy*.45);
+};
+canvas.onpointerleave=()=>{$("tip").hidden=true};
+canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>{
+  if(!pointers.delete(e.pointerId))return;
+  if(pointers.size)startGesture(false);
+  else if(e.type==="pointerup"&&gesture.canTap){
+    const c=pick(e);
+    if(c)selectCell(c.id);
+  }
+};
+
+function exportTable(){
+  const {reference,count,selected,yaw,roll,depth}=state;
+  const layout=reference?"fixed_A":"synthetic_cleavage";
+  const rows=[["layout","count","id","parent","daughter_1","daughter_2","selected","x_um","y_um","z_um",
+    "radius_um","volume_um3","yaw_deg","roll_deg","view_x_um","view_y_um","view_depth_um","section_depth_um",
+    "section_thickness_um","touches_section","center_inside","profile_radius_um"]];
+  for(const c of projected){
+    rows.push([layout,count,c.id,c.parent,c.daughters[0],c.daughters[1],c.id===selected,c.x,c.y,c.z,c.r,
+      c.volume,yaw,roll,c.viewX,c.viewY,c.viewDepth,depth,...(depth===null?["","","",""]:[4,c.touch,c.center,c.profile])]);
+  }
+  const csv=rows.map(row=>row.join(",")).join("\r\n")+"\r\n";
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  link.download="embryo-"+layout+"-"+count+".csv";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+$("export").onclick=exportTable;
+new ResizeObserver(scheduleDraw).observe(canvas);
+updateStage();
+
+// Read detached copies so the offline checks cannot mutate the stage cache.
+const copyCell=c=>({...c,daughters:[...c.daughters]});
+function snapshot(){
+  const {count,selected,reference,depth,yaw,roll,zoom,focus}=state;
+  return {count,selected,reference,depth,yaw,roll,zoom,focus,...sectionCounts(),cells:projected.map(copyCell)};
+}
+window.embryoTest=Object.freeze({
+  stage:n=>stage(n),snapshot,select:selectCell,reference,view:(yaw,roll)=>view(yaw,roll),section,
+  cells:n=>stages[n].map(copyCell)
+});
+</script>
+<script type="module" src="/assets/search.js"></script>
+<script defer src="/assets/header-reveal.js"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f40c5eced67e4fa891d6716cfe415593"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
