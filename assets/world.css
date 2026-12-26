@@ -1,5 +1,6 @@
 /* The living picture (generated from brand/world; edit there, then node build.mjs). */
 .wp { position: relative; max-width: 1200px; margin: 0 auto; }
+/* literals on purpose: the site's theme-a.css has its own --ground (off-white), which would paint the grass */
 .wp-frame { position: relative; border-radius: var(--r-card, 24px); background: linear-gradient(#F8F7F3, #F4F3F0 53.5%, #E9EEE3 53.5%, #E3EADB); box-shadow: var(--shadow-card); }
 .wp-canvas { position: relative; }
 .wp-slot-home { margin-top: 8px; margin-bottom: 40px; }
@@ -28,6 +29,9 @@
 .wp-legend a:hover, .wp-legend a:focus-visible { border-color: #F5B800; box-shadow: 0 0 0 3px rgba(245,184,0,.22); }
 .wp-legend a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
+/* Lit windows (Eras & Folk F4): warm yellow only at dusk/night, outside the reduced-motion guard. */
+.wp svg[data-phase="dusk"] .w-lit, .wp svg[data-phase="night"] .w-lit { fill: #F5B800; }
+
 /* Idle life: off unless the visitor is fine with motion. Origins are the drawing's own box. */
 .wp [class^="w-"], .wp [class*=" w-"] { transform-box: fill-box; }
 @media (prefers-reduced-motion: no-preference) {
@@ -38,6 +42,7 @@
   .wp .w-spin-slow { transform-origin: 50% 50%; animation: w-spin 60s linear infinite; }
   .wp .w-graze { transform-origin: 0% 100%; animation: w-graze 7s ease-in-out infinite; }
   .wp .w-tail { transform-origin: 100% 0%; animation: w-tail 2.6s ease-in-out infinite alternate; }
+  .wp .w-wag { transform-origin: 100% 100%; animation: w-wag 2.1s ease-in-out infinite alternate; }
   .wp .w-peck { transform-origin: 0% 100%; animation: w-peck 3.1s ease-in-out infinite; }
   .wp .w-flicker { transform-origin: 50% 100%; animation: w-flicker .9s ease-in-out infinite alternate; }
   .wp .w-smoke { animation: w-smoke 3.4s ease-out infinite; }
@@ -56,6 +61,7 @@
 @keyframes w-spin { to { rotate: 360deg; } }
 @keyframes w-graze { 0%, 55%, 100% { rotate: 0deg; } 65%, 90% { rotate: 24deg; } 72%, 82% { rotate: 20deg; } }
 @keyframes w-tail { from { rotate: -10deg; } to { rotate: 14deg; } }
+@keyframes w-wag { from { rotate: -9deg; } to { rotate: 11deg; } }
 @keyframes w-peck { 0%, 60%, 100% { rotate: 0deg; } 66%, 74% { rotate: 38deg; } 70% { rotate: 30deg; } }
 @keyframes w-flicker { from { scale: 1 .92; } to { scale: .94 1.08; } }
 @keyframes w-smoke { from { translate: 0 0; opacity: .9; } to { translate: 6px -26px; opacity: 0; } }
