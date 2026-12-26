@@ -49,7 +49,7 @@
   // feed: two handfuls from the hip, thrown to the hens in front of the lane
   var FD = at.feed, THROW = [1.15, 2.75], POCKET = { a: -24, f: 74 }, TOSS = { a: 58, f: 14 }, GRAINS = 9, grains = [];
   // water: the can waits by the bed (its grip CANH above the ground), is lifted, tipped and put back; the flower comes up where the water lands
-  var WT = at.water, CANH = 31, GOT = 1.4, PUT = 5.9, POUR = { a: 40, f: 30 }, RAIN = [3.05, 4.75], EVERY = .045, NDROP = 14, FALL = 420, drops = [], canHeld, canDown, bloom, stem, flower, FLX = 102, SOIL = -28;
+  var WT = at.water, CANH = 31, GOT = 1.4, PUT = 5.9, POUR = { a: 40, f: 30 }, RAIN = [3.05, 4.75], EVERY = .045, NDROP = 14, FALL = 420, drops = [], canHeld, canDown, bloom, stem, flower, FLX = 96, SOIL = -28;
   function mkCan(parent, before) {
     var e = B.el('g', {}, null), o = { stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' };
     function pt(d, fill) { var a = { d: d, fill: fill }; for (var k in o) a[k] = o[k]; B.el('path', a, e); }
@@ -76,7 +76,7 @@
   }
   function drawFeed(t) {   // each grain leaves the hand at the throw, falls to its own spot, lies there and is gone a few seconds later
     if (!FD) return;
-    var h = B.fk([5, -115], TOSS).h;
+    var h = B.fk([3, -115], B.mixA(POCKET, { a: TOSS.a + 8, f: TOSS.f }, B.ease(.7))).h;   // where the hand is at the let-go, .28 s into the .4 s throw
     grains.forEach(function (e, i) {
       var s = t - FD.t - THROW[Math.floor(i / GRAINS)] - .012 * (i % GRAINS), ground = 58 + 26 * rnd(i), x1 = h[0] + 14 + 42 * rnd(i + 50), v0 = -70, G = 520;
       var tf = (-v0 + Math.sqrt(v0 * v0 + 2 * G * (ground - h[1]))) / G, u = Math.min(s / tf, 1), life = 4.5 + 3 * rnd(i + 90);
@@ -91,7 +91,7 @@
     drops.forEach(function (e) { e.setAttribute('display', 'none'); });
     if (rose) for (i = Math.max(0, n - NDROP + 1); i <= n; i++) {
       var te = RAIN[0] + i * EVERY; if (te > RAIN[1]) break;
-      var a = s - te, vx = 26 + 26 * rnd(i), x = rose[0] + vx * a, y = rose[1] + 5 * (rnd(i + 7) - .5) + .5 * FALL * a * a;
+      var a = s - te, vx = 70 + 34 * rnd(i), x = rose[0] + vx * a, y = rose[1] + 5 * (rnd(i + 7) - .5) + .5 * FALL * a * a;
       if (y > SOIL) continue;
       var e = drops[i % NDROP]; e.setAttribute('display', ''); e.setAttribute('x1', r1(x)); e.setAttribute('y1', r1(y)); e.setAttribute('x2', r1(x - vx * .02)); e.setAttribute('y2', r1(y - Math.max(FALL * a * .02, 1)));
     }
