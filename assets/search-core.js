@@ -28,7 +28,7 @@ const SYN = {
   unsubscribe: ['cancel', 'subscription'], cancellation: ['cancel'], paying: ['subscription', 'billing'], charged: ['billing', 'subscription'],
   billing: ['subscription'], renew: ['renewal'],
   remove: ['delete'], erase: ['delete'], wipe: ['delete'], deactivate: ['delete'],
-  contact: ['email', 'support'], phone: ['email'], call: ['email'], talk: ['email', 'person'], someone: ['person'], reach: ['email'],
+  contact: ['email', 'support'], phone: ['email'], call: ['email'], talk: ['email', 'support'], someone: ['support'], reach: ['email'],
   message: ['email'], customer: ['support'], service: ['support'], helpdesk: ['support'], help: ['support'],
   android: ['google', 'play'], ios: ['iphone'], ipad: ['iphone'],
   price: ['$', 'cost', 'free'], cost: ['free', '$'], pricing: ['cost', 'free', '$'], expensive: ['cost', '$'], paid: ['subscription', 'free'],
@@ -52,7 +52,7 @@ const PHRASES = [
   ['who', 'made', ['founder', 'about']], ['who', 'built', ['founder', 'about']], ['who', 'owns', ['founder', 'about']],
   ['who', 'runs', ['founder', 'about']], ['who', 'created', ['founder', 'about']], ['who', 'behind', ['founder', 'about']],
   ['stop', 'paying', ['cancel', 'subscription']], ['stop', 'subscription', ['cancel', 'subscription']], ['stop', 'billing', ['cancel', 'subscription']],
-  ['stop', 'charging', ['cancel', 'subscription']], ['phone', 'number', ['email', 'support']], ['call', 'you', ['email', 'support']],
+  ['stop', 'charging', ['cancel', 'subscription']], ['phone', 'number', ['email', 'support']], ['talk', 'someone', ['email', 'support']], ['talk', 'person', ['email', 'support']], ['talk', 'human', ['email', 'support']], ['call', 'you', ['email', 'support']],
 ];
 const PHRASE_PARTS = new Set(PHRASES.flatMap(([a, b]) => [a, b]));
 

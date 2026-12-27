@@ -173,7 +173,7 @@ async function main() {
       check(!(await evalJs(`document.documentElement.scrollWidth > document.documentElement.clientWidth + 1`)), `${label}: no sideways scroll with the Search link in the header`);
     }
 
-    // ---------- dark mode on the older pages ----------
+    // ---------- a visitor whose device is in dark mode: the site is light-only since 2026-12-11, so the dialog must match its page ----------
     await size(1280, 800, false);
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
     await nav('/boardbound/support.html');
@@ -181,9 +181,9 @@ async function main() {
     await waitFor(`document.querySelector('dialog')?.open`);
     await type('cancel');
     await waitFor(`document.querySelectorAll('.sx-opt').length > 0`);
-    const dark = await evalJs(`(() => { const d = getComputedStyle(document.querySelector('dialog')).backgroundColor; const t = getComputedStyle(document.querySelector('.sx-title')).color; return { d, t }; })()`);
+    const dark = await evalJs(`(() => { const d = getComputedStyle(document.querySelector('dialog')).backgroundColor; const t = getComputedStyle(document.querySelector('.sx-title')).color; const p = getComputedStyle(document.body).backgroundColor; return { d, t, p }; })()`);
     const lum = (c) => { const [r, g, b] = c.match(/\d+/g).map(Number); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; };
-    check(lum(dark.d) < 0.3 && lum(dark.t) > 0.4, 'dark mode: the dialog is dark with light text', JSON.stringify(dark));
+    check((lum(dark.d) > 0.5) === (lum(dark.p) > 0.5) && Math.abs(lum(dark.d) - lum(dark.t)) > 0.4, 'dark mode: the dialog matches the page behind it and its text is readable', JSON.stringify(dark));
     await shot('dark-results');
     await send('Emulation.setEmulatedMedia', { features: [] });
 
