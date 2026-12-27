@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naming worm species from DNA - Martin Apps</title>
+<meta name="description" content="A Martin Apps research case study: software that names livestock worms from their DNA, tested six times against published studies. It met its target once.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="canonical" href="https://martinapps.dev/worm-dna/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Martin Apps LLC">
+<meta property="og:title" content="Naming worm species from DNA - Martin Apps">
+<meta property="og:description" content="A Martin Apps research case study: software that names livestock worms from their DNA, tested six times against published studies. It met its target once.">
+<meta property="og:url" content="https://martinapps.dev/worm-dna/">
+<meta property="og:image" content="https://martinapps.dev/assets/og.png">
+<link rel="preload" href="/assets/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/theme-a.css">
+<link rel="stylesheet" href="/assets/extra.css">
+<style>
+.study { display: grid; gap: 64px; margin-top: 40px; margin-bottom: 72px; }
+.study section > p, .study section > ul { max-width: 42em; }
+.study h2 { margin: 0 0 12px; }
+.study p { line-height: 1.6; }
+.card { background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow-card); padding: 28px 32px; margin: 24px 0; }
+.study .note { color: var(--ink-soft); font-size: 16px; }
+.study table { width: 100%; border-collapse: collapse; font-size: 17px; font-variant-numeric: tabular-nums; }
+.study caption { text-align: left; font-weight: 700; padding-bottom: 10px; }
+.study th, .study td { text-align: left; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.study tr:last-child > * { border-bottom: 0; }
+.study thead th { font-size: 15px; color: var(--ink-soft); }
+.study tbody th { font-weight: 600; }
+.scores { list-style: none; margin: 0; padding: 0; }
+.scores li { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr) 6em 8em; gap: 6px 20px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.scores li:last-child { border-bottom: 0; }
+.scores small { display: block; color: var(--ink-soft); font-size: 15px; }
+.scores .bar { height: 14px; background: var(--pill); border-radius: 0 4px 4px 0; }
+.scores .bar span { display: block; height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
+.scores .n { font-variant-numeric: tabular-nums; }
+.scores .v { font-weight: 700; font-size: 16px; }
+.model fieldset { border: 0; padding: 0; margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+.model legend { font-weight: 700; padding: 0; margin-bottom: 8px; }
+.model label.t { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; }
+.model label.t:has(:checked) { border-color: var(--accent); background: #EAF1EF; font-weight: 700; }
+.model input { accent-color: var(--accent); }
+.model svg { display: block; width: 100%; height: auto; margin-top: 12px; touch-action: pan-y; }
+.model svg text { font: 14px "Atkinson Hyperlegible Next", system-ui, sans-serif; fill: var(--ink-soft); }
+.model .grid { stroke: var(--line); stroke-width: 1; }
+.model .other { fill: none; stroke: #C9C6C0; stroke-width: 1.5; }
+.model .now { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+.model .hair { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 3 4; }
+.model .dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.model .day { display: grid; grid-template-columns: max-content 1fr; gap: 14px; align-items: center; font-weight: 700; }
+.model .day input { width: 100%; min-height: 44px; }
+.model output { display: block; font-size: 20px; line-height: 1.45; margin-top: 8px; min-height: 3em; }
+@media (max-width: 720px) {
+  .card { padding: 22px 18px; }
+  .scores li { grid-template-columns: minmax(0, 1fr) max-content; }
+  .scores .bar { grid-column: 1 / -1; grid-row: 2; }
+  .scores .n { grid-row: 3; } .scores .v { grid-row: 3; justify-self: end; }
+  .facts-strip { grid-template-columns: 1fr; gap: 18px; }
+  .model svg text { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="/" aria-label="Martin Apps home"><svg viewBox="0 0 280 280" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0,0 H100 L140,50 L180,0 H280 V280 H0 Z M40,40 H80 L140,110 L200,40 H240 V80 H200 V120 H160 V160 H120 V200 H80 V240 H40 Z"/></svg><span>Martin Apps<sup class="tm">&trade;</sup></span></a>
+    <a class="search-link" href="/search/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="search-word">Search</span></a>
+    <nav class="desk-nav" aria-label="Main"><a href="/apps/">Apps</a><a href="/engineering/">Engineering</a><a href="/research/">Research</a><a href="/about/">About</a><a href="/support/">Support</a><a class="btn btn-primary btn-sm" href="/contact/">Contact</a></nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="phone-menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+      <span class="menu-word">Menu</span>
+    </button>
+  </div>
+  <nav class="phone-menu wrap" id="phone-menu" aria-label="Main" hidden>
+    <a href="/">Home</a><a href="/apps/">Apps</a><a href="/engineering/">Engineering</a><a href="/research/">Research</a><a href="/about/">About</a><a href="/support/">Support</a><a href="/contact/">Contact</a><a class="search-link menu-search" href="/search/">Search</a>
+  </nav>
+</header>
+<main id="main">
+<div class="wrap crumb"><a href="/research/">&larr; Research</a></div>
+<div class="wrap page-head">
+  <h1>Naming worm species from DNA</h1>
+  <p>Sheep, goats and cattle carry several kinds of stomach and gut worms at once, and many of their eggs look the same under a microscope. DNA can help tell the species apart. We write software that names them, and we test it against studies by other teams.</p>
+</div>
+<div class="wrap study">
+<dl class="facts-strip">
+  <div><dt class="fs-label">Result</dt><dd>Target met in one of six tests</dd></div>
+  <div><dt class="fs-label">Data</dt><dd>Public DNA data from other teams. We handled no animals.</dd></div>
+  <div><dt class="fs-label">Stage</dt><dd>Early research. No outside expert has reviewed it yet.</dd></div>
+</dl>
+
+<section aria-labelledby="tests">
+  <h2 id="tests">Six tests, with the rules set first</h2>
+  <p>We tested successive versions of our software, changing it between some tests. Before we downloaded each study&rsquo;s raw DNA data, we wrote down what the software had to get right. To meet the target, every main check in a test had to pass. We report all six results, including the misses.</p>
+  <div class="card">
+    <ul class="scores" aria-label="Main checks passed in each test">
+      <li><div><strong>Cattle, sheep and goats</strong><small>Australia</small></div><div class="bar" aria-hidden="true"><span style="width:86.2%"></span></div><div class="n">25 of 29</div><div class="v">&#10005; Missed</div></li>
+      <li><div><strong>Sheep</strong><small>Scotland</small></div><div class="bar" aria-hidden="true"><span style="width:81.5%"></span></div><div class="n">44 of 54</div><div class="v">&#10005; Missed</div></li>
+      <li><div><strong>Cattle</strong><small>Kenya</small></div><div class="bar" aria-hidden="true"><span style="width:77.2%"></span></div><div class="n">125 of 162</div><div class="v">&#10005; Missed</div></li>
+      <li><div><strong>Camels</strong><small>Germany</small></div><div class="bar" aria-hidden="true"><span style="width:100.0%"></span></div><div class="n">25 of 25</div><div class="v">&#10003; Target met</div></li>
+      <li><div><strong>Bison</strong><small>United States</small></div><div class="bar" aria-hidden="true"><span style="width:84.6%"></span></div><div class="n">11 of 13</div><div class="v">&#10005; Missed</div></li>
+      <li><div><strong>Goats, cattle and buffalo</strong><small>Thailand</small></div><div class="bar" aria-hidden="true"><span style="width:68.4%"></span></div><div class="n">13 of 19</div><div class="v">&#10005; Missed</div></li>
+    </ul>
+    <p class="note">Main checks passed in each test, oldest test first. The tests have different checks, so compare each bar with its own target, not with the other bars.</p>
+  </div>
+  <p>These checks measure how closely our software agrees with each team&rsquo;s own results. Those results are a strong comparison, but not a perfect answer key. A miss does not mean the original study was wrong.</p>
+</section>
+
+<section aria-labelledby="learned">
+  <h2 id="learned">What the tests showed</h2>
+  <ul>
+    <li><strong>The one pass was narrow.</strong> The camel study used the same first naming step as our software, with a different reference library. Of our 25 checks, 12 would pass even if the software had found nothing. Three, including two of those 12, passed only because the rules allowed a difference of one sample.</li>
+    <li><strong>Some misses came from caution.</strong> When two species matched about equally well, the software stopped at the broader group name instead of guessing.</li>
+    <li><strong>The reference library matters.</strong> Software names a worm by comparing its DNA with a library of known species. Part of the cause of our misses was problems in that library.</li>
+    <li><strong>Changing the method did not fix it.</strong> We also tried two other standard methods. They raised some scores and lowered others, and neither met the target on any of the five tests we missed.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="marker">
+  <h2 id="marker">A closer match: one resistance marker</h2>
+  <p>Some barber pole worms carry DNA changes linked to dewormer resistance. In the first test we also measured how often one of those changes appeared in the DNA. Our figures came within 2.1 percentage points of the published ones in all three kinds of animal.</p>
+  <div class="card">
+    <table>
+      <caption>Share of barber pole worm DNA reads carrying the change</caption>
+      <thead><tr><th scope="col">Worms from</th><th scope="col">Published</th><th scope="col">Our software</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Cattle</th><td>61.8%</td><td>62.0%</td></tr>
+        <tr><th scope="row">Sheep</th><td>60.5%</td><td>59.2%</td></tr>
+        <tr><th scope="row">Goats</th><td>69.6%</td><td>67.5%</td></tr>
+      </tbody>
+    </table>
+    <p class="note">A read is one short stretch of DNA from the sequencing machine. This is one marker in one study. Fewer of the goat reads survived processing, and a second marker we looked at agreed less well in sheep. None of this says whether a treatment will work on a farm.</p>
+  </div>
+</section>
+
+<section aria-labelledby="model">
+  <h2 id="model">Simulation: how warmth changes the worm&rsquo;s start in life</h2>
+  <p>Barber pole worm eggs leave the animal in its dung. They hatch and grow into larvae that can infect the next animal. We rebuilt a published model of that stage (Rose et al. 2015) in our own code. Pick a temperature to see what share of the eggs are living, infective larvae on each day.</p>
+  <div class="card model" id="sim">
+    <fieldset><legend>Steady temperature</legend>
+      <label class="t"><input type="radio" name="temp" value="10">50&deg;F <span class="note">10&deg;C</span></label>
+      <label class="t"><input type="radio" name="temp" value="15">59&deg;F <span class="note">15&deg;C</span></label>
+      <label class="t"><input type="radio" name="temp" value="20">68&deg;F <span class="note">20&deg;C</span></label>
+      <label class="t"><input type="radio" name="temp" value="25" checked>77&deg;F <span class="note">25&deg;C</span></label>
+      <label class="t"><input type="radio" name="temp" value="30">86&deg;F <span class="note">30&deg;C</span></label>
+      <label class="t"><input type="radio" name="temp" value="37">99&deg;F <span class="note">37&deg;C</span></label>
+    </fieldset>
+    <svg viewBox="0 0 900 360" role="img" aria-label="Line chart: share of eggs that are live infective larvae, by day. The table below has the peak for each temperature."></svg>
+    <label class="day"><span>Day</span><input type="range" min="0" max="60" value="10" id="day"></label>
+    <output for="day" aria-live="polite"></output>
+    <noscript><p>The chart needs JavaScript. The table below has the main numbers.</p></noscript>
+  </div>
+  <div class="card">
+    <table>
+      <caption>Highest share of eggs alive as infective larvae</caption>
+      <thead><tr><th scope="col">Temperature</th><th scope="col">Our model</th><th scope="col">Published model output (2016)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">50&deg;F (10&deg;C)</th><td>2% on day 32</td><td>Not compared</td></tr>
+        <tr><th scope="row">59&deg;F (15&deg;C)</th><td>29% on day 20</td><td>24% on day 23</td></tr>
+        <tr><th scope="row">68&deg;F (20&deg;C)</th><td>45% on day 14</td><td>Not compared</td></tr>
+        <tr><th scope="row">77&deg;F (25&deg;C)</th><td>49% on day 10</td><td>49% on day 12</td></tr>
+        <tr><th scope="row">86&deg;F (30&deg;C)</th><td>45% on day 7</td><td>Not compared</td></tr>
+        <tr><th scope="row">99&deg;F (37&deg;C)</th><td>28% on day 4</td><td>30% on day 5</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Our code matches the 2015 equations. The last column is from a later paper that used the same family of models (Rose Vineer et al. 2016). Our model peaks one to three days earlier at all three temperatures. The peak shares agree closely at 77&deg;F and differ at 59&deg;F and 99&deg;F. We have not found out why.</p>
+  </div>
+  <p>This is a simulation, not a farm forecast. It assumes a steady temperature and enough moisture, and it leaves out larvae moving onto the grass.</p>
+  <p>See also: <a href="/embryo/">a worm egg in 3D</a>, an illustrated model of the egg from one cell to 32.</p>
+</section>
+
+<section aria-labelledby="sources">
+  <h2 id="sources">Studies and sources</h2>
+  <p>This work depends on teams who shared their data and methods. Citing them does not mean they have reviewed or endorsed our work.</p>
+  <ul>
+    <li>Cattle, sheep and goats, Australia: <a href="https://doi.org/10.1017/S0031182023000380">Francis and Šlapeta 2023, <i>Parasitology</i></a></li>
+    <li>Sheep, Scotland: <a href="https://doi.org/10.1016/j.ijpara.2020.10.007">Evans et al. 2021, <i>International Journal for Parasitology</i></a></li>
+    <li>Cattle, Kenya: <a href="https://doi.org/10.1186/s13071-026-07657-x">Yalcindag et al. 2026, <i>Parasites &amp; Vectors</i></a></li>
+    <li>Camels, Germany: <a href="https://doi.org/10.1186/s13071-025-06930-9">Brachmann et al. 2025, <i>Parasites &amp; Vectors</i></a></li>
+    <li>Bison, United States: <a href="https://doi.org/10.21203/rs.3.rs-4632804/v1">Chelladurai et al. 2024, preprint, <i>Research Square</i></a></li>
+    <li>Goats, cattle and buffalo, Thailand: <a href="https://doi.org/10.1016/j.parint.2025.103057">Rompo et al. 2025, <i>Parasitology International</i></a></li>
+    <li>Life-cycle model: <a href="https://doi.org/10.1016/j.ecolmodel.2014.11.033">Rose et al. 2015, <i>Ecological Modelling</i></a></li>
+    <li>Later model output: <a href="https://doi.org/10.1016/j.vetpar.2016.10.015">Rose Vineer et al. 2016, <i>Veterinary Parasitology</i></a></li>
+  </ul>
+  <p class="note">Research by Perry H. Martin, DNP,&nbsp;RN,&nbsp;FNP-C, Martin Apps LLC. This is not veterinary advice. Questions about an animal&rsquo;s health belong with a veterinarian.</p>
+</section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap foot-cols">
+    <div class="foot-brand">
+      <a class="brand" href="/" aria-label="Martin Apps home"><svg viewBox="0 0 280 280" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0,0 H100 L140,50 L180,0 H280 V280 H0 Z M40,40 H80 L140,110 L200,40 H240 V80 H200 V120 H160 V160 H120 V200 H80 V240 H40 Z"/></svg><span>Martin Apps<sup class="tm">&trade;</sup></span></a>
+      <p>Martin Apps LLC builds focused apps for learning, the outdoors and everyday life.</p>
+    </div>
+    <div class="foot-grp" data-f="apps"><h2><svg class="g-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Apps</span></h2><ul><li><a href="/boardbound/">BoardBound</a></li><li><a href="/burn-wizard/">Burn Wizard</a></li><li><a href="/wilderness/">Wilderness Survival Companion</a></li><li><a href="/homestead-field-guide/">Homestead Field Guide</a></li><li><a href="/scrollometer/">Scrollometer</a></li></ul></div>
+    <div class="foot-grp" data-f="company"><h2><svg class="g-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-3v19M12 9h8v12M4 21h17M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Company</span></h2><ul><li><a href="/about/">About</a></li><li><a href="/engineering/">Engineering</a></li><li><a href="/research/">Research</a></li><li><a href="/contact/">Contact</a></li></ul></div>
+    <div class="foot-grp" data-f="help"><h2><svg class="g-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Help</span></h2><ul><li><a href="/support/">Support</a></li><li><a href="/search/">Search</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="mailto:support@martinapps.dev">support@martinapps.dev</a></li></ul></div>
+  </div>
+  <div class="wrap legal">&copy; 2026 Martin Apps LLC, an Alabama limited liability company.<br>BoardBound and Burn Wizard are tools for education and are not medical advice; they must not be used for direct patient care, diagnosis, or treatment decisions. Wilderness Survival Companion is a tool for reference and does not replace professional training, search-and-rescue services, or emergency medical care.</div>
+</footer>
+<script>
+(function () {
+  var b = document.querySelector('.menu-btn'), m = document.getElementById('phone-menu');
+  function set(open) { b.setAttribute('aria-expanded', open); m.hidden = !open; b.querySelector('.menu-word').textContent = open ? 'Close' : 'Menu'; }
+  b.addEventListener('click', function () { set(m.hidden); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) { set(false); b.focus(); } });
+})();
+</script>
+<script>
+(function () {
+  var C = {"10":[0,0.015,0.054,0.113,0.186,0.271,0.363,0.46,0.559,0.659,0.758,0.854,0.948,1.038,1.123,1.203,1.278,1.347,1.411,1.469,1.522,1.57,1.612,1.649,1.681,1.708,1.731,1.749,1.763,1.774,1.781,1.784,1.785,1.783,1.778,1.77,1.76,1.748,1.734,1.719,1.702,1.683,1.663,1.643,1.621,1.598,1.574,1.55,1.525,1.5,1.475,1.449,1.423,1.396,1.37,1.343,1.317,1.291,1.264,1.238,1.212],"15":[0,0.672,2.354,4.646,7.257,9.981,12.673,15.237,17.61,19.758,21.662,23.32,24.737,25.924,26.895,27.67,28.265,28.699,28.99,29.155,29.209,29.167,29.043,28.848,28.593,28.287,27.939,27.556,27.145,26.711,26.259,25.793,25.318,24.836,24.349,23.861,23.372,22.885,22.402,21.922,21.447,20.979,20.516,20.061,19.613,19.173,18.74,18.316,17.9,17.492,17.092,16.701,16.317,15.942,15.575,15.216,14.865,14.522,14.186,13.858,13.537],"20":[0,2.161,7.074,13.084,19.207,24.898,29.883,34.062,37.436,40.058,42.011,43.386,44.274,44.759,44.916,44.809,44.493,44.015,43.412,42.714,41.947,41.13,40.28,39.408,38.525,37.638,36.753,35.875,35.006,34.15,33.308,32.481,31.671,30.879,30.103,29.345,28.605,27.883,27.178,26.49,25.819,25.164,24.526,23.904,23.298,22.706,22.13,21.568,21.021,20.487,19.967,19.46,18.965,18.484,18.014,17.557,17.111,16.676,16.253,15.84,15.438],"25":[0,4.258,12.912,22.221,30.491,37.115,42.028,45.408,47.517,48.624,48.969,48.751,48.129,47.225,46.131,44.914,43.626,42.3,40.962,39.629,38.315,37.025,35.767,34.542,33.353,32.201,31.086,30.008,28.965,27.958,26.985,26.045,25.138,24.263,23.417,22.601,21.813,21.053,20.319,19.611,18.928,18.268,17.631,17.017,16.423,15.851,15.298,14.765,14.251,13.754,13.274,12.812,12.365,11.934,11.518,11.117,10.729,10.355,9.994,9.646,9.31],"30":[0,6.674,18.431,29.071,36.802,41.6,44.026,44.728,44.263,43.054,41.402,39.512,37.518,35.504,33.524,31.607,29.771,28.023,26.368,24.803,23.327,21.936,20.627,19.395,18.236,17.146,16.121,15.157,14.25,13.398,12.597,11.843,11.135,10.469,9.843,9.254,8.701,8.18,7.691,7.231,6.799,6.392,6.01,5.65,5.312,4.995,4.696,4.415,4.151,3.903,3.669,3.45,3.243,3.049,2.867,2.696,2.534,2.383,2.24,2.106,1.98],"37":[0,9.434,20.861,26.647,27.635,25.879,22.925,19.675,16.577,13.816,11.442,9.44,7.772,6.391,5.251,4.313,3.542,2.908,2.388,1.96,1.609,1.321,1.085,0.89,0.731,0.6,0.493,0.404,0.332,0.272,0.224,0.184,0.151,0.124,0.102,0.083,0.068,0.056,0.046,0.038,0.031,0.026,0.021,0.017,0.014,0.012,0.01,0.008,0.006,0.005,0.004,0.004,0.003,0.002,0.002,0.002,0.001,0.001,0.001,0.001,0.001]};
+  var box = document.getElementById('sim'), svg = box.querySelector('svg'), day = document.getElementById('day'), out = box.querySelector('output');
+  var L = 64, R = 884, B = 310, U = 16, MAX = 50;
+  function x(d) { return L + (R - L) * d / 60; }
+  function y(v) { return B - (B - U) * v / MAX; }
+  function line(T) { return C[T].map(function (v, d) { return (d ? 'L' : 'M') + x(d).toFixed(1) + ' ' + y(v).toFixed(1); }).join(''); }
+  function temp() { return box.querySelector('input[name=temp]:checked').value; }
+  function draw() {
+    var T = temp(), d = +day.value, v = C[T][d], s = '';
+    [0, 10, 20, 30, 40, 50].forEach(function (g) { s += '<path class="grid" d="M' + L + ' ' + y(g) + 'H' + R + '"/><text x="' + (L - 8) + '" y="' + (y(g) + 5) + '" text-anchor="end">' + g + '%</text>'; });
+    [0, 10, 20, 30, 40, 50, 60].forEach(function (g) { s += '<text x="' + x(g) + '" y="' + (B + 34) + '" text-anchor="middle">' + (g ? g : 'Day 0') + '</text>'; });
+    Object.keys(C).forEach(function (k) { if (k !== T) s += '<path class="other" d="' + line(k) + '"/>'; });
+    s += '<path class="hair" d="M' + x(d) + ' ' + U + 'V' + B + '"/><path class="now" d="' + line(T) + '"/><circle class="dot" cx="' + x(d) + '" cy="' + y(v) + '" r="7"/>';
+    svg.innerHTML = s;
+    var share = v === 0 ? 'no eggs' : v < 0.1 ? 'fewer than 1 in 1,000 eggs' : 'about ' + v.toFixed(v < 10 ? 1 : 0) + ' in 100 eggs';
+    out.textContent = 'Day ' + d + ' at ' + Math.round(T * 9 / 5 + 32) + '\u00B0F: ' + share + ' are living larvae that can infect an animal. Gray lines show the other temperatures.';
+  }
+  function point(e) {
+    var r = svg.getBoundingClientRect(), d = Math.round(((e.clientX - r.left) / r.width * 900 - L) / (R - L) * 60);
+    day.value = Math.max(0, Math.min(60, d)); draw();
+  }
+  box.addEventListener('input', draw);
+  svg.addEventListener('pointermove', point); svg.addEventListener('pointerdown', point);
+  draw();
+})();
+</script>
+<script type="module" src="/assets/search.js"></script>
+<script defer src="/assets/header-reveal.js"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f40c5eced67e4fa891d6716cfe415593"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
