@@ -55,7 +55,8 @@
   var DW = 16, DH = 56, room, panel, halo, rimmed, lit = false;
   if (IN) {
     var arch = 'M-16 0 L-16 -56 C-16 -64 16 -64 16 -56 L16 0 Z', spot = { transform: 'translate(' + DOOR + ' ' + GY + ')' };
-    var dg = B.el('g', spot, null); g.parentNode.insertBefore(dg, g);
+    var dg = B.el('g', spot, null), shop = g.ownerSVGElement.querySelector && g.ownerSVGElement.querySelector('.wo[data-k="about"]');
+    if (shop) shop.appendChild(dg); else g.parentNode.insertBefore(dg, g);   // part of the workshop's link: hovers, dims and clicks with it
     room = B.el('path', { d: arch, fill: '#FBE7A1', stroke: INK, 'stroke-width': 2 }, dg);
     panel = B.el('g', {}, dg);
     B.el('path', { d: arch, fill: '#3B3A37', stroke: INK, 'stroke-width': 2 }, panel); B.el('circle', { cx: 9, cy: -25, r: 1.8, fill: '#F5B800', stroke: INK, 'stroke-width': 1 }, panel);
@@ -69,7 +70,7 @@
   }
   function drawDoor(t, hx) {
     if (!IN) return;
-    var rim = t < T3 ? 0 : 1 - B.ease((hx - 88) / 22);
+    var rim = t < T3 ? 0 : 1 - B.ease((hx - 68) / 22);
     if (rim > 0 !== lit) { lit = rim > 0; if (lit) rimmed.setAttribute('filter', 'url(#w-halo)'); else rimmed.removeAttribute('filter'); }
     if (lit) halo.setAttribute('flood-opacity', r2(rim));
     var th = T4 - IN * TC, open = B.win(t, th - 1.2, th - .5, T4 - .6, T4) + B.win(t, TX, TX + .6, T5 - .65 * TC, T5 + .2);
