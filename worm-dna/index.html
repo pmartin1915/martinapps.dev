@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Naming worm species from DNA - Martin Apps</title>
-<meta name="description" content="A Martin Apps research case study: software that names livestock worms from their DNA, tested six times against published studies. It met its target once.">
+<title>Identifying worm species from DNA - Martin Apps</title>
+<meta name="description" content="We tested software that identifies livestock worms from their DNA against six studies by other teams. It met the target once and missed five times.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="canonical" href="https://martinapps.dev/worm-dna/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Martin Apps LLC">
-<meta property="og:title" content="Naming worm species from DNA - Martin Apps">
-<meta property="og:description" content="A Martin Apps research case study: software that names livestock worms from their DNA, tested six times against published studies. It met its target once.">
+<meta property="og:title" content="Identifying worm species from DNA - Martin Apps">
+<meta property="og:description" content="We tested software that identifies livestock worms from their DNA against six studies by other teams. It met the target once and missed five times.">
 <meta property="og:url" content="https://martinapps.dev/worm-dna/">
 <meta property="og:image" content="https://martinapps.dev/assets/og.png">
 <link rel="preload" href="/assets/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
@@ -55,7 +55,7 @@
 .model .dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
 .model .day { display: grid; grid-template-columns: max-content 1fr; gap: 14px; align-items: center; font-weight: 700; }
 .model .day input { width: 100%; min-height: 44px; }
-.model output { display: block; font-size: 20px; line-height: 1.45; margin-top: 8px; min-height: 3em; }
+.model output { display: block; font-size: 20px; line-height: 1.45; margin-top: 8px; }
 @media (max-width: 720px) {
   .card { padding: 22px 18px; }
   .scores li { grid-template-columns: minmax(0, 1fr) max-content; }
@@ -85,19 +85,20 @@
 <main id="main">
 <div class="wrap crumb"><a href="/research/">&larr; Research</a></div>
 <div class="wrap page-head">
-  <h1>Naming worm species from DNA</h1>
-  <p>Sheep, goats and cattle carry several kinds of stomach and gut worms at once, and many of their eggs look the same under a microscope. DNA can help tell the species apart. We write software that names them, and we test it against studies by other teams.</p>
+  <h1>Identifying worm species from DNA</h1>
+  <p>Sheep, goats and cattle can carry several worm species at once, and many of the eggs look alike under a microscope. We are building software to tell the species apart by their DNA, and we tested it against six studies by other teams.</p>
 </div>
 <div class="wrap study">
 <dl class="facts-strip">
-  <div><dt class="fs-label">Result</dt><dd>Target met in one of six tests</dd></div>
+  <div><dt class="fs-label">Result</dt><dd>One test met the target. Five missed.</dd></div>
   <div><dt class="fs-label">Data</dt><dd>Public DNA data from other teams. We handled no animals.</dd></div>
-  <div><dt class="fs-label">Stage</dt><dd>Early research. No outside expert has reviewed it yet.</dd></div>
+  <div><dt class="fs-label">Stage</dt><dd>Early research. No outside expert has reviewed it.</dd></div>
 </dl>
 
 <section aria-labelledby="tests">
-  <h2 id="tests">Six tests, with the rules set first</h2>
-  <p>We tested successive versions of our software, changing it between some tests. Before we downloaded each study&rsquo;s raw DNA data, we wrote down what the software had to get right. To meet the target, every main check in a test had to pass. We report all six results, including the misses.</p>
+  <h2 id="tests">How we tested the software</h2>
+  <p>Before we downloaded each study&rsquo;s raw DNA data, we wrote down the checks our software had to pass. A test met the target only if every main check passed. We changed the software between some tests.</p>
+  <p>The checks measure agreement with each team&rsquo;s own results, which are not a perfect answer key. A miss does not mean the original study was wrong.</p>
   <div class="card">
     <ul class="scores" aria-label="Main checks passed in each test">
       <li><div><strong>Cattle, sheep and goats</strong><small>Australia</small></div><div class="bar" aria-hidden="true"><span style="width:86.2%"></span></div><div class="n">25 of 29</div><div class="v">&#10005; Missed</div></li>
@@ -107,24 +108,23 @@
       <li><div><strong>Bison</strong><small>United States</small></div><div class="bar" aria-hidden="true"><span style="width:84.6%"></span></div><div class="n">11 of 13</div><div class="v">&#10005; Missed</div></li>
       <li><div><strong>Goats, cattle and buffalo</strong><small>Thailand</small></div><div class="bar" aria-hidden="true"><span style="width:68.4%"></span></div><div class="n">13 of 19</div><div class="v">&#10005; Missed</div></li>
     </ul>
-    <p class="note">Main checks passed in each test, oldest test first. The tests have different checks, so compare each bar with its own target, not with the other bars.</p>
+    <p class="note">Main checks passed, oldest test first. The checks differ from test to test, so the scores cannot be compared with each other.</p>
   </div>
-  <p>These checks measure how closely our software agrees with each team&rsquo;s own results. Those results are a strong comparison, but not a perfect answer key. A miss does not mean the original study was wrong.</p>
 </section>
 
 <section aria-labelledby="learned">
   <h2 id="learned">What the tests showed</h2>
   <ul>
-    <li><strong>The one pass was narrow.</strong> The camel study used the same first naming step as our software, with a different reference library. Of our 25 checks, 12 would pass even if the software had found nothing. Three, including two of those 12, passed only because the rules allowed a difference of one sample.</li>
-    <li><strong>Some misses came from caution.</strong> When two species matched about equally well, the software stopped at the broader group name instead of guessing.</li>
-    <li><strong>The reference library matters.</strong> Software names a worm by comparing its DNA with a library of known species. Part of the cause of our misses was problems in that library.</li>
-    <li><strong>Changing the method did not fix it.</strong> We also tried two other standard methods. They raised some scores and lowered others, and neither met the target on any of the five tests we missed.</li>
+    <li><strong>The one pass is weak evidence.</strong> The camel team used the same first step to identify species as we did, with a different reference library. Of our 25 checks, 12 would pass even if the software had found nothing. Three passed only because the rules allowed a difference of one sample, and two of those three were among the 12.</li>
+    <li><strong>Some misses came from caution.</strong> When two species matched about equally well, the software gave the broader group name instead of guessing.</li>
+    <li><strong>The reference library matters.</strong> The software compares worm DNA with a collection of DNA from known species. Problems in that collection contributed to some of the misses.</li>
+    <li><strong>Two other standard methods also fell short.</strong> They raised some scores and lowered others. Neither met the target on any of the five tests we missed.</li>
   </ul>
 </section>
 
 <section aria-labelledby="marker">
-  <h2 id="marker">A closer match: one resistance marker</h2>
-  <p>Some barber pole worms carry DNA changes linked to dewormer resistance. In the first test we also measured how often one of those changes appeared in the DNA. Our figures came within 2.1 percentage points of the published ones in all three kinds of animal.</p>
+  <h2 id="marker">A closer match on one DNA change</h2>
+  <p>Some barber pole worms carry DNA changes linked to dewormer resistance. In the Australian study we measured how often one of those changes appeared in the DNA reads. (A read is a short stretch of DNA recorded by a sequencing machine.) Our figures were within 2.1 percentage points of the published ones for cattle, sheep and goats.</p>
   <div class="card">
     <table>
       <caption>Share of barber pole worm DNA reads carrying the change</caption>
@@ -135,13 +135,15 @@
         <tr><th scope="row">Goats</th><td>69.6%</td><td>67.5%</td></tr>
       </tbody>
     </table>
-    <p class="note">A read is one short stretch of DNA from the sequencing machine. This is one marker in one study. Fewer of the goat reads survived processing, and a second marker we looked at agreed less well in sheep. None of this says whether a treatment will work on a farm.</p>
+    <p class="note">This is one DNA change in one study. Fewer of the goat reads survived processing. On a second DNA change, our figures agreed less well in sheep. None of this says whether a treatment will work on a farm.</p>
   </div>
 </section>
 
 <section aria-labelledby="model">
-  <h2 id="model">Simulation: how warmth changes the worm&rsquo;s start in life</h2>
-  <p>Barber pole worm eggs leave the animal in its dung. They hatch and grow into larvae that can infect the next animal. We rebuilt a published model of that stage (Rose et al. 2015) in our own code. Pick a temperature to see what share of the eggs are living, infective larvae on each day.</p>
+  <h2 id="model">Simulation: how temperature affects young worms</h2>
+  <p>Barber pole worm eggs leave the animal in its dung. They hatch into young worms called larvae, which can grow to infect another animal. We rebuilt a published model of that stage (Rose et al. 2015).</p>
+  <p>This is a simulation, not a farm forecast. It assumes a steady temperature and enough moisture, and it leaves out larvae moving onto the grass.</p>
+  <p>Pick a temperature and a day to see what share of the eggs have become living larvae that can infect an animal.</p>
   <div class="card model" id="sim">
     <fieldset><legend>Steady temperature</legend>
       <label class="t"><input type="radio" name="temp" value="10">50&deg;F <span class="note">10&deg;C</span></label>
@@ -151,14 +153,15 @@
       <label class="t"><input type="radio" name="temp" value="30">86&deg;F <span class="note">30&deg;C</span></label>
       <label class="t"><input type="radio" name="temp" value="37">99&deg;F <span class="note">37&deg;C</span></label>
     </fieldset>
-    <svg viewBox="0 0 900 360" role="img" aria-label="Line chart: share of eggs that are live infective larvae, by day. The table below has the peak for each temperature."></svg>
+    <svg viewBox="0 0 900 360" role="img" aria-label="Line chart: share of eggs that have become living larvae able to infect an animal, by day. The table below has the peak for each temperature."></svg>
     <label class="day"><span>Day</span><input type="range" min="0" max="60" value="10" id="day"></label>
     <output for="day" aria-live="polite"></output>
-    <noscript><p>The chart needs JavaScript. The table below has the main numbers.</p></noscript>
+    <p class="note">Gray lines show the other temperatures.</p>
+    <noscript><p>The chart needs JavaScript. The table below shows the peaks.</p></noscript>
   </div>
   <div class="card">
     <table>
-      <caption>Highest share of eggs alive as infective larvae</caption>
+      <caption>Peak share of eggs that became living larvae able to infect an animal</caption>
       <thead><tr><th scope="col">Temperature</th><th scope="col">Our model</th><th scope="col">Published model output (2016)</th></tr></thead>
       <tbody>
         <tr><th scope="row">50&deg;F (10&deg;C)</th><td>2% on day 32</td><td>Not compared</td></tr>
@@ -169,15 +172,14 @@
         <tr><th scope="row">99&deg;F (37&deg;C)</th><td>28% on day 4</td><td>30% on day 5</td></tr>
       </tbody>
     </table>
-    <p class="note">Our code matches the 2015 equations. The last column is from a later paper that used the same family of models (Rose Vineer et al. 2016). Our model peaks one to three days earlier at all three temperatures. The peak shares agree closely at 77&deg;F and differ at 59&deg;F and 99&deg;F. We have not found out why.</p>
+    <p class="note">Our code matches the 2015 equations. The last column is from a later paper that used a related model (Rose Vineer et al. 2016). At all three temperatures compared, our model peaks one to three days earlier. The peak shares agree closely at 77&deg;F but differ at 59&deg;F and 99&deg;F. We do not know why.</p>
   </div>
-  <p>This is a simulation, not a farm forecast. It assumes a steady temperature and enough moisture, and it leaves out larvae moving onto the grass.</p>
-  <p>See also: <a href="/embryo/">a worm egg in 3D</a>, an illustrated model of the egg from one cell to 32.</p>
+  <p>See also: <a href="/embryo/">a 3D illustration of a worm egg</a> as it goes from one cell to 32.</p>
 </section>
 
 <section aria-labelledby="sources">
-  <h2 id="sources">Studies and sources</h2>
-  <p>This work depends on teams who shared their data and methods. Citing them does not mean they have reviewed or endorsed our work.</p>
+  <h2 id="sources">Sources</h2>
+  <p>We thank the teams who shared their data and methods. Citing them does not mean they reviewed or endorsed our work.</p>
   <ul>
     <li>Cattle, sheep and goats, Australia: <a href="https://doi.org/10.1017/S0031182023000380">Francis and Šlapeta 2023, <i>Parasitology</i></a></li>
     <li>Sheep, Scotland: <a href="https://doi.org/10.1016/j.ijpara.2020.10.007">Evans et al. 2021, <i>International Journal for Parasitology</i></a></li>
@@ -188,7 +190,7 @@
     <li>Life-cycle model: <a href="https://doi.org/10.1016/j.ecolmodel.2014.11.033">Rose et al. 2015, <i>Ecological Modelling</i></a></li>
     <li>Later model output: <a href="https://doi.org/10.1016/j.vetpar.2016.10.015">Rose Vineer et al. 2016, <i>Veterinary Parasitology</i></a></li>
   </ul>
-  <p class="note">Research by Perry H. Martin, DNP,&nbsp;RN,&nbsp;FNP-C, Martin Apps LLC. This is not veterinary advice. Questions about an animal&rsquo;s health belong with a veterinarian.</p>
+  <p class="note">Research by Perry H. Martin, DNP,&nbsp;RN,&nbsp;FNP-C, Martin Apps LLC. This is not veterinary advice. Ask a veterinarian about your animal&rsquo;s health.</p>
 </section>
 </div>
 </main>
@@ -229,7 +231,7 @@
     s += '<path class="hair" d="M' + x(d) + ' ' + U + 'V' + B + '"/><path class="now" d="' + line(T) + '"/><circle class="dot" cx="' + x(d) + '" cy="' + y(v) + '" r="7"/>';
     svg.innerHTML = s;
     var share = v === 0 ? 'no eggs' : v < 0.1 ? 'fewer than 1 in 1,000 eggs' : 'about ' + v.toFixed(v < 10 ? 1 : 0) + ' in 100 eggs';
-    out.textContent = 'Day ' + d + ' at ' + Math.round(T * 9 / 5 + 32) + '\u00B0F: ' + share + ' are living larvae that can infect an animal. Gray lines show the other temperatures.';
+    out.textContent = 'Day ' + d + ' at ' + Math.round(T * 9 / 5 + 32) + '\u00B0F: ' + share + ' are living larvae that can infect an animal.';
   }
   function point(e) {
     var r = svg.getBoundingClientRect(), d = Math.round(((e.clientX - r.left) / r.width * 900 - L) / (R - L) * 60);
