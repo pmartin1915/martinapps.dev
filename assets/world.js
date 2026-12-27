@@ -52,7 +52,7 @@
   // the workshop door: a lit room behind a panel hinged on the left. He is drawn only right of the frame or through the opening,
   // so the wall hides whatever is past it; that is why he has to duck.
   // Against the black wall he gets a thin paper outline (an SVG filter, on only while he is there).
-  var DW = 16, DH = 56, room, panel, halo, lit = false;
+  var DW = 16, DH = 56, room, panel, halo, rimmed, lit = false;
   if (IN) {
     var arch = 'M-16 0 L-16 -56 C-16 -64 16 -64 16 -56 L16 0 Z', spot = { transform: 'translate(' + DOOR + ' ' + GY + ')' };
     var dg = B.el('g', spot, null); g.parentNode.insertBefore(dg, g);
@@ -70,7 +70,7 @@
   function drawDoor(t, hx) {
     if (!IN) return;
     var rim = t < T3 ? 0 : 1 - B.ease((hx - 88) / 22);
-    if (rim > 0 !== lit) { lit = rim > 0; if (lit) seen.firstChild.setAttribute('filter', 'url(#w-halo)'); else seen.firstChild.removeAttribute('filter'); }
+    if (rim > 0 !== lit) { lit = rim > 0; if (lit) rimmed.setAttribute('filter', 'url(#w-halo)'); else rimmed.removeAttribute('filter'); }
     if (lit) halo.setAttribute('flood-opacity', r2(rim));
     var th = T4 - IN * TC, open = B.win(t, th - 1.2, th - .5, T4 - .6, T4) + B.win(t, TX, TX + .6, T5 - .65 * TC, T5 + .2);
     panel.setAttribute('transform', 'translate(-16 0) scale(' + r2(1 - .86 * open) + ' 1) translate(16 0)');
@@ -104,7 +104,7 @@
     var seed = B.el('g', { transform: parked(FD.m, 0, 0) }, g.parentNode);
     for (var gi = 0; gi < GRAINS * THROW.length; gi++) grains.push(B.el('circle', { r: 2.6, fill: '#B07A22', display: 'none' }, seed));
   }
-  if (IN) B.el('g', {}, seen).appendChild(g);
+  if (IN) { rimmed = B.el('g', {}, seen); rimmed.appendChild(g); }
   function drawFeed(t) {   // each grain leaves the hand at the throw, falls to its own spot, lies there and is gone a few seconds later
     if (!FD) return;
     var h = B.fk([3, -115], B.mixA(POCKET, { a: TOSS.a + 8, f: TOSS.f }, B.ease(.7))).h;   // where the hand is at the let-go, .28 s into the .4 s throw
