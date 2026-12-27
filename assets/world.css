@@ -2,6 +2,8 @@
 .wp { position: relative; max-width: 1200px; margin: 0 auto; }
 /* literals on purpose: the site's theme-a.css has its own --ground (off-white), which would paint the grass */
 .wp-frame { position: relative; border-radius: var(--r-card, 24px); background: linear-gradient(#F8F7F3, #F4F3F0 53.5%, #E9EEE3 53.5%, #E3EADB); box-shadow: var(--shadow-card); }
+/* The workshop wears the header logo's blue (#2A4A6B) one shade lighter, so the black Builder shows against it on his way through the door. */
+.wp .wo[data-k="about"] path[fill="#1A1A1A"] { fill: #3A6189; }
 .wp-canvas { position: relative; }
 .wp-slot-home { margin-top: 8px; margin-bottom: 40px; }
 .wp-slot-about { margin-top: 8px; margin-bottom: 72px; }

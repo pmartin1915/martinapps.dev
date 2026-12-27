@@ -51,8 +51,7 @@
 
   // the workshop door: a lit room behind a panel hinged on the left. He is drawn only right of the frame or through the opening,
   // so the wall hides whatever is past it; that is why he has to duck.
-  // Against the black wall he gets a thin paper outline (an SVG filter, on only while he is there).
-  var DW = 16, DH = 56, room, panel, halo, rimmed, lit = false;
+  var DW = 16, DH = 56, room, panel;
   if (IN) {
     var arch = 'M-16 0 L-16 -56 C-16 -64 16 -64 16 -56 L16 0 Z', spot = { transform: 'translate(' + DOOR + ' ' + GY + ')' };
     var dg = B.el('g', spot, null), shop = g.ownerSVGElement.querySelector && g.ownerSVGElement.querySelector('.wo[data-k="about"]');
@@ -62,17 +61,10 @@
     B.el('path', { d: arch, fill: '#3B3A37', stroke: INK, 'stroke-width': 2 }, panel); B.el('circle', { cx: 9, cy: -25, r: 1.8, fill: '#F5B800', stroke: INK, 'stroke-width': 1 }, panel);
     var cp = B.el('clipPath', { id: 'w-door-clip' }, g.parentNode), seen = B.el('g', { 'clip-path': 'url(#w-door-clip)' }, null);
     B.el('path', { d: 'M' + (DOOR + DW) + ' 0 H3000 V1000 H' + (DOOR + DW) + ' Z M' + (DOOR - DW) + ' ' + (GY + 6) + ' V' + (GY - DH) + ' C' + (DOOR - DW) + ' ' + (GY - 64) + ' ' + (DOOR + DW) + ' ' + (GY - 64) + ' ' + (DOOR + DW) + ' ' + (GY - DH) + ' V' + (GY + 6) + ' Z' }, cp);
-    var ft = B.el('filter', { id: 'w-halo', filterUnits: 'userSpaceOnUse', x: DOOR - 120, y: GY - 130, width: 300, height: 150 }, g.parentNode);
-    B.el('feMorphology', { 'in': 'SourceAlpha', operator: 'dilate', radius: 1.3, result: 'fat' }, ft); halo = B.el('feFlood', { 'flood-color': '#F4F3F0', 'flood-opacity': 0 }, ft);
-    B.el('feComposite', { in2: 'fat', operator: 'in', result: 'rim' }, ft);
-    var fm = B.el('feMerge', {}, ft); B.el('feMergeNode', { 'in': 'rim' }, fm); B.el('feMergeNode', { 'in': 'SourceGraphic' }, fm);
     g.parentNode.insertBefore(seen, g);   // he moves into this group once every prop has been placed around him (below)
   }
-  function drawDoor(t, hx) {
+  function drawDoor(t) {
     if (!IN) return;
-    var rim = t < T3 ? 0 : 1 - B.ease((hx - 68) / 22);
-    if (rim > 0 !== lit) { lit = rim > 0; if (lit) rimmed.setAttribute('filter', 'url(#w-halo)'); else rimmed.removeAttribute('filter'); }
-    if (lit) halo.setAttribute('flood-opacity', r2(rim));
     var th = T4 - IN * TC, open = B.win(t, th - 1.2, th - .5, T4 - .6, T4) + B.win(t, TX, TX + .6, T5 - .65 * TC, T5 + .2);
     panel.setAttribute('transform', 'translate(-16 0) scale(' + r2(1 - .86 * open) + ' 1) translate(16 0)');
   }
@@ -105,7 +97,7 @@
     var seed = B.el('g', { transform: parked(FD.m, 0, 0) }, g.parentNode);
     for (var gi = 0; gi < GRAINS * THROW.length; gi++) grains.push(B.el('circle', { r: 2.6, fill: '#B07A22', display: 'none' }, seed));
   }
-  if (IN) { rimmed = B.el('g', {}, seen); rimmed.appendChild(g); }
+  if (IN) seen.appendChild(g);
   function drawFeed(t) {   // each grain leaves the hand at the throw, falls to its own spot, lies there and is gone a few seconds later
     if (!FD) return;
     var h = B.fk([3, -115], B.mixA(POCKET, { a: TOSS.a + 8, f: TOSS.f }, B.ease(.7))).h;   // where the hand is at the let-go, .28 s into the .4 s throw
@@ -214,7 +206,7 @@
       if (can) canHeld.setAttribute('transform', 'translate(' + r2(hc[0]) + ' ' + r2(hc[1]) + ') rotate(' + r2(tl) + ')');
       drawWater(t, can ? [hc[0] - hu + 26 * ct - 11 * st, hc[1] + 26 * st + 11 * ct] : null);
     }
-    drawFeed(t); drawDoor(t, hx);
+    drawFeed(t); drawDoor(t);
     // the log: in the near fist while carried, then on the ground at the stop; it fades in at the start of the loop and out at the end (the loop's one reset: the camp log fades as the door log fades in, a picture-width apart)
     if (carry) {
       var hh = R.k1.h;
