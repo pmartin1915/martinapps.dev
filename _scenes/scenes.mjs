@@ -18,7 +18,8 @@ const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('')
 const pine=(x,y,s,c)=>`<use href="#sc-pine" transform="translate(${x} ${y}) scale(${s})" fill="${c}"/>`
 const live=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><use href="#sc-pine" data-wind="pine" fill="${c}"/></g>`
 const woods=(x,y,n,s,c)=>repeat(n,i=>pine(x+i*7,y+rand()*14,s*(.3+rand()*.8),c))
-const grass=(x,y,s,c)=>`<path${x>300?' data-wind="grass"':''} fill="${c}" transform="translate(${x} ${y}) scale(${s})" d="M0 0Q-4-15-14-20Q-4-18 0-9L-3-32L4-10Q8-22 16-25L6-8L17-13L7 0Z"/>`
+// only the tufts along the ridge show against the field; the others are the ground's own colour, so the wind leaves them alone
+const grass=(x,y,s,c)=>`<path${c==='#245745'&&x>800&&x<1280&&y<512-(x-912)*.325?' data-wind="grass"':''} fill="${c}" transform="translate(${x} ${y}) scale(${s})" d="M0 0Q-4-15-14-20Q-4-18 0-9L-3-32L4-10Q8-22 16-25L6-8L17-13L7 0Z"/>`
 return `<svg data-scene viewBox="0 0 1440 600" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">
 <defs>
 <g id="sc-pine"><path d="M-2 0L-1-104H1L3 0Z"/>
