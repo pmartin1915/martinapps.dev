@@ -5,10 +5,10 @@ import {readFileSync,writeFileSync} from 'node:fs';import path from 'node:path';
 import {landscape,vignette} from './scenes.mjs';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),check=process.argv.includes('--check');
 export const PAGES={'index.html':'home','apps/index.html':'apps','engineering/index.html':'engineering','research/index.html':'research','about/index.html':'about','contact/index.html':'contact','support/index.html':'support',
- 'boardbound/index.html':'boardbound','burn-wizard/index.html':'boardbound','wilderness/index.html':'apps','homestead-field-guide/index.html':'homestead','scrollometer/index.html':'about'};
+ 'boardbound/index.html':'boardbound','burn-wizard/index.html':'library','wilderness/index.html':'wilderness','homestead-field-guide/index.html':'garden','scrollometer/index.html':'coast'};
 const CLINICAL=/^(boardbound|burn-wizard)\//;
 const tidy=s=>s.replace(/(\d+\.\d{2,})/g,n=>String(+(+n).toFixed(2))).replace(/\n\s*/g,'');
-const draw=n=>tidy(n==='home'||n==='homestead'?landscape(n):vignette(n));
+const draw=n=>tidy(n==='home'?landscape(n):vignette(n));
 let bad=0;
 for(const [file,name] of Object.entries(PAGES)){
  const f=path.join(ROOT,file),old=readFileSync(f,'utf8'),re=/<!-- scene:(\S+) -->[\s\S]*?<!-- \/scene -->/;

@@ -1,8 +1,9 @@
 // The page scenes, drawn from seeded shapes so every build gives the same picture. Used by build.mjs only; pages carry the finished SVG.
-// landscape(who) is the wide home scene; vignette(name) is one of: apps, research, contact, boardbound, engineering, about, support.
+// landscape(who) is the wide home scene; vignette(name) is one of: apps, research, contact, boardbound, engineering, about, support,
+// wilderness (waterfall and log bridge), garden (Homestead), coast (Scrollometer), library (Burn Wizard). Every page has its own picture.
 // Classes a-... mark what moves by itself (keyframes in assets/alabama.css); d1-d4 only shift when. They sit on parts that carry no
 // transform attribute of their own, because a CSS transform replaces it. None of them may call the random numbers: the drawing would change.
-// The BoardBound scene has no Builder: he never appears on the clinical apps' pages.
+// The BoardBound and library scenes have no Builder: he never appears on the clinical apps' pages.
 
 export function landscape(who='home'){
 let seed=94
@@ -20,7 +21,7 @@ ${repeat(13,i=>{let w=4+i*1.8,y=-116+i*7;return `<path d="M0 ${y}l${w*.66} 12 -$
 </defs>
 <g data-shift="-4"><circle cx="1014" cy="209" r="115" fill="#f4a553"/>
 <g fill="#fffbe9"><path class="a-drift" d="M749 190q45-8 71-7 19-25 49-14 38-39 81 3 29-4 43 9l58 6Z"/><path class="a-drift d3" d="M1115 124q37-9 74-8 34-37 71-8 33-6 49 8l61 8Z"/><path class="a-drift d4" d="M856 222l71-7 98 7Z"/></g>
-<g fill="#234f42" class="a-glide">${[[788,154,1],[835,123,.72],[865,149,.48],[1130,70,.6]].map(([x,y,s],i)=>`<g transform="translate(${x} ${y}) scale(${s})"><path class="a-flap d${i+1}" d="M-22-7Q-8-7 0 0Q7-11 24-12Q7-6 2 6L-2 6Q-7-2-22-7"/></g>`).join('')}</g>
+<g fill="#234f42">${[[[788,154,1],[835,123,.72],[865,149,.48]],[[1130,70,.6]]].map((flock,j)=>`<g class="a-soar${j?' late':''}">${flock.map(([x,y,s],i)=>`<g transform="translate(${x} ${y}) scale(${s})"><path class="a-flap d${i+1}" d="M-22-7Q-8-7 0 0Q7-11 24-12Q7-6 2 6L-2 6Q-7-2-22-7"/></g>`).join('')}</g>`).join('')}</g>
 </g><g data-shift="-2">
 <path fill="#c4d1b3" d="M334 635L699 347 783 313 859 263 890 270 927 255 955 267 1012 240 1043 249 1088 224 1120 219 1162 201 1210 213 1288 172 1374 203 1510 153V660H540Z"/>
 <path fill="#91b5a1" d="M326 593L747 383 809 365 888 318 934 304 970 284 1022 299 1075 284 1102 262 1173 243 1216 225 1280 240 1510 167V660H560Z"/>
@@ -84,7 +85,9 @@ const hills=(back,front)=>path(back,'M-450 215L-50 120 84 171 175 142 264 181 35
 const meadow=(x,y,n,c)=>many(n,i=>place(x+random()*330,y+random()*54,.4+random(),path(c,'M0 0q-4-17-15-23q10 1 15 12l3-23 3 23q3-9 13-10L8 0Z')))
 const flowers=(x,y,n)=>many(n,i=>place(x+random()*205,y+random()*60,.5+random()*.75,(i%2?(_,x)=>x:on)('nod d'+(i/2%4+1),
  line('9da74f',2,'M0 60Q-3 20 0 0')+path('88a050','M0 42Q-22 31-16 20Q-4 24 0 42M0 29Q2 10 16 12Q12 25 0 29')+path(i%3?'f5b344':'df6732','M0 4Q-17-2-9-8L-4-5Q0-17 5-6Q18-10 8 0Z'))))
-const birds=place(295,82,1,on('glide',on('flap',path('234f42','M-23-9Q-9-8 0 0Q8-13 25-13Q9-7 2 5H-2Q-8-5-23-9'))+place(56,-18,1,on('flap d2',path('234f42','M-14-5Q-5-5 0 0Q6-9 17-9Q6-5 1 3H-1Z')))))
+const bird=(x,y,k,d)=>place(x,y,k,on('flap d'+d,path('234f42','M-23-9Q-9-8 0 0Q8-13 25-13Q9-7 2 5H-2Q-8-5-23-9')))
+// a pair that crosses the whole sky, is gone for a while, and comes again; 'back' crosses the other way
+const birds=(x,y,k=1,way='')=>on('cross'+way,place(x,y,k,on('glide',bird(0,0,1,1)+bird(56,-18,.66,2))))
 const boards=(x,y,w,n,c)=>many(n,i=>box(c,x,y+23*i,w,2))
 const pot=(x,y,s)=>place(x,y,s,path('133f35','M-25-44Q-101-66-86-97Q-57-93-30-62Q-59-110-37-125Q-18-118-12-64Q-12-146 14-143Q30-125 5-62Q34-119 56-107Q62-86 24-57Q66-82 76-61Q59-46 25-40Z')+path('638249','M-9-46Q-66-78-56-91Q-30-91-9-46M2-47Q13-98 40-94Q40-76 2-47')+path('ac4829','M-38-49H38L27 0H-27Z')+path('e48040','M-38-49H4L0 0H-27Z')+box('f3a457',-42,-53,84,10))
 let colors,sky,far,mid,near,front
@@ -121,7 +124,7 @@ case 'research':
  break
 case 'contact':
  colors=['86c1bb','ffe6ae','f7c56b']
- sky=dot('fff0c3',356,105,58)+clouds(566,78,.78)+clouds(179,113,.95)+birds
+ sky=dot('fff0c3',356,105,58)+clouds(566,78,.78)+clouds(179,113,.95)+birds(295,82)
  far=hills('a0bda2','699384')+grove(-300,241,94,79,'467962')
  mid=path('b1bd64','M-390 265Q33 158 352 239T917 183V520H-390Z')+
  path('f8df9d','M386 243Q89 251 253 291T65 446H434Q587 356 319 298T386 243')+
@@ -139,7 +142,7 @@ case 'contact':
 
 case 'boardbound':
  colors=['94bdb0','ffc080','ffdb90']
- sky=dot('fff5c5',492,125,66)+clouds(322,97,.8)
+ sky=dot('fff5c5',492,125,66)+clouds(322,97,.8)+birds(330,60,.7,' back')
  far=hills('acb59c','698f7d')+grove(-320,260,86,94,'386b5d')
  mid=box('21514a',-400,-200,1350,218)+box('20493f',-400,-200,625,550)+boards(-400,-50,616,15,'1c443d')+box('224e46',687,-210,260,570)+box('244f47',407,-210,13,490)+box('244f47',220,63,481,12)+box('e7ad68',221,245,485,16)+box('784433',200,261,543,29)+pot(631,250,.68)
  near=box('ae572e',-405,275,1350,280)+path('efac5d','M225 275H673L858 453H-193Z')+line('bd733c',2,'M-400 323H937M-400 391H937')+
@@ -157,7 +160,7 @@ case 'boardbound':
  break
 case 'engineering':
  colors=['8fc8bf','ffe6aa','fff3cc']
- sky=clouds(465,97,.95)+birds
+ sky=clouds(465,97,.95)+birds(350,96,.9)
  far=hills('a2bdaa','639486')+grove(-330,251,93,79,'396c56')+box('adc06c',-400,250,1400,220)
  mid=box('473b2e',-400,-200,636,700)+boards(-400,65,623,10,'382e24')+box('473b2e',676,-200,239,720)+box('302f26',-400,-160,1400,192)+box('9d562e',-400,32,1400,15)+
  many(2,i=>`<g transform="${i?'translate(912 0) scale(-1 1)':''}">`+
@@ -175,7 +178,7 @@ case 'engineering':
  break
 case 'about':
  colors=['8ac7c7','ffe4a6','ffeec3']
- sky=dot('fff4bf',380,115,67)+clouds(587,87,1)+birds
+ sky=dot('fff4bf',380,115,67)+clouds(587,87,1)+birds(295,82,1,' back')
  far=hills('a3bfa0','699785')+grove(-300,244,96,76,'487660')
  mid=path('e6b370','M-400 237H950V533H-400Z')+path('fff0bc','M210 254L920 310V422Z')+
  many(4,i=>place(199+i*153,260+i*14,.65+.12*i,
@@ -187,6 +190,88 @@ case 'about':
  near=path('9e633d','M206 260L912 311V349Z')+path('ffdc8b','M206 260L891 305V334Z')+
  many(3,i=>place(293+i*190,268+i*25,.58+i*.26,box('163e38',-4,-180,8,180)+box('163e38',-10,-34,20,34)+path('173f38','M-12-167L-20-210H20L12-167ZM-25-210L0-231 25-210Z')+path('fff4bd','M-8-172L-13-204H13L8-172Z')))
  front=path('255844','M-390-200H149L172 158 212 413H140L128 161Z')+place(150,150,1,on('sway',place(-150,-150,1,many(46,i=>dot(i%3?'265b46':'3d794f',random()*257-45,random()*143-52,20+random()*42)))))+path('174536','M-380 344Q6 268 273 421L427 489H-380Z')+flowers(17,326,22)+pot(754,404,1.35)
+ break
+case 'wilderness':
+ colors=['8fc4c4','dcebc9','f8e2a4']
+ sky=dot('fff7d6',262,104,47)+clouds(120,92,.72)+clouds(420,60,.6)+birds(250,70,.9)
+ far=hills('acc9b8','7fa796')+grove(-320,238,92,86,'4f7f6d')
+ mid=path('4d6d5e','M408 430L428 262L452 205L470 150L512 118L560 104L640 100L716 78L960 60V560H408Z')+
+ path('5f8270','M428 262L452 205L470 150L512 118L560 104L548 168L520 236L508 330H420Z')+path('3f5d51','M626 102L716 78L960 60V330H650L636 240Z')+
+ path('547566','M650 330L668 226L712 158L790 128L960 118V330Z')+
+ grove(470,128,5,62,'2f5a49')+pine(668,98,150,'23503f')+pine(712,92,205,'1d4537')+pine(764,88,170,'23503f')+
+ path('cfe9e4','M552 104H630L638 220L646 330H538L546 220Z')+path('b2d8d4','M552 104H572L566 220L560 330H538L546 220Z')+
+ `<clipPath id="sc-fall"><path d="M552 104H630L638 220L646 330H538L546 220Z"/></clipPath><g clip-path="url(#sc-fall)">`+on('fall',many(7,i=>many(8,j=>box(i%2?'ffffff':'e9f7f4',550+i*13+(j%2)*3,20+j*44+(i*17)%44,i%3+2,20+i%3*7))))+'</g>'+
+ path('5fa3a2','M430 326H700Q716 340 668 354Q470 384 384 430L330 560H-60L60 470Q250 372 430 326Z')+path('7dbab5','M512 330H668Q664 344 610 350Q500 362 420 400Q500 350 512 330Z')+
+ [0,1].map(i=>on('drift d'+(i*2+1),`<ellipse cx="${572+i*44}" cy="${328-i*8}" rx="${82-i*16}" ry="${17-i*3}" fill="#f4fbf6" opacity="${.62-i*.12}"/>`)).join('')+
+ many(3,i=>on('glint d'+(i+1),line('d5eeea',2.4,`M${250+i*66} ${424-i*22}q22-9 48-12M${330+i*50} ${404-i*16}q18-7 34-8`)))
+ near=path('2f6148','M-450 318Q-40 300 214 334Q300 346 330 372Q250 420 210 560H-450Z')+path('3b7355','M-450 318Q-40 300 214 334Q300 346 330 372Q60 330-450 352Z')+
+ path('2f6148','M598 352Q700 326 950 322V560H470Q520 420 598 352Z')+path('3b7355','M598 352Q700 326 950 322V340Q720 346 580 372Z')+
+ many(5,i=>box('4a2f20',290+i*82,306,7,52))+line('6d4a32',3.4,'M293 311Q334 325 375 311Q416 325 457 311Q498 325 539 311Q580 325 621 311')+
+ path('6b4029','M262 354Q262 350 268 350H640Q650 352 650 364T640 378H268Q260 376 260 366Z')+path('99623d','M262 354Q262 350 268 350H640L646 356H262Z')+line('54301f',2,'M300 366H420M452 370H560M330 373H380M584 364H628')+
+ '<ellipse cx="266" cy="364" rx="8" ry="14" fill="#c98f5c"/>'+line('8d5a36',2,'M266 356a4 8 0 0 0 0 16')+meadow(-20,330,20,'2b5a43')
+ front=path('123c33','M-450 392Q-70 330 120 404T420 520V560H-450Z')+live(-6,452,372,'123c33',1)+live(82,460,238,'184a3d',3)+path('4c6a5c','M640 430Q650 392 692 388Q742 384 760 412L772 440Z')+path('668474','M652 404Q672 386 704 388L690 402Z')+path('123c33','M560 470Q690 398 950 414V560H540Z')+meadow(600,424,26,'123c33')+meadow(-90,384,24,'123c33')
+ break
+case 'garden':
+ colors=['9fd0d6','fdeec6','ffdc96']
+ sky=dot('fff6cf',150,124,50)+clouds(330,82,.9)+clouds(700,58,.62)+birds(300,104,.8,' back')
+ far=hills('b7cfb4','8db08c')+grove(-300,240,94,66,'5c8a66')
+ mid=path('b2c063','M-450 262Q200 226 950 250V560H-450Z')+path('c9cf78','M-450 288Q240 236 950 282V560H-450Z')+
+ [0,1,2].map(i=>place(231,142,1,`<circle class="a-smoke" style="animation-delay:${-3*i}s" r="6" fill="#fffaf0"/>`)).join('')+
+ box('9c4a30',222,146,18,40)+path('fff4da','M150 214H292V276H150Z')+path('e8d5ad','M292 214H352V276H292Z')+path('47646b','M138 216L172 168H276L304 216Z')+path('38525a','M276 168H334L364 216H304Z')+
+ box('47646b',210,240,22,36)+[166,250].map(x=>box('6f9aa0',x,232,22,22)+line('fffaf0',2,`M${x+11} 232v22M${x} 243h22`)).join('')+box('6f9aa0',312,234,20,20)+
+ path('d9d29a','M206 276H238Q250 300 330 330L300 338Q214 310 206 276Z')+
+ // the wind pump: tail vane, tower, and a wheel that turns
+ line('5a5146',4,'M636 262L654 116L672 262')+line('5a5146',2.4,'M641 224H667M645 190H663M641 224L663 190M667 224L645 190M637 254L667 224M671 254L641 224')+path('b5452a','M660 106L706 92V122L660 112Z')+
+ place(652,109,1,on('spin',many(12,i=>`<path transform="rotate(${i*30})" fill="#${i%2?'f7ead0':'dfcda8'}" d="M-3-10L-8-41Q0-46 8-41L3-10Z"/>`)+`<circle r="42" fill="none" stroke="#5a5146" stroke-width="2.4"/>`+dot('5a5146',0,0,7)))+
+ line('8a6844',4,'M-450 292L950 276M-450 306L950 290')+many(20,i=>box('7a5a3a',-440+i*70,284-i*.8,7,34))
+ near=path('87984a','M-450 330Q180 296 950 318V560H-450Z')+path('a5764a','M-450 366Q200 346 950 356V560H-450Z')+
+ // raised beds: greens, tomatoes on stakes, a row of lettuce
+ [[60,318,190],[300,318,220]].map(([x,y,w],b)=>many(Math.floor(w/26),i=>place(x+16+i*26,y+2,b?.62:.8,path(i%2?'4f8a4a':'3d7a44','M0 6Q-26-2-22-20Q-8-20 0-4Q-10-34 4-40Q14-28 4-4Q14-22 24-16Q22 0 0 6Z')))+box('8d5733',x,y,w,22)+box('b77a47',x,y,w,6)).join('')+
+ many(7,i=>place(268+i*38,364,1,box('8a6844',-1.5,-66,3,66)+path('35713f','M0 0Q-17-10-12-24Q-20-38-8-46Q-8-60 2-62Q14-56 9-44Q20-36 12-24Q18-8 0 0Z')+path('4f8f4c','M0-6Q-10-16-4-28Q-10-42 2-52Q8-40 4-28Q10-16 0-6Z')+dot('d8432a',-7+i%3*3,-18,4.6)+dot('e2582f',6-i%2*2,-34,4.2)+(i%2?dot('e9a13c',-5,-45,3.6):'')))+
+ box('7b4a2b',246,362,274,28)+box('a9683b',246,362,274,7)+line('5f3820',2,'M338 370V390M430 370V390')
+ front=path('35664a','M-450 398Q-20 372 210 414T560 560H-450Z')+
+ [[-40,470,1],[22,482,1.22],[92,476,.92]].map(([x,y,k],i)=>place(x,y,k,on('sway d'+(i+1),line('3f7a44',6,'M0 0Q-6-70 0-142')+path('4d8c4a','M-2-52Q-40-54-46-82Q-16-86-2-52M0-78Q32-82 42-106Q12-110 0-78')+place(0,-150,1,many(14,j=>`<path transform="rotate(${j*360/14})" fill="#${j%2?'f6b52f':'ffca4f'}" d="M0-14Q-8-28 0-40Q8-28 0-14Z"/>`)+dot('6b3f22',0,0,16)+dot('8a5630',0,0,9))))).join('')+
+ [[650,410,1,1],[738,398,.86,-1]].map(([x,y,k,f],i)=>`<g transform="translate(${x} ${y}) scale(${k*f} ${k})">`+line('d98a2b',2.6,'M-3-10V6M5-10V6M-7 6H1M1 6H9')+path(i?'f3e3c2':'b9552f','M-30-38Q-26-18-16-18Q-6-34 10-30Q20-26 18-14Q8-2-6-4Q-26-8-30-38Z')+path(i?'dcc493':'8f3c22','M-14-18Q0-26 9-18Q2-8-8-10Z')+
+  on('peck d'+(i*2+1),path(i?'f3e3c2':'b9552f','M4-24Q10-46 22-46Q31-44 29-36Q25-30 20-16Q12-10 4-24Z')+path('d63a26','M16-45Q17-53 21-49Q24-55 27-46L24-44ZM27-35Q31-31 27-28Q24-31 27-35Z')+path('f0a93c','M29-41L38-38L29-36Z')+dot('2a1d18',24,-40,1.5))+'</g>').join('')
+ break
+case 'coast':
+ colors=['63bccb','c9ebdf','ffebbd']
+ sky=dot('fff9e2',262,96,46)+clouds(420,72,.95)+clouds(90,54,.7)+birds(320,96,.95)+birds(560,56,.6,' back')
+ far=box('3d9caf',-450,190,1400,140)+box('56b0bd',-450,222,1400,110)+many(3,i=>on('glint d'+(i+1),many(9,j=>box('a9dde0',-380+j*142+i*47,200+(j*29+i*13)%62,34+j%3*16,2))))+
+ on('sail',place(330,196,1,path('fffaf0','M2-62V-6H40Q30-40 2-62Z')+path('e8653a','M-3-54V-6H-26Q-20-34-3-54Z')+path('7a3e25','M-32-3H46L36 9H-22Z')))+
+ path('7f9d73','M560 206Q640 176 950 180V214H560Z')+path('e9d59d','M548 210Q700 196 950 200V220H548Z')+
+ path('fff8e8','M640 190L648 74H680L688 190Z')+path('d14b2c','M645.500 112L647 90H681L682.500 112ZM642.300 158L644 134H684L685.700 158Z')+box('31504f',643,66,42,8)+box('ffd873',650,48,28,18)+path('d14b2c','M646 49L664 32L682 49Z')+line('31504f',2,'M657 48V66M671 48V66')+box('fff8e8',694,166,46,24)+path('d14b2c','M688 168L717 148L746 168Z')
+ mid=path('dfc68d','M-450 300Q40 268 420 290T950 278V560H-450Z')+on('surf',line('fffef6',7,'M-460 299Q40 266 420 288T960 276')+line('fffef6',2.4,'M-460 310Q-200 290 40 290T420 300T960 288'))+path('f6e3b4','M-450 322Q60 292 420 312T950 300V560H-450Z')
+ near=line('a87247',5,'M-450 292H950')+line('a87247',4,'M-450 320H950')+many(21,i=>box('8f5b36',-446+i*68,286,8,68))+
+ many(21,i=>box('6f4329',-430+i*68,372,12,70))+box('c98e58',-450,350,1400,13)+box('e3b07a',-450,350,1400,4)+box('9c6238',-450,363,1400,13)+
+ many(100,i=>box('f9e3bd',-448+i*14,365,1.6,i%5?4.5:9))
+ front=path('e2c384','M-450 398Q-120 372 120 408T470 560H-450Z')+path('f1d99f','M-450 398Q-120 372 120 408Q-80 402-450 426Z')+path('e2c384','M520 560Q640 404 950 392V560Z')+path('f1d99f','M610 470Q720 404 950 392V404Q740 418 610 470Z')+
+ many(16,i=>{const right=i>9,x=right?664+(i-10)*24:-66+i*19,y=(right?424:404)+random()*16,k=.8+random()*.55,b=random()*10;return place(x,y,k,on('sway d'+(i%4+1),line('7d8f4a',2.4,`M0 14Q${b-4}-40 ${12+b}-78`)+path('d2a14e',`M${12+b}-78Q${22+b}-72 ${21+b}-58Q${11+b}-56 ${9+b}-64ZM${8+b}-62Q${18+b}-55 ${16+b}-42Q${6+b}-44 ${5+b}-50Z`)+line('93a35a',2,'M0 14Q-14-14-26-22M0 14Q10-12 24-16')))})
+ break
+case 'library':
+ colors=['27406a','76669c','f0a987']
+ sky=stars(110)+path('fff1bd','M566 74A25 25 0 1 0 594 107A29 29 0 0 1 566 74')
+ far=hills('5b5f8c','3b4a70')+grove(-300,240,96,74,'2a3d5a')
+ mid=`<path fill="#5b3142" fill-rule="evenodd" d="M-450-250H950V330H-450ZM478 232V108Q478 42 550 42T622 108V232Z"/>`+many(24,i=>box('532b3c',-440+i*58,-250,3,560))+
+ line('c98a4e',9,'M478 232V108Q478 42 550 42T622 108V232')+line('c98a4e',4,'M550 42V232M478 150H622')+box('dd9f5e',462,230,176,11)+box('a8683a',462,241,176,5)+
+ // the bookcase
+ box('3d2025',126,-60,296,372)+many(4,r=>{let x=136,t='';const top=8+r*76;while(x<404){const w=9+Math.floor(random()*12),h=42+Math.floor(random()*20),c=['c9573a','e3a34a','2f7a74','f0dcb0','7c3a4c','4d8f7c','d9793f'][Math.floor(random()*7)];if(random()<.09){x+=18;continue}if(x+w>412)break;t+=box(c,x,top+66-h,w,h)+(w>12?box('fff0c9',x+3,top+76-h,w-6,3)+box('fff0c9',x+3,top+56,w-6,2):'');x+=w+1}return t+box('8c5434',126,top+66,296,8)})+box('8c5434',118,-60,10,372)+box('8c5434',420,-60,10,372)+
+ // the tall clock; its pendulum is about a metre long, so it swings once a second each way
+ box('7a4329',672,44,84,268)+path('8f5231','M664 48Q714 0 764 48Z')+dot('fff3cf',714,82,28)+line('4b2a20',3.4,'M714 82V64M714 82L727 89')+many(12,i=>dot('7a4329',714+23*Math.sin(i*Math.PI/6),82-23*Math.cos(i*Math.PI/6),1.6))+box('3a1f1c',688,124,52,150)+
+ place(714,130,1,on('tick',line('e7b25c',3,'M0 0V106')+dot('f3c56a',0,112,13)+dot('ffe09a',-3,109,5)))+line('a5633b',4,'M688 124H740V274H688Z')+
+ // the cat on the sill
+ place(588,230,1,path('241a26','M-26 0Q-30-26-10-32Q-6-44-10-54L-2-48H8L16-54Q17-38 10-31Q24-22 20 0Z')+place(-20,-4,1,on('tail',line('241a26',7,'M0 0Q-22 4-26 22Q-28 36-18 40'))))
+ near=on('flame',light(322,214,150))+box('6a3823',-450,316,1400,250)+box('a45e36',-450,304,1400,14)+box('c57c48',-450,304,1400,4)+
+ // reading lamp
+ path('d6a24c','M296 304Q298 294 322 294T348 304Z')+line('d6a24c',5,'M322 296V226')+path('2f7f6f','M276 232Q280 198 322 198T368 232Z')+path('4da38d','M284 226Q292 205 322 204Q304 212 300 226Z')+path('fff0b0','M284 232H360L354 238H290Z')+
+ // a stack of books at the end of the table
+ [[34,132,18,'2f7a74'],[48,112,16,'e3a34a'],[40,122,20,'c9573a'],[56,96,14,'f0dcb0']].map(([x,w,h,c],i,a)=>{const y=304-a.slice(0,i+1).reduce((n,b)=>n+b[2],0);return box(c,x,y,w,h)+box('3d2025',x+10,y,3,h)+box('3d2025',x+w-14,y,3,h)}).join('')+
+ // the open course book, pencil and hourglass
+ path('fff6dc','M392 303Q392 288 436 288Q458 288 466 297Q474 288 498 288Q540 288 540 303L466 306Z')+line('c9b388',2,'M466 297V305M406 298Q430 292 454 298M478 298Q502 292 526 298')+path('d9793f','M384 303H548V308H384Z')+
+ line('c98a4e',4,'M222 304H258M222 252H258')+path('f4e8cf','M226 254H254Q254 270 242 278Q254 286 254 302H226Q226 286 238 278Q226 270 226 254Z')+path('e3a34a','M230 266H250Q246 273 240 278Q234 273 230 266ZM229 302Q232 290 240 290T251 302Z')+
+ // the hat
+ path('2f8a80','M566 306Q564 296 584 298Q600 262 606 226Q612 204 632 206Q652 208 654 226Q650 232 640 226Q650 262 664 298Q686 294 684 306Q626 318 566 306Z')+path('5fb5a8','M588 297Q604 262 610 228Q616 210 630 210Q616 236 612 300Q598 300 588 297Z')+path('e3a34a','M584 298Q622 306 664 298L661 287Q624 295 589 287Z')
+ front=many(8,i=>on('mote d'+(i%4+1),dot('ffe7ae',214+i*47%230,120+i*41%140,1.1+i%3*.4)))+pot(770,420,1.1)
  break
 case 'support':
  colors=['253d57','996574','ee9957']
@@ -209,7 +294,7 @@ return `<svg data-scene viewBox="0 0 800 420" preserveAspectRatio="xMaxYMax meet
 <filter id="sc-grain"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2"/></filter>
 </defs>
 <rect x="-450" y="-250" width="1400" height="820" fill="url(#sc-sky)"/>
-${[sky,far,route==='support'?mid+spot:mid,route==='engineering'?spot+near:near+(/boardbound|support/.test(route)?'':spot),front].map((layer,i)=>`<g data-shift="${[-4,-2,1,5,10][i]}">${layer}</g>`).join('')}
+${[sky,far,route==='support'?mid+spot:mid,route==='engineering'?spot+near:near+(/boardbound|library|support/.test(route)?'':spot),front].map((layer,i)=>`<g data-shift="${[-4,-2,1,5,10][i]}">${layer}</g>`).join('')}
 <rect x="-400" y="-200" width="1300" height="700" filter="url(#sc-grain)" opacity=".085" style="mix-blend-mode:multiply"/>
 </svg>`
 }

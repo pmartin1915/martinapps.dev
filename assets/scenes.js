@@ -74,6 +74,7 @@ const blows=(t,at,P,px,top)=>{
 };
 const sink=(t,at)=>at.reduce((n,h)=>n+ease((t-h)/.07),0)/at.length;
 const HITS=[1.25,2,2.75],held=(ph)=>{const a=swing(ph,13);a.a+=5;a.f+=4;a.w=-20;return a},HOLD={a:6,f:36,w:-20};
+const GRIP=solve([2.6,-115],[31,-82]),HUB=[58,-15];   // the hand on the measuring wheel, and the wheel's hub
 const hill=[[1095,447],[1140,424],[1187,416],[1245,415],[1330,394],[1510,414],[1700,435]];
 const S={
  // x, y = where he stops (hips); k = size; f = the way he faces coming in; do = seconds there; through = carries on the same way;
@@ -96,7 +97,14 @@ const S={
  // he comes to the open door from inside the house and goes back in: the doorway is the frame
  support:{x:576,y:327,k:1,f:-1,do:4,still:1.4,door:[497,664],act:(t,P)=>wave(t,.4,P)}
 };
-S.homestead=S.home;
+// across the log bridge with a pack on, stopping to look at the falls
+S.wilderness={x:404,y:351,k:.74,f:1,do:3.6,still:1.6,through:1,pack:1,ground:x=>x<268?351-Math.min(24,(268-x)*.09):x>642?351-Math.min(24,(x-642)*.12):351,act:(t,P)=>brim(t,.4,1.7,P,-15)};
+// waters the end of the tomato bed. The can hangs level from his hand and tips only to pour
+const CAN={a:4,f:16,w:0};
+S.garden={x:566,y:392,k:.8,f:-1,do:4.6,still:2,can:1,carry:ph=>{const a=swing(ph,6);a.a+=5;a.f=17;return a},rest:CAN,
+ act:(t,P)=>{const w=win(t,.15,.95,3.4,4.2);P.sh=[P.sh[0]+4*w,P.sh[1]+.5*w];P.A2=mixA(P.A2,{a:46,f:44,w:0},w);P.A1=mixA(P.A1,{a:-24,f:30,w:0},w);P.tilt+=9*w;P.pour=ease((t-.75)/.5)-ease((t-3)/.5)}};
+// pushes a measuring wheel along the boardwalk; it turns exactly as far as he walks
+S.coast={x:430,y:351,k:.76,f:1,do:2.6,still:1.2,through:1,wheel:1,carry:()=>GRIP,rest:GRIP,act:(t,P)=>{const w=win(t,.2,.8,1.8,2.4);P.tilt+=15*w;P.hx+=.8*w}};
 
 /* ---- drawing and the clock ---- */
 let run=0,raf=0,later=0,io=null,kick=()=>{},widen=()=>{};
@@ -114,11 +122,15 @@ function make(g){
  if(s.lamp)tool.innerHTML='<path d="M0 0V7M-8 12Q0 1 8 12" stroke="#33282a" stroke-width="3" fill="none"/><path d="M-8 12H8L10 34H-10Z" fill="#ffe08a" stroke="#33282a" stroke-width="3"/>';
  if(s.hammer)tool.innerHTML='<path d="M0 0H19" stroke="#8a6532" stroke-width="4.500" stroke-linecap="round"/><rect x="15.500" y="-10" width="7" height="20" rx="2" fill="#6b6b68"/>';
  if(s.letter)tool.innerHTML='<rect x="-6" y="-9" width="27" height="18" fill="#fffaf0" stroke="#1A1A1A" stroke-width="1.6"/><path d="M-6-9L7.500 2 21-9" fill="none" stroke="#1A1A1A" stroke-width="1.6"/>';
+ if(s.can)tool.innerHTML='<path d="M-9 8Q0-6 9 8" fill="none" stroke="#33504a" stroke-width="3"/><path d="M9 25L31 6" stroke="#4d8577" stroke-width="5"/><path d="M27 1L37 10L33 14L23 5Z" fill="#33504a"/><path d="M-12 7H12L10 29H-10Z" fill="#4d8577" stroke="#33504a" stroke-width="2"/>';
+ if(s.wheel)tool.innerHTML='<path stroke="#c98a3c" stroke-width="4" stroke-linecap="round"/><g><circle r="13.500" fill="none" stroke="#33282a" stroke-width="3.500"/><path d="M0-12V12M-10.400-6L10.400 6M-10.400 6L10.400-6" stroke="#33282a" stroke-width="1.600"/><circle r="3" fill="#d14b2c"/></g>';
+ const pack=s.pack&&who.behind(B.el('g',{}));if(pack)pack.innerHTML='<rect x="-22" y="-1" width="20" height="33" rx="6" fill="#c0512d" stroke="#33282a" stroke-width="1.600"/><path d="M-22 13H-2" stroke="#33282a" stroke-width="1.600"/><rect x="-23" y="-9" width="20" height="8" rx="4" fill="#e6b96a" stroke="#33282a" stroke-width="1.600"/>';
+ const drops=s.can?Array.from({length:9},()=>B.el('path',{stroke:'#e4f6f7','stroke-width':2.2,'stroke-linecap':'round'},him)):[];
  const peg=props.querySelector('[data-peg]');
  const edges=()=>{if(s.door)return s.door;const r=svg.parentNode.getBoundingClientRect(),c=svg.getScreenCTM();if(!c||!c.a||!r.width)return[-200,svg.viewBox.baseVal.width];return[(r.left-c.e)/c.a,(r.right-c.e)/c.a]};
  let m=plan(s,edges());
  // turning round: his joints close up toward the middle and open the other way; head, hat and limbs keep their thickness
- const head=who.root.querySelector('circle').parentNode,limbs=[...who.root.children].filter(e=>e.tagName==='line'),spine=who.root.querySelector('path');
+ const head=who.root.querySelector(':scope>g>circle').parentNode,limbs=[...who.root.children].filter(e=>e.tagName==='line'),spine=who.root.querySelector(':scope>path');
  const narrow=c=>{for(const e of limbs)for(const a of['x1','x2'])e.setAttribute(a,(e.getAttribute(a)*c).toFixed(2));
   spine.setAttribute('d',spine.getAttribute('d').replace(/(-?[\d.]+) (-?[\d.]+)/g,(_,x,y)=>(x*c).toFixed(2)+' '+y));
   for(const e of[head,tool])if(e.hasAttribute('transform'))e.setAttribute('transform',e.getAttribute('transform').replace(/translate\((-?[\d.]+)/,(_,x)=>'translate('+(x*c).toFixed(2)));
@@ -141,6 +153,11 @@ function make(g){
    const since=t-m.T1,push=o.walk*7*sin(TAU*(o.q-.2)),free=since>0&&t<m.T4?7*sin(TAU*(m.n1-.2)+since*7.5)*Math.exp(-1.7*since):0,a=since>0&&t<m.T4?free:push*(t>m.T4?ease((t-m.T4)/.6):1);
    tool.setAttribute('transform',`translate(${hx.toFixed(2)} ${hy.toFixed(2)}) rotate(${a.toFixed(2)})`);glow.setAttribute('cx',(hx-24*sin(a/D)).toFixed(1));glow.setAttribute('cy',(hy+24*cos(a/D)).toFixed(1))}
   if(Math.abs(o.face)<.999)narrow(Math.abs(o.face));
+  if(pack)pack.setAttribute('transform',`translate(${P.sh[0].toFixed(2)} ${P.sh[1].toFixed(2)}) rotate(4)`);
+  if(s.wheel){const [stem,w]=tool.children;stem.setAttribute('d',`M${hx.toFixed(2)} ${hy.toFixed(2)}L${HUB[0]} ${HUB[1]}`);w.setAttribute('transform',`translate(${HUB[0]} ${HUB[1]}) rotate(${(((o.X-m.x0)/k*dir/15)*D).toFixed(1)})`)}
+  if(s.can){const v=P.pour||0,a=38*v/D,tip=[hx+35*cos(a)-8*sin(a),hy+35*sin(a)+8*cos(a)];tool.setAttribute('transform',`translate(${hx.toFixed(2)} ${hy.toFixed(2)}) rotate(${(a*D).toFixed(2)})`);
+   // each drop falls from the rose under gravity until it reaches the bed
+   drops.forEach((e,i)=>{const T=.3,u=((t/T+i/9)%1)*T,on=v>.75&&o.act>=0,vx=52+(i%3)*13,x=tip[0]+vx*u,y=tip[1]+30*u+.5*620*u*u;e.style.display=on&&y<-30?'':'none';e.setAttribute('d',`M${x.toFixed(1)} ${y.toFixed(1)}l${(vx*.012).toFixed(1)} ${((30+620*u)*.022+1).toFixed(1)}`)})}
   if(s.letter){const v=o.act>=0?s.post(o.act):t<m.T3?1:0;tool.style.display=v<.04?'none':'';tool.setAttribute('transform',`translate(${(hx+21*(1-v)).toFixed(2)} ${hy.toFixed(2)}) scale(${v.toFixed(3)} 1)`)}
   return o;
  };
