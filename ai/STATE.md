@@ -7,7 +7,7 @@ fetchable at martinapps.dev/ai/STATE.md. Keep this file free of anything not mea
 
 ## Shipped
 
-- Alabama look 2026-12-30 (branch `redesign-b`, NOT live until merged to `main`): `assets/alabama.css` loads last on every page and sets the
+- Alabama look 2026-12-30 (live since 2026-12-31): `assets/alabama.css` loads last on every page and sets the
   Pictures, second pass (2026-12-31): the Builder walks in from outside the picture, does one thing, walks out, returns after 26 s (`assets/scenes.js`, arms by joint angle, feet on the slope). Quiet CSS motion (`a-` classes, `assets/alabama.css`) runs only once `assets/depth.js` has added the pause button; `?eyes=1` holds still and `builder.draw(t)` seeks. Support's hammer is capped at 13 px on wide screens (at 1440 it crept for 10 s).
   Third pass (2026-12-31): each of the 12 pages has its own picture (new: wilderness, garden, coast, library; a test pins no reuse). Birds cross, leave the frame and return; keep `a-cross` OUTSIDE the scaled `place()` or small flocks stop mid-sky.
   colours, Fraunces + DM Sans and the picture band; words, links, forms and addresses are unchanged. Pictures are drawn in
