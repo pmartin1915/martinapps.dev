@@ -5,6 +5,10 @@
 // transform attribute of their own, because a CSS transform replaces it. None of them may call the random numbers: the drawing would change.
 // The BoardBound and library scenes have no Builder: he never appears on the clinical apps' pages.
 
+// The gulls, for assets/sky.js to fly: "sun x, sun y, height they come in at, wingspan on entry[, where they enter]". The birds drawn here are the
+// still picture, for reduced motion and no script; alabama.css hides them when the flying ones take over.
+const gulls=(data,still)=>`<g data-gulls="${data}" class="gulls">${still.map(([x,y,s])=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-23-9Q-9-8 0 0Q8-13 25-13Q9-7 2 5H-2Q-8-5-23-9"/>`).join('')}</g>`
+
 export function landscape(who='home'){
 let seed=94
 const rand=()=> (seed=seed*16807%2147483647)/2147483647
@@ -21,7 +25,7 @@ ${repeat(13,i=>{let w=4+i*1.8,y=-116+i*7;return `<path d="M0 ${y}l${w*.66} 12 -$
 </defs>
 <g data-shift="-4"><circle cx="1014" cy="209" r="115" fill="#f4a553"/>
 <g fill="#fffbe9"><path class="a-drift" d="M749 190q45-8 71-7 19-25 49-14 38-39 81 3 29-4 43 9l58 6Z"/><path class="a-drift d3" d="M1115 124q37-9 74-8 34-37 71-8 33-6 49 8l61 8Z"/><path class="a-drift d4" d="M856 222l71-7 98 7Z"/></g>
-<g fill="#234f42">${[[[788,154,1],[835,123,.72],[865,149,.48]],[[1130,70,.6]]].map((flock,j)=>`<g class="a-soar${j?' late':''}">${flock.map(([x,y,s],i)=>`<g transform="translate(${x} ${y}) scale(${s})"><path class="a-flap d${i+1}" d="M-22-7Q-8-7 0 0Q7-11 24-12Q7-6 2 6L-2 6Q-7-2-22-7"/></g>`).join('')}</g>`).join('')}</g>
+${gulls('1014 196 26 54',[[790,120,1],[846,137,.74],[884,132,.55]])}
 </g><g data-shift="-2">
 <path fill="#c4d1b3" d="M334 635L699 347 783 313 859 263 890 270 927 255 955 267 1012 240 1043 249 1088 224 1120 219 1162 201 1210 213 1288 172 1374 203 1510 153V660H540Z"/>
 <path fill="#91b5a1" d="M326 593L747 383 809 365 888 318 934 304 970 284 1022 299 1075 284 1102 262 1173 243 1216 225 1280 240 1510 167V660H560Z"/>
@@ -76,18 +80,16 @@ const live=(x,y,h,c,d)=>place(x,y,h/160,`<use href="#sc-fir" class="a-sway d${d}
 const on=(cls,shape)=>`<g class="a-${cls}">${shape}</g>`
 const grove=(x,y,n,h,c)=>many(n,i=>pine(x+i*h*.17,y+random()*12,h*(.43+random()*.61),c))
 const clouds=(x,y,s)=>place(x,y,s,on('drift',path('fff5d7','M-145 0l58-7q12-17 39-11q30-48 79-5q34-9 48 12L151 0ZM-9 16l88-5 60 5Z')))
-const stars=n=>many(n,i=>{
- const x=random()*1120-300,y=random()*350-110
- return i%12?dot('fff5cd',x,y,.55+random()*1.45):place(x,y,.6+random()*.6,on('twinkle d'+(i/12%4+1),path('fff4c6','M0-8L1-1 6 0 1 1 0 8-1 1-6 0-1-1Z')))
-})
+// n stars, none in front of the moon at (mx,my), radius mr: its dark side hides them too. One is a planet, which does not twinkle
+const stars=(n,mx=0,my=-999,mr=0)=>`<g data-stars>${many(n,i=>{
+ const x=random()*1120-300,y=random()*350-110,r=random()
+ const s=i%12?dot('fff5cd',x,y,.8+r*1.6):i===24?`<circle data-steady fill="#ffe9c4" cx="${x}" cy="${y}" r="2.6"/>`:place(x,y,.8+r*.9,path('fff4c6','M0-8L1-1 6 0 1 1 0 8-1 1-6 0-1-1Z'))
+ return Math.hypot(x-mx,y-my)<mr+3?'':s})}</g>`
 const hills=(back,front)=>path(back,'M-450 215L-50 120 84 171 175 142 264 181 356 151 387 155 487 111 529 127 628 98 713 139 907 73V540H-450Z')+
  path(front,'M-450 248L-56 186 110 225 239 175 369 212 484 179 526 185 710 127 895 159V530H-450Z')
 const meadow=(x,y,n,c)=>many(n,i=>place(x+random()*330,y+random()*54,.4+random(),path(c,'M0 0q-4-17-15-23q10 1 15 12l3-23 3 23q3-9 13-10L8 0Z')))
 const flowers=(x,y,n)=>many(n,i=>place(x+random()*205,y+random()*60,.5+random()*.75,(i%2?(_,x)=>x:on)('nod d'+(i/2%4+1),
  line('9da74f',2,'M0 60Q-3 20 0 0')+path('88a050','M0 42Q-22 31-16 20Q-4 24 0 42M0 29Q2 10 16 12Q12 25 0 29')+path(i%3?'f5b344':'df6732','M0 4Q-17-2-9-8L-4-5Q0-17 5-6Q18-10 8 0Z'))))
-const bird=(x,y,k,d)=>place(x,y,k,on('flap d'+d,path('234f42','M-23-9Q-9-8 0 0Q8-13 25-13Q9-7 2 5H-2Q-8-5-23-9')))
-// a pair that crosses the whole sky, is gone for a while, and comes again; 'back' crosses the other way
-const birds=(x,y,k=1,way='')=>on('cross'+way,place(x,y,k,on('glide',bird(0,0,1,1)+bird(56,-18,.66,2))))
 const boards=(x,y,w,n,c)=>many(n,i=>box(c,x,y+23*i,w,2))
 const pot=(x,y,s)=>place(x,y,s,path('133f35','M-25-44Q-101-66-86-97Q-57-93-30-62Q-59-110-37-125Q-18-118-12-64Q-12-146 14-143Q30-125 5-62Q34-119 56-107Q62-86 24-57Q66-82 76-61Q59-46 25-40Z')+path('638249','M-9-46Q-66-78-56-91Q-30-91-9-46M2-47Q13-98 40-94Q40-76 2-47')+path('ac4829','M-38-49H38L27 0H-27Z')+path('e48040','M-38-49H4L0 0H-27Z')+box('f3a457',-42,-53,84,10))
 let colors,sky,far,mid,near,front
@@ -95,9 +97,9 @@ const spot=`<g data-builder="${route}"></g>`
 switch(route){
 case 'apps':
  colors=['193e50','797994','ffb16b']
- sky=stars(72)+path('fff1bd','M525 29A32 32 0 1 0 566 70A36 36 0 0 1 525 29')
+ sky=stars(72,536,59,32)+path('fff1bd','M525 29A32 32 0 1 0 566 70A36 36 0 0 1 525 29')
  far=hills('746882','424e68')+grove(-310,230,85,86,'26495a')+box('26495a',-400,230,1300,220)
- mid=box('537786',-400,249,1300,220)+(g=>[0,1,2].map(j=>on('glint d'+(j+1),g.filter((_,i)=>i%6===j*2).join(''))).join('')+g.filter((_,i)=>i%2).join(''))(Array.from({length:46},(_,i)=>box(i%3?'89a1a0':'ecc697',random()*620-120,251+random()*100,random()*81+4,2)))+
+ mid=box('537786',-400,249,1300,220)+(g=>`<g data-water="ripple" data-horizon="243">${g.join('')}</g>`)(Array.from({length:46},(_,i)=>box(i%3?'89a1a0':'ecc697',random()*620-120,251+random()*100,random()*81+4,2)))+
  pine(701,331,310,'123b40')+pine(775,348,375,'10353a')+pine(633,324,192,'19444a')
  near=path('163c3a','M-400 413Q102 431 305 345T900 301V530H-400Z')+on('flame',light(475,301,165))+
  line('e6bf84',2,'M465 188L291 360M578 179L726 335')+
@@ -111,7 +113,7 @@ case 'apps':
  break
 case 'research':
  colors=['0d283b','245470','da8871']
- sky=stars(223)+on('meteor',line('fff5cd',1.6,'M690 36L722 22'))+light(547,60,66)+dot('ffefc3',547,60,24)
+ sky=stars(223,547,60,24)+on('meteor',line('fff5cd',1.6,'M690 36L722 22'))+light(547,60,66)+dot('ffefc3',547,60,24)
  far=hills('435473','244361')
  mid=grove(-350,270,91,81,'19394e')+path('19394e','M-410 237Q200 291 895 211V530H-410Z')
  near=path('102c39','M-400 322Q51 409 323 305T905 240V500H-400Z')+
@@ -124,7 +126,7 @@ case 'research':
  break
 case 'contact':
  colors=['86c1bb','ffe6ae','f7c56b']
- sky=dot('fff0c3',356,105,58)+clouds(566,78,.78)+clouds(179,113,.95)+birds(295,82)
+ sky=dot('fff0c3',356,105,58)+clouds(566,78,.78)+clouds(179,113,.95)+gulls('356 108 60 42',[[270,86,.8],[312,74,.52]])
  far=hills('a0bda2','699384')+grove(-300,241,94,79,'467962')
  mid=path('b1bd64','M-390 265Q33 158 352 239T917 183V520H-390Z')+
  path('f8df9d','M386 243Q89 251 253 291T65 446H434Q587 356 319 298T386 243')+
@@ -142,7 +144,7 @@ case 'contact':
 
 case 'boardbound':
  colors=['94bdb0','ffc080','ffdb90']
- sky=dot('fff5c5',492,125,66)+clouds(322,97,.8)+birds(330,60,.7,' back')
+ sky=dot('fff5c5',492,125,66)+clouds(322,97,.8)+gulls('492 128 66 38 170',[[360,70,.7],[392,84,.48]])
  far=hills('acb59c','698f7d')+grove(-320,260,86,94,'386b5d')
  mid=box('21514a',-400,-200,1350,218)+box('20493f',-400,-200,625,550)+boards(-400,-50,616,15,'1c443d')+box('224e46',687,-210,260,570)+box('244f47',407,-210,13,490)+box('244f47',220,63,481,12)+box('e7ad68',221,245,485,16)+box('784433',200,261,543,29)+pot(631,250,.68)
  near=box('ae572e',-405,275,1350,280)+path('efac5d','M225 275H673L858 453H-193Z')+line('bd733c',2,'M-400 323H937M-400 391H937')+
@@ -160,7 +162,7 @@ case 'boardbound':
  break
 case 'engineering':
  colors=['8fc8bf','ffe6aa','fff3cc']
- sky=clouds(465,97,.95)+birds(350,96,.9)
+ sky=clouds(465,97,.95)+gulls('540 134 88 40 280',[[412,84,.8],[452,72,.55]])
  far=hills('a2bdaa','639486')+grove(-330,251,93,79,'396c56')+box('adc06c',-400,250,1400,220)
  mid=box('473b2e',-400,-200,636,700)+boards(-400,65,623,10,'382e24')+box('473b2e',676,-200,239,720)+box('302f26',-400,-160,1400,192)+box('9d562e',-400,32,1400,15)+
  many(2,i=>`<g transform="${i?'translate(912 0) scale(-1 1)':''}">`+
@@ -178,7 +180,7 @@ case 'engineering':
  break
 case 'about':
  colors=['8ac7c7','ffe4a6','ffeec3']
- sky=dot('fff4bf',380,115,67)+clouds(587,87,1)+birds(295,82,1,' back')
+ sky=dot('fff4bf',380,115,67)+clouds(587,87,1)+gulls('380 118 60 42',[[290,86,.8],[332,74,.55]])
  far=hills('a3bfa0','699785')+grove(-300,244,96,76,'487660')
  mid=path('e6b370','M-400 237H950V533H-400Z')+path('fff0bc','M210 254L920 310V422Z')+
  many(4,i=>place(199+i*153,260+i*14,.65+.12*i,
@@ -193,17 +195,17 @@ case 'about':
  break
 case 'wilderness':
  colors=['8fc4c4','dcebc9','f8e2a4']
- sky=dot('fff7d6',262,104,47)+clouds(120,92,.72)+clouds(420,60,.6)+birds(250,70,.9)
+ sky=dot('fff7d6',262,104,47)+clouds(120,92,.72)+clouds(420,60,.6)+gulls('262 107 54 40',[[176,62,.7],[212,76,.5]])
  far=hills('acc9b8','7fa796')+grove(-320,238,92,86,'4f7f6d')
  mid=path('4d6d5e','M408 430L428 262L452 205L470 150L512 118L560 104L640 100L716 78L960 60V560H408Z')+
  path('5f8270','M428 262L452 205L470 150L512 118L560 104L548 168L520 236L508 330H420Z')+path('3f5d51','M626 102L716 78L960 60V330H650L636 240Z')+
  path('547566','M650 330L668 226L712 158L790 128L960 118V330Z')+
  grove(470,128,5,62,'2f5a49')+pine(668,98,150,'23503f')+pine(712,92,205,'1d4537')+pine(764,88,170,'23503f')+
  path('cfe9e4','M552 104H630L638 220L646 330H538L546 220Z')+path('b2d8d4','M552 104H572L566 220L560 330H538L546 220Z')+
- `<clipPath id="sc-fall"><path d="M552 104H630L638 220L646 330H538L546 220Z"/></clipPath><g clip-path="url(#sc-fall)">`+on('fall',many(7,i=>many(8,j=>box(i%2?'ffffff':'e9f7f4',550+i*13+(j%2)*3,20+j*44+(i*17)%44,i%3+2,20+i%3*7))))+'</g>'+
+ `<clipPath id="sc-fall"><path d="M552 104H630L638 220L646 330H538L546 220Z"/></clipPath><g clip-path="url(#sc-fall)">`+'<g data-water="fall">'+many(7,i=>many(6,j=>box(i%2?'ffffff':'e9f7f4',550+i*13+(j%2)*4,100+j*j*6+(i*17)%30,i%3+2,10+j*6)))+'</g>'+'</g>'+
  path('5fa3a2','M430 326H700Q716 340 668 354Q470 384 384 430L330 560H-60L60 470Q250 372 430 326Z')+path('7dbab5','M512 330H668Q664 344 610 350Q500 362 420 400Q500 350 512 330Z')+
  [0,1].map(i=>on('drift d'+(i*2+1),`<ellipse cx="${572+i*44}" cy="${328-i*8}" rx="${82-i*16}" ry="${17-i*3}" fill="#f4fbf6" opacity="${.62-i*.12}"/>`)).join('')+
- many(3,i=>on('glint d'+(i+1),line('d5eeea',2.4,`M${250+i*66} ${424-i*22}q22-9 48-12M${330+i*50} ${404-i*16}q18-7 34-8`)))
+ '<g data-water="stream">'+many(11,i=>place(560-i*20,352+i*13,.5+i*.09,line('d5eeea',2.4,'M-24 3q22-7 48-6')))+'</g>'
  near=path('2f6148','M-450 318Q-40 300 214 334Q300 346 330 372Q250 420 210 560H-450Z')+path('3b7355','M-450 318Q-40 300 214 334Q300 346 330 372Q60 330-450 352Z')+
  path('2f6148','M598 352Q700 326 950 322V560H470Q520 420 598 352Z')+path('3b7355','M598 352Q700 326 950 322V340Q720 346 580 372Z')+
  many(5,i=>box('4a2f20',290+i*82,306,7,52))+line('6d4a32',3.4,'M293 311Q334 325 375 311Q416 325 457 311Q498 325 539 311Q580 325 621 311')+
@@ -213,7 +215,7 @@ case 'wilderness':
  break
 case 'garden':
  colors=['9fd0d6','fdeec6','ffdc96']
- sky=dot('fff6cf',150,124,50)+clouds(330,82,.9)+clouds(700,58,.62)+birds(300,104,.8,' back')
+ sky=dot('fff6cf',150,124,50)+clouds(330,82,.9)+clouds(700,58,.62)+gulls('150 126 62 40',[[250,84,.7],[222,100,.48]])
  far=hills('b7cfb4','8db08c')+grove(-300,240,94,66,'5c8a66')
  mid=path('b2c063','M-450 262Q200 226 950 250V560H-450Z')+path('c9cf78','M-450 288Q240 236 950 282V560H-450Z')+
  [0,1,2].map(i=>place(231,142,1,`<circle class="a-smoke" style="animation-delay:${-3*i}s" r="6" fill="#fffaf0"/>`)).join('')+
@@ -236,12 +238,14 @@ case 'garden':
  break
 case 'coast':
  colors=['63bccb','c9ebdf','ffebbd']
- sky=dot('fff9e2',262,96,46)+clouds(420,72,.95)+clouds(90,54,.7)+birds(320,96,.95)+birds(560,56,.6,' back')
- far=box('3d9caf',-450,190,1400,140)+box('56b0bd',-450,222,1400,110)+many(3,i=>on('glint d'+(i+1),many(9,j=>box('a9dde0',-380+j*142+i*47,200+(j*29+i*13)%62,34+j%3*16,2))))+
- on('sail',place(330,196,1,path('fffaf0','M2-62V-6H40Q30-40 2-62Z')+path('e8653a','M-3-54V-6H-26Q-20-34-3-54Z')+path('7a3e25','M-32-3H46L36 9H-22Z')))+
+ sky=dot('fff9e2',262,96,46)+clouds(420,72,.95)+clouds(90,54,.7)+gulls('262 99 50 44',[[340,80,.85],[306,66,.6],[366,56,.45]])
+ far=box('3d9caf',-450,190,1400,140)+box('56b0bd',-450,222,1400,110)+'<g data-water="ripple" data-horizon="188">'+many(27,i=>box('a9dde0',-380+i*47,200+((i-i%3)/3*29+i%3*13)%62,20+i%3*10+(i*29%62)*.3,1.6))+'</g>'+
+ '<g data-water="swell">'+many(7,i=>{const y=190+2058/(21+4.7*(i+.6)**2);return `<path fill="none" stroke="#eafaf6" stroke-width="${3.4/(i+1)}" opacity="${.7-i*.08}" d="M-460 ${y+3}Q40 ${y-8} 420 ${y}T960 ${y-4}"/>`})+'</g>'+
+ // a light wind blows from the left, so she runs before it, to the right, and goes behind the point
+ on('sail',place(330,196,1,on('bob','<g transform="scale(-1 1)">'+path('fffaf0','M2-62V-6H40Q30-40 2-62Z')+path('e8653a','M-3-54V-6H-26Q-20-34-3-54Z')+path('7a3e25','M-32-3H46L36 9H-22Z')+'</g>')))+
  path('7f9d73','M560 206Q640 176 950 180V214H560Z')+path('e9d59d','M548 210Q700 196 950 200V220H548Z')+
  path('fff8e8','M640 190L648 74H680L688 190Z')+path('d14b2c','M645.500 112L647 90H681L682.500 112ZM642.300 158L644 134H684L685.700 158Z')+box('31504f',643,66,42,8)+box('ffd873',650,48,28,18)+path('d14b2c','M646 49L664 32L682 49Z')+line('31504f',2,'M657 48V66M671 48V66')+box('fff8e8',694,166,46,24)+path('d14b2c','M688 168L717 148L746 168Z')
- mid=path('dfc68d','M-450 300Q40 268 420 290T950 278V560H-450Z')+on('surf',line('fffef6',7,'M-460 299Q40 266 420 288T960 276')+line('fffef6',2.4,'M-460 310Q-200 290 40 290T420 300T960 288'))+path('f6e3b4','M-450 322Q60 292 420 312T950 300V560H-450Z')
+ mid=path('dfc68d','M-450 300Q40 268 420 290T950 278V560H-450Z')+path('f6e3b4','M-450 322Q60 292 420 312T950 300V560H-450Z')+'<g data-water="surf">'+path('c9ab74','M-460 293Q40 260 420 282T960 270V292Q760 298 420 304T-460 315Z').replace('<path','<path opacity=".5"')+'<g>'+path('56b0bd','M-460 281Q40 248 420 270T960 258V276Q740 306 420 288T-460 299Z')+line('fffef6',6,'M-460 299Q40 266 420 288T960 276')+line('d9f1ee',2,'M-460 291Q40 258 420 280T960 268')+'</g></g>'
  near=line('a87247',5,'M-450 292H950')+line('a87247',4,'M-450 320H950')+many(21,i=>box('8f5b36',-446+i*68,286,8,68))+
  many(21,i=>box('6f4329',-430+i*68,372,12,70))+box('c98e58',-450,350,1400,13)+box('e3b07a',-450,350,1400,4)+box('9c6238',-450,363,1400,13)+
  many(100,i=>box('f9e3bd',-448+i*14,365,1.6,i%5?4.5:9))
@@ -250,7 +254,7 @@ case 'coast':
  break
 case 'library':
  colors=['27406a','76669c','f0a987']
- sky=stars(110)+path('fff1bd','M566 74A25 25 0 1 0 594 107A29 29 0 0 1 566 74')
+ sky=stars(110,570,99,25)+path('fff1bd','M566 74A25 25 0 1 0 594 107A29 29 0 0 1 566 74')
  far=hills('5b5f8c','3b4a70')+grove(-300,240,96,74,'2a3d5a')
  mid=`<path fill="#5b3142" fill-rule="evenodd" d="M-450-250H950V330H-450ZM478 232V108Q478 42 550 42T622 108V232Z"/>`+many(24,i=>box('532b3c',-440+i*58,-250,3,560))+
  line('c98a4e',9,'M478 232V108Q478 42 550 42T622 108V232')+line('c98a4e',4,'M550 42V232M478 150H622')+box('dd9f5e',462,230,176,11)+box('a8683a',462,241,176,5)+
