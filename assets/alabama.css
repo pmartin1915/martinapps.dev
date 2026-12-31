@@ -1,0 +1,90 @@
+/* The Alabama look (2026-12-30): colours, typefaces and the picture band at the top of each main page.
+   Loaded after every other stylesheet. The token names are theme-a.css's, so the document pages, search and forms follow.
+   The pictures are written into the pages by _scenes/build.mjs; assets/scenes.js adds the Builder and assets/depth.js the lean toward the mouse. */
+@font-face { font-family: "DM Sans"; src: url(fonts/dm-sans.woff2) format("woff2"); font-weight: 100 1000; font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url(fonts/fraunces.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  --ground: #FFFCF3; --surface: #FFFFFF; --surface-soft: #F2F1E0; --tile-bg: #FFFFFF; --panel-bg: #EEF0DF; --panel-ink: #123E35;
+  --ink: #123E35; --ink-soft: #456057; --ink-tag: #2C5247; --pill: #E9EDD9; --line: #CDD2BE;
+  --accent: #206352; --accent-hover: #123E35; --know-bg: #F6F3E4; --know-rule: #CB743A; --rust: #96401E; --mark: #123E35; --sky: #F6F0DC;
+  --display: "Fraunces", Georgia, serif; --display-weight: 540; --display-track: -0.035em;
+  --r-btn: 9px; --r-tile: 12px; --r-card: 14px; --r-panel: 18px;
+  --card-border: 1px solid var(--line); --shadow-card: none; --shadow-btn: none; --section-gap: 80px;
+}
+body { font-family: "DM Sans", system-ui, sans-serif; }
+.menu-btn, .btn { font-family: inherit; }
+.wrap { max-width: 1180px; }
+main h2 { text-wrap: balance; line-height: 1.12; }
+::selection { background: #F4C98E; }
+:focus-visible { outline-color: #BD4918; }
+
+/* header */
+.site-header { position: relative; z-index: 3; border-bottom: 1px solid var(--line); background: var(--ground); }
+.desk-nav a[aria-current="page"]:not(.btn) { background: none; box-shadow: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; }
+.brand span { font-weight: 800; letter-spacing: -.03em; font-size: 23px; }
+
+/* the band: words on the left, picture on the right; on phones the picture sits under the words */
+.band { position: relative; isolation: isolate; overflow: hidden; background: var(--sky); display: grid; align-items: center; min-height: clamp(270px, 23vw, 400px); }
+.band > .wrap { width: 100%; }
+.band-text { width: 46%; padding: 36px 0; }
+.band h1 { font-size: clamp(42px, 5vw, 72px); line-height: 1.04; margin: 0 0 14px; text-wrap: balance; }
+.band p { font-size: 19px; line-height: 1.5; color: var(--ink); margin: 0; max-width: 44ch; text-wrap: pretty; }
+.band p + p { margin-top: 10px; }
+.band-art { position: absolute; z-index: -1; right: 0; bottom: 0; width: 49%; max-width: 1150px; height: 100%; clip-path: ellipse(100% 135% at 100% 50%); }
+.band-art svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.band-home { min-height: clamp(500px, 41vw, 700px); }
+.band-home .band-text { width: 50%; padding: 56px 0 84px; }
+.band-home p { max-width: 40ch; }
+.band-home h1 { font-size: clamp(50px, 5.5vw, 80px); line-height: 1.01; }
+.band-home .band-art { width: 100%; max-width: none; clip-path: none; -webkit-mask-image: linear-gradient(to right, transparent 20%, #000 52%); mask-image: linear-gradient(to right, transparent 20%, #000 52%); }
+.band-home .hero-actions { margin-top: 26px; }
+.band-wide .band-art { width: 62%; max-width: none; clip-path: none; -webkit-mask-image: linear-gradient(to right, transparent, #000 45%); mask-image: linear-gradient(to right, transparent, #000 45%); }
+.band-home .btn-secondary { background: var(--sky); }
+.band-crumb a { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 650; }
+.band-name { display: flex; align-items: center; gap: 18px; margin: 4px 0 12px; }
+.band-name .icon { width: clamp(60px, 6.4vw, 92px); height: auto; border-radius: 22%; }
+.band-name h1 { margin: 0; font-size: clamp(34px, 3.9vw, 58px); }
+.prod-get { padding-top: 34px; }
+.prod-get .edu-note { display: inline-block; }
+.prod-get .meta { font-size: 17px; color: var(--ink-soft); margin: 16px 0 0; }
+@media (761px <= width <= 1060px) {
+  .band p { font-size: 17px; }
+  .band-home .band-text { width: 53%; }
+  .band-name { flex-wrap: wrap; gap: 10px 14px; }
+}
+@media (max-width: 760px) {
+  .band, .band-home { display: block; min-height: 0; }
+  .band-text, .band-home .band-text { width: 100%; padding: 32px 0 4px; }
+  .band h1 { font-size: clamp(38px, 10vw, 60px); }
+  .band-name h1 { font-size: clamp(31px, 8.6vw, 48px); }
+  .band p { font-size: 18px; max-width: 52ch; }
+  .band-art { position: relative; width: 100%; height: clamp(160px, 46vw, 340px); margin-top: 14px; clip-path: none; overflow: hidden; }
+  .band-home .band-art, .band-wide .band-art { width: 100%; -webkit-mask-image: none; mask-image: none; }
+  .band-home .band-art { height: clamp(210px, 60vw, 420px); }
+  /* the wide home picture keeps its height and shows its right-hand side */
+  .band-home .band-art svg, .band-wide .band-art svg { position: absolute; right: 0; bottom: 0; width: auto; aspect-ratio: 2.4; }
+}
+
+.band + .wrap > .facts-strip { margin-top: 36px; }
+.page-head p + p { margin-top: 12px; }
+
+/* cards sit flat on the page, edged with a line */
+.app-rows, .mini, .feature, .feats div, .limits, .priv-card, .help-row, .contact-card, .story section, main .page { border: 1px solid var(--line); }
+.limits { border-left: 6px solid var(--know-rule); }
+.projects li { border: 1px solid var(--line) !important; border-left: 5px solid var(--g) !important; }
+.panel { border: 0; }
+.edu-note { border-left-color: var(--know-rule); }
+.shots img, .promo video { box-shadow: 0 8px 22px rgba(18,62,53,.14); }
+.founder-row img { border-color: var(--ink); }
+
+/* footer: dark green; the moving scenes keep a light ground, because the Builder is black */
+.site-footer { background: #123E35; color: #FFFCF3; border-top: 0; }
+.site-footer a, .site-footer .brand, .site-footer .brand span, .site-footer .foot-cols a { color: #FFFCF3; }
+.site-footer a:hover { color: #FFCB82; }
+.site-footer .legal, .site-footer .foot-brand p { color: #DAE5D6; }
+.site-footer .legal { border-top-color: #59766B; }
+.site-footer :focus-visible { outline-color: #FFC365; }
+.site-footer [data-f="apps"] { --f: #A9D3B4; } .site-footer [data-f="company"] { --f: #A9CBE6; } .site-footer [data-f="help"] { --f: #FFC08A; }
+.site-footer .scene-wrap { background: #F6F0DC; border-radius: 12px; padding: 8px 10px 0; }
+.site-footer .foot-scene { background-color: #F6F0DC; margin-top: 0; }
+@media print { .band-art { display: none; } .band { min-height: 0; background: none; } .site-footer, .site-footer a, .site-footer .legal, .site-footer .brand span { background: none; color: #000 !important; } }

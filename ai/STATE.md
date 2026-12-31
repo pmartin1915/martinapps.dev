@@ -7,6 +7,13 @@ fetchable at martinapps.dev/ai/STATE.md. Keep this file free of anything not mea
 
 ## Shipped
 
+- Alabama look 2026-12-30 (branch `redesign-b`, NOT live until merged to `main`): `assets/alabama.css` loads last on every page and sets the
+  colours, Fraunces + DM Sans and the picture band; words, links, forms and addresses are unchanged. Pictures are drawn in
+  `_scenes/scenes.mjs` and written into 12 pages by `node _scenes/build.mjs` (`--check` in `_test/scenes.test.mjs`); never edit the SVG in a page.
+  `assets/scenes.js` is what the Builder does in each picture (once, under 5 s); on home and support he waits for the header logo build to end.
+  Never on BoardBound or Burn Wizard pages (tested). `assets/depth.js`: picture layers lean toward the mouse, text never moves, off for touch and reduced motion.
+  The new colours, typefaces and the green header mark are not in the brand repo's token file yet.
+
 - Document pages 2026-12-11 (`deaf259`..`fb12e7e`): every app's support, privacy, terms and account-deletion page and the 404 now use the current header/footer and `assets/doc.css` (document card, app tab row as pills, print styles). Their text was moved by `_test/migrate-doc-pages.py`, which refuses any page whose main text, title, description or canonical changes; nothing uses `assets/site.css` any more. New document pages: copy one of these, not an old page. Same day: Homestead Field Guide product page (`/homestead-field-guide/`, copy from its listing and terms only), structured data (app + breadcrumbs per listed product page, WebSite name on home), home app list as rows with Support/Privacy links. Shortless stays unlisted on purpose (has a page, no row). Reviewed by Sol (pmartin1913); its fixes are in `585a71f`.
 
 - Research page 2026-12-08 (`e3db776`): built like Engineering. LLC groups Animal health and AI tools (cards open the
