@@ -81,7 +81,7 @@ main h2 { text-wrap: balance; line-height: 1.12; }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .band:not(.at-rest:not(.alive)) .gulls { display: none; } }
 @media (prefers-reduced-motion: reduce) { .band-pause { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
-  .alive .a-drift { animation: a-drift 240s linear -118s infinite; }
+  .alive .a-drift { animation: a-drift 240s linear -100s infinite; }
   .alive .a-mist { animation: a-mist 19s ease-in-out infinite alternate; }
   .alive .a-flame { animation: a-flame 2.9s linear infinite; }
   .alive .a-steam { animation: a-steam 5s ease-in-out infinite; }
@@ -93,7 +93,7 @@ main h2 { text-wrap: balance; line-height: 1.12; }
   .alive .a-tail { animation: a-tail 6.8s ease-in-out infinite; }
   .alive .a-meteor { animation: a-meteor 23s linear 7s infinite; }
   .alive .d1 { animation-delay: -1.7s; } .alive .d2 { animation-delay: -3.3s; } .alive .d3 { animation-delay: -5.1s; } .alive .d4 { animation-delay: -6.6s; }
-  .alive .a-drift.d1 { animation-delay: -92s; } .alive .a-drift.d2 { animation-delay: -140s; } .alive .a-drift.d3 { animation-delay: -76s; } .alive .a-drift.d4 { animation-delay: -160s; }
+  .alive .a-drift.d2 { animation-delay: -140s; } .alive .a-drift.d3 { animation-delay: -60s; } .alive .a-drift.d4 { animation-delay: -178s; }
   .at-rest [class*="a-"], .away [class*="a-"] { animation-play-state: paused; }
 }
 /* a cloud goes one way, with the wind: it forms, crosses a little sky and thins out, never all of them at once */

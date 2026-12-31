@@ -6,7 +6,7 @@
    Design CSS may also use var(--mx,0) / var(--my,0) directly, e.g. for a lit edge.
    Strength: 0 off, 1 subtle (what visitors get), 2 stronger; ?depth= picks one, for checking.
    Off for touch screens and for people who ask for reduced motion. Stops drawing when the mouse stops.
-   It also owns the picture's own quiet motion (clouds, trees, lamps: the a- classes in alabama.css): a pause button on each .band, and
+   It also owns the picture's own quiet motion (clouds, lamps: the a- classes in alabama.css; wind, birds, stars, water: sky.js): a pause button on each .band, and
    rest while the picture is off screen. depth.paused and the 'bandpause' event tell scenes.js, so one button stops the Builder too. */
 (()=>{
   const css=document.createElement('style');

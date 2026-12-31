@@ -38,7 +38,7 @@ const breeze=(els,svg)=>{
  const inv=svg.getScreenCTM().inverse(),mid=svg.viewBox.baseVal.width/2,bends={},air1=carry(lag(.4)),pump=carry(lag(2.4)),boat=carry(lag(4)),out=[];
  els.forEach((e,i)=>{const kind=e.dataset.wind,put=v=>e.setAttribute('transform',v);
   if(kind==='boat'){out.push(t=>put(`translate(${n2((boat(t)*9+669)%1520-830)} 0)`));return}   // goes behind the point, and later another comes by
-  const m=inv.multiply(e.getScreenCTM()),late=(m.e-mid)/((METRE[e.closest('[data-shift]').dataset.shift]||40)*GUST);
+  const m=inv.multiply(e.getScreenCTM()),[rx,ry]=((BENDS[kind]||[])[4]||'0 0').split(' ').map(Number),late=(m.a*rx+m.c*ry+m.e-mid)/((METRE[e.closest('[data-shift]').dataset.shift]||40)*GUST);
   if(kind==='pump'){out.push(t=>put(`rotate(${n1(pump(t-late)*30%360)})`));return}
   if(kind==='smoke'){const o=+e.dataset.puff/11;out.push(t=>{const p=(t/9+o)%1,age=p*9;
    put(`translate(${n2(4.2*(air1(t-late)-air1(t-late-age)))} ${n2(-62*p**.85)}) scale(${n2(.5+1.9*p**.8)})`);e.setAttribute('opacity',n2(p<.1?p*2.8:.28*((1-p)/.9)**1.3))});return}
@@ -67,7 +67,7 @@ const bird=(f,x0,y0,r,j)=>{   // one bird's whole flight, worked out once: posit
 const shape=(b,t,sx,sy,now)=>{   // the bird at time t as an SVG path, or null before and after its flight
  const i=t/DT|0;if(t<0||i>=b.rows.length-1)return null;
  const p=b.rows[i],q=b.rows[i+1],m=t/DT-i,[x0,y0,z,psi,bank0,A,ph,pitch]=p.map((v,k)=>v+(q[k]-v)*m);
- const g=ease(t/4),x=x0+g*look(blown.side,now),y=y0+g*max(0,look(blown.lift,now)),bank=bank0-g*.3*look(blown.roll,now);   // the gust, once it is well in the picture
+ const g=ease(t/4),felt=now-x0/GUST,x=x0+g*look(blown.side,felt),y=y0+g*max(0,look(blown.lift,felt)),bank=bank0-g*.3*look(blown.roll,felt);   // the gust, once it is well in the picture
  const cb=cos(bank),sb=sin(bank),cp=cos(psi),sp=sin(psi),heave=-A*.022*cos(ph);
  const e=.2+y/z,ce=cos(e),se=sin(e),tip=v=>[v[0],v[1]*ce-v[2]*se,v[2]*ce+v[1]*se];   // you look up at it (the sun is 11 degrees up), so its underside shows
  const F=tip([sp,pitch+.05,cp]),R=tip([cp*cb,-sb,-sp*cb]),U=tip([cp*sb,cb,-sp*sb]);

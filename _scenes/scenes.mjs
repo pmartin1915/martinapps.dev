@@ -82,7 +82,8 @@ const live=(x,y,h,c)=>place(x,y,h/160,`<use href="#sc-fir" data-wind="pine" fill
 const on=(cls,shape)=>`<g class="a-${cls}">${shape}</g>`
 const blown=(kind,shape)=>`<g data-wind="${kind}">${shape}</g>`
 const grove=(x,y,n,h,c)=>many(n,i=>pine(x+i*h*.17,y+random()*12,h*(.43+random()*.61),c))
-const clouds=(x,y,s)=>place(x,y,s,on('drift d'+(Math.round(x/40)%5),path('fff5d7','M-145 0l58-7q12-17 39-11q30-48 79-5q34-9 48 12L151 0ZM-9 16l88-5 60 5Z')))
+let sky1=0
+const clouds=(x,y,s)=>place(x,y,s,on(['drift d3','drift d2','drift'][sky1++%3],path('fff5d7','M-145 0l58-7q12-17 39-11q30-48 79-5q34-9 48 12L151 0ZM-9 16l88-5 60 5Z')))
 // n stars, none in front of the moon at (mx,my), radius mr: its dark side hides them too. One is a planet, which does not twinkle
 const stars=(n,mx=0,my=-999,mr=0)=>`<g data-stars>${many(n,i=>{
  const x=random()*1120-300,y=random()*350-110,r=random()

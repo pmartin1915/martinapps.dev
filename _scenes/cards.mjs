@@ -24,6 +24,7 @@ const CSS=`html{scrollbar-gutter:auto!important} body>*:not(.card){display:none!
 .card .by{position:absolute;left:64px;bottom:50px;display:flex;align-items:center;gap:14px;font:800 30px/1 "DM Sans",sans-serif;letter-spacing:-.03em}
 .card .by svg{width:44px;height:44px;color:var(--mark)}`;
 const want=process.argv.slice(2),list=Object.entries(PAGES).filter(([,n])=>!want.length||want.includes(n));
+const odd=want.filter(n=>!Object.values(PAGES).includes(n));if(odd.length){console.error('no such picture:',odd.join(', '),'- one of',Object.values(PAGES).join(', '));process.exit(1)}
 mkdirSync(path.join(ROOT,'assets/cards'),{recursive:true});
 const browser=await chromium.launch({channel:'chrome'});
 try{await Promise.all([0,1,2,3].map(async()=>{let job;while(job=list.shift()){const[file,name]=job;
