@@ -1,6 +1,11 @@
-/* sky.js: the gulls, stars and water in the page pictures, worked out from simple physics instead of a loop.
+/* sky.js: the wind, gulls, stars and water in the page pictures, worked out from simple physics instead of a loop.
    It moves only what the finished SVG already holds, and only while depth.js says the picture is alive (pause button, off screen,
    reduced motion). Without it, or with reduced motion, the still picture stays. sky.at(seconds) freezes any moment, for checking.
+   Wind: a light breeze from the left with two gusts every 48 seconds. A gust is one front crossing the ground at 5 metres a second,
+     so it reaches the left of the picture first, and far things show it later and slower than near ones. What it meets answers as a damped
+     spring pushed by the wind's pressure (speed squared): grass at once, flowers next, then the tall pines, which lean, rock back and
+     settle at about one sway in three seconds. Smoke is carried by the air it is in, the wind pump and the boat take time to speed up,
+     the porch lantern is a pendulum, the water ruffles where the gust crosses it, and the gulls are pushed aside and bank against it.
    Gulls: each is a small 3D bird (1.35 m across) flying at a steady speed and drawn in true perspective, so it shrinks quickly at first, then
      slowly. It enters on the left, banks for the turn (tan bank = speed x turn rate / g) and flies off down the line of the sun. It climbs
      while it flaps and sinks while it glides; the hand of the wing trails the arm and folds on the way up. 2.5 beats a second is the
@@ -12,6 +17,36 @@
 const NS='http://www.w3.org/2000/svg',G=9.81,TAU=Math.PI*2,{sin,cos,min,max,sqrt,atan,exp,hypot,abs}=Math;
 const clamp=(v,a,b)=>max(a,min(b,v)),ease=p=>(p=clamp(p,0,1),p*p*(3-2*p)),n1=v=>v.toFixed(1),n2=v=>v.toFixed(2);
 const seeded=s=>()=>(s=s*16807%2147483647)/2147483647;
+
+/* ---- wind ---- */
+const LOOP=48,WDT=.04,WN=LOOP/WDT,GUST=5;
+const gust=(t,at,s)=>{const q=((t-at)%LOOP+LOOP)%LOOP;return s*1.75*(1-exp(-q/.8))**2*exp(-q/3.4)};
+const air=Float64Array.from({length:WN},(_,i)=>{const t=i*WDT,a=TAU*t/LOOP;   // 1 = the breeze. Whole cycles only, so the loop has no seam
+ return 1+gust(t,4.5,1.1)+gust(t,29,.7)+.07*sin(5*a+1)+.06*sin(9*a+4)+.06*sin(14*a+2)+.05*sin(23*a)+.05*sin(41*a+3)+.05*sin(62*a+5)+.04*sin(89*a+1)});
+const settle=f=>{const out=new Float64Array(WN),st={};for(let k=0;k<4*WN;k++)out[k%WN]=f(st,air[k%WN]);return out};   // run it round until it repeats
+const spring=(hz,z,k,push=u=>u*u)=>settle((o,u)=>{const w=TAU*hz;o.v=(o.v||0)+((k*push(u)-(o.x||0))*w*w-2*z*w*(o.v||0))*WDT;return o.x=(o.x||0)+o.v*WDT});
+const lag=(up,down=up,of=u=>u)=>settle((o,u)=>{const d=of(u)-(o.x||0);return o.x=(o.x||0)+d*(1-exp(-WDT/(d>0?up:down)))});
+const look=(tab,t)=>{const p=((t/WDT)%WN+WN)%WN,i=p|0,m=p-i;return tab[i]+(tab[(i+1)%WN]-tab[i])*m};
+const carry=tab=>{const sum=new Float64Array(WN+1);for(let i=0;i<WN;i++)sum[i+1]=sum[i]+(tab[i]+tab[(i+1)%WN])/2*WDT;   // how far something at this speed has gone by time t
+ return t=>{const n=Math.floor(t/LOOP),p=(t-n*LOOP)/WDT,i=min(WN-1,p|0);return n*sum[WN]+sum[i]+(sum[i+1]-sum[i])*(p-i)}};
+const over=u=>max(0,u-1.1);
+const blown={ruffle:lag(.5,1.8,over),side:spring(.075,.9,1.1,over),lift:spring(.13,.9,.4,over),roll:lag(.5,1.2,over)};
+// how each kind bends: sways a second, damping, degrees in the breeze, the most it can bend, where it is rooted
+const BENDS={grass:[1.9,.24,2.1,17],flower:[1.15,.15,1.6,12,'0 56'],reed:[.85,.13,1.5,11,'0 14'],stalk:[.7,.11,.75,6,'0 0'],pine:[.31,.09,.33,2.6,'0 0'],tree:[.4,.12,.36,2,'0 0'],lantern:[.6,.045,-.5,4,'439 40']};
+const METRE={1:20,4:32,5:60,8:55,10:80,12:75};   // how many picture units a metre is on each layer (data-shift)
+const breeze=(els,svg)=>{
+ const inv=svg.getScreenCTM().inverse(),mid=svg.viewBox.baseVal.width/2,bends={},air1=carry(lag(.4)),pump=carry(lag(2.4)),boat=carry(lag(4)),out=[];
+ els.forEach((e,i)=>{const kind=e.dataset.wind,put=v=>e.setAttribute('transform',v);
+  if(kind==='boat'){out.push(t=>put(`translate(${n2((boat(t)*9+669)%1520-830)} 0)`));return}   // goes behind the point, and later another comes by
+  const m=inv.multiply(e.getScreenCTM()),late=(m.e-mid)/((METRE[e.closest('[data-shift]').dataset.shift]||40)*GUST);
+  if(kind==='pump'){out.push(t=>put(`rotate(${n1(pump(t-late)*30%360)})`));return}
+  if(kind==='smoke'){const o=+e.dataset.puff/11;out.push(t=>{const p=(t/9+o)%1,age=p*9;
+   put(`translate(${n2(4.2*(air1(t-late)-air1(t-late-age)))} ${n2(-62*p**.85)}) scale(${n2(.5+1.9*p**.8)})`);e.setAttribute('opacity',n2(p<.1?p*2.8:.28*((1-p)/.9)**1.3))});return}
+  const[hz,z,k,most,root]=BENDS[kind],v=i*.618%1,b=(v*3|0),tab=(bends[kind]=bends[kind]||[])[b]=bends[kind][b]||spring(hz*(.86+b*.14),z,k),amp=.8+(i*.382%1)*.4,was=e.getAttribute('transform')||'',fine=kind==='pine'||kind==='tree'?n2:n1;let last;
+  out.push(t=>{const x=fine(most*Math.tanh(look(tab,t-late)*amp/most)*ease(t/2.5));if(x===last)return;last=x;
+   put(root?`rotate(${x} ${root})`:`${was} skewX(${-x})`)})});   // grass leans from a base that stays put
+ return t=>{for(const f of out)f(t)};
+};
 
 /* ---- gulls ---- */
 const SPAN=1.35,Z0=47,V=4.5,BEAT=2.5,DT=.05,EVERY=58,FAR=520,ENTER=1.05;
@@ -29,9 +64,10 @@ const bird=(f,x0,y0,r,j)=>{   // one bird's whole flight, worked out once: posit
  }
  return{rows,f};
 };
-const shape=(b,t,sx,sy)=>{   // the bird at time t as an SVG path, or null before and after its flight
+const shape=(b,t,sx,sy,now)=>{   // the bird at time t as an SVG path, or null before and after its flight
  const i=t/DT|0;if(t<0||i>=b.rows.length-1)return null;
- const p=b.rows[i],q=b.rows[i+1],m=t/DT-i,[x,y,z,psi,bank,A,ph,pitch]=p.map((v,k)=>v+(q[k]-v)*m);
+ const p=b.rows[i],q=b.rows[i+1],m=t/DT-i,[x0,y0,z,psi,bank0,A,ph,pitch]=p.map((v,k)=>v+(q[k]-v)*m);
+ const g=ease(t/4),x=x0+g*look(blown.side,now),y=y0+g*max(0,look(blown.lift,now)),bank=bank0-g*.3*look(blown.roll,now);   // the gust, once it is well in the picture
  const cb=cos(bank),sb=sin(bank),cp=cos(psi),sp=sin(psi),heave=-A*.022*cos(ph);
  const e=.2+y/z,ce=cos(e),se=sin(e),tip=v=>[v[0],v[1]*ce-v[2]*se,v[2]*ce+v[1]*se];   // you look up at it (the sun is 11 degrees up), so its underside shows
  const F=tip([sp,pitch+.05,cp]),R=tip([cp*cb,-sb,-sp*cb]),U=tip([cp*sb,cb,-sp*sb]);
@@ -59,7 +95,7 @@ const flock=g=>{
   if(innerWidth!==wide){wide=innerWidth;for(const p of passes.values())p.forEach(q=>q.el.remove());passes.clear()}   // the layout moved: plan the flights again
   for(const[k,p]of passes)if(k>n||k<n-2){p.forEach(q=>q.el.remove());passes.delete(k)}
   for(let k=max(0,n-2);k<=n;k++){if(!passes.has(k))passes.set(k,pass(k));
-   for(const q of passes.get(k)){const s=shape(q.b,t-k*EVERY-q.wait,sx,sy);if(!s||!s.o){if(!q.off){q.off=1;q.el.setAttribute('d','')}continue}
+   for(const q of passes.get(k)){const s=shape(q.b,t-k*EVERY-q.wait,sx,sy,t);if(!s||!s.o){if(!q.off){q.off=1;q.el.setAttribute('d','')}continue}
     q.off=0;q.el.setAttribute('d',s.d);q.el.setAttribute('stroke-width',n2(s.w));q.el.setAttribute('opacity',n2(s.o));out.push(s)}}
   return out};
 };
@@ -74,10 +110,10 @@ const starlight=g=>{const all=[...g.children].filter(e=>!('steady'in e.dataset))
 /* ---- water ---- */
 const water={
  // each streak of light rides two wave trains rolling toward you. Deep water: w^2 = g k, so the long waves outrun the short
- ripple(g){const h=+g.dataset.horizon,all=[...g.children].map((e,i)=>{const x=+e.getAttribute('x'),y=+e.getAttribute('y'),w=+e.getAttribute('width');return{e,c:x+w/2,z:1700/max(4,y-h),i}});
+ ripple(g){const h=+g.dataset.horizon,all=[...g.children].map((e,i)=>{const x=+e.getAttribute('x'),y=+e.getAttribute('y'),w=+e.getAttribute('width');const z=1700/max(4,y-h);return{e,c:x+w/2,z,i,late:(x+w/2-400)*z/850/GUST}});
   const K=[TAU/14,TAU/8.5],W=K.map(k=>sqrt(G*k)*.6);   // slowed a little: a calm evening
-  return t=>{for(const s of all){const a=sin(K[0]*s.z+W[0]*t+s.i*.4),b=sin(K[1]*s.z+W[1]*t+s.i*2.1),v=(a+b*.6)/1.6,c=n1(s.c);
-   s.e.setAttribute('transform',`translate(${n2(s.c+a*min(7,95/s.z))} 0) scale(${n2(1+.38*v)} 1) translate(-${c} 0)`.replace('--',''));s.e.setAttribute('opacity',n2(.68+.32*v))}}},
+  return t=>{for(const s of all){const a=sin(K[0]*s.z+W[0]*t+s.i*.4),b=sin(K[1]*s.z+W[1]*t+s.i*2.1),g=look(blown.ruffle,t-s.late),v=(a+b*(.6+1.1*g))/(1.6+.5*g),c=n1(s.c);   // a gust raises the short waves, which break the light up
+   s.e.setAttribute('transform',`translate(${n2(s.c+a*min(7,95/s.z))} 0) scale(${n2((1+.38*v)*(1-.22*g))} 1) translate(-${c} 0)`.replace('--',''));s.e.setAttribute('opacity',n2(.68+.32*v))}}},
  // crests d metres out arrive after T seconds with d = g x slope x T^2 / 4, one every PERIOD, each just as the wash it feeds begins
  swell(g){const all=[...g.children];return t=>all.forEach((e,i)=>{const T=(i+1)*PERIOD-t%PERIOD,d=G*.03*T*T/4,y=190+2058/(21+d),b=(y-190)/98,near=exp(-d/60);
    e.setAttribute('d',`M-460 ${n1(y+9*b)}Q40 ${n1(y-22*b)} 420 ${n1(y)}T960 ${n1(y-12*b)}`);e.setAttribute('stroke-width',n2(.7+3.2*near));e.setAttribute('opacity',n2(clamp((250-d)/120,0,1)*(.3+.5*near)))})},
@@ -94,7 +130,7 @@ const PERIOD=8,FALL=1.55;   // a 12 m fall takes 1.55 s
 const up=()=>{
  const band=document.querySelector('.band'),svg=band&&band.querySelector('.band-art svg');if(!svg)return;
  const calm=matchMedia('(prefers-reduced-motion:reduce)');let birds,slow,T=0,last=0,raf=0,odd=0;
- const make=()=>{if(birds)return;birds=[...svg.querySelectorAll('[data-gulls]')].map(flock);slow=[...[...svg.querySelectorAll('[data-stars]')].map(starlight),...[...svg.querySelectorAll('[data-water]')].map(g=>water[g.dataset.water](g))];svg.classList.add('flown')};
+ const make=()=>{if(birds)return;birds=[...svg.querySelectorAll('[data-gulls]')].map(flock);slow=[breeze([...svg.querySelectorAll('[data-wind]')],svg),...[...svg.querySelectorAll('[data-stars]')].map(starlight),...[...svg.querySelectorAll('[data-water]')].map(g=>water[g.dataset.water](g))];svg.classList.add('flown')};
  const on=()=>band.classList.contains('alive')&&!band.classList.contains('at-rest')&&!band.classList.contains('away')&&!calm.matches;
  const draw=t=>{raf=0;if(!on())return;T+=max(0,min(t-last,100))/1000;last=t;for(const f of birds)f(T);if(odd^=1)for(const f of slow)f(T);raf=requestAnimationFrame(draw)};
  const wake=()=>{if(!raf&&on()){make();last=performance.now();raf=requestAnimationFrame(draw)}};
