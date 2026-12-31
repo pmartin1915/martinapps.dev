@@ -5,7 +5,9 @@
      [data-tilt="N"]         inside a scene: a bounded picture that turns up to N degrees (keep N <= 4). Never on text.
    Design CSS may also use var(--mx,0) / var(--my,0) directly, e.g. for a lit edge.
    Strength: 0 off, 1 subtle (what visitors get), 2 stronger; ?depth= picks one, for checking.
-   Off for touch screens and for people who ask for reduced motion. Stops drawing when the mouse stops. */
+   Off for touch screens and for people who ask for reduced motion. Stops drawing when the mouse stops.
+   It also owns the picture's own quiet motion (clouds, trees, lamps: the a- classes in alabama.css): a pause button on each .band, and
+   rest while the picture is off screen. depth.paused and the 'bandpause' event tell scenes.js, so one button stops the Builder too. */
 (()=>{
   const css=document.createElement('style');
   css.textContent=`[data-shift]{translate:calc(var(--mx,0)*var(--shift,0)*1px) calc(var(--my,0)*var(--shift,0)*.6px)}
@@ -32,6 +34,18 @@
   addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1;wake()},{passive:true});
   document.documentElement.addEventListener('pointerleave',()=>{tx=ty=0;wake()});
   calm.addEventListener('change',wake);mouse.addEventListener('change',wake);
-  window.depth={init,get x(){return x},get y(){return y}};
-  document.readyState==='loading'?addEventListener('DOMContentLoaded',init):init();
+  // the pause button (the words are the Engineering footer scene's). No button where nothing moves by itself
+  let paused=false;
+  const band=()=>{
+    const b=document.querySelector('.band');if(!b||!b.querySelector('.band-art'))return;
+    if(/[?&]eyes=/.test(location.search)){b.classList.add('at-rest');return}
+    const art=b.querySelector('.band-art'),btn=document.createElement('button');btn.type='button';btn.className='band-pause';
+    const show=()=>{btn.setAttribute('aria-label',paused?'Play the animation':'Pause the animation');b.classList.toggle('at-rest',paused);
+      btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+(paused?'M7 4l13 8-13 8z':'M7 5v14M17 5v14')+'"/></svg>'};
+    btn.addEventListener('click',()=>{paused=!paused;show();dispatchEvent(new Event('bandpause'))});show();b.append(btn);
+    new IntersectionObserver(e=>b.classList.toggle('away',!e.at(-1).isIntersecting)).observe(art);
+  };
+  window.depth={init,get x(){return x},get y(){return y},get paused(){return paused}};
+  const up=()=>{init();band()};
+  document.readyState==='loading'?addEventListener('DOMContentLoaded',up):up();
 })();
