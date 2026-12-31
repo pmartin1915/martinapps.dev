@@ -53,13 +53,13 @@ const SPAN=1.35,Z0=47,V=4.5,BEAT=2.5,DT=.05,EVERY=58,FAR=520,ENTER=1.05;
 const bird=(f,x0,y0,r,j)=>{   // one bird's whole flight, worked out once: position, heading, bank, how hard it flaps, where the beat is
  const lane=j?(j%2?1:-1)*(1.8+r()*2.6)*(j>2?1.7:1):(r()-.5)*2,beat=BEAT*(.93+r()*.14),turnAt=-13-r()*9,rows=[];
  const far=Z0+(j?r()*6:0),high=y0*far/Z0+(j?r()*.9-.15:0);   // one that starts farther off starts farther out too, so all come in at the edge
- let x=x0*far/Z0,y=high,z=far,psi=ENTER+(r()-.5)*.12,w=0,A=0,ph=r()*TAU,t=0,flap=r()<.5,left=.8+r()*2,climb=0;
+ let x=x0*far/Z0,y=high,z=far,psi=ENTER+(r()-.5)*.12,w=0,A=0,ph=r()*TAU,t=0,flap=r()<.5,left=.8+r()*2,lift=0,climb=0;
  while(z<Z0+FAR+40&&t<140){
   if((left-=DT)<=0){flap=!flap;left=flap?(4+Math.floor(r()*5))/beat:2.2+r()*3}
   const want=x<turnAt?psi:-atan((x-lane)/55),rate=clamp((want-psi)*.7,-.3,.3);
   w+=(rate-w)*DT*1.8;psi+=w*DT;                       // rolls into the turn and out of it
-  A+=((flap?1:0)-A)*DT*4.5;ph+=TAU*beat*DT*(A>.03?1:0);
-  climb+=((flap?.62:-.5)-(y-high*exp((far-z)/260))*.35-climb)*DT*1.6;y+=climb*DT;
+  A+=((flap?1:0)-A)*DT*2.6;ph+=TAU*beat*DT*(A>.03?1:0);
+  lift+=((flap?.34:-.27)-(y-high*exp((far-z)/260))*.3-lift)*DT*1.3;climb+=(lift-climb)*DT*1.3;y+=climb*DT;   // height is gathered over a second or two, never at once
   x+=V*sin(psi)*DT;z+=V*cos(psi)*DT;t+=DT;rows.push([x,y,z,psi,atan(V*w/G),A,ph,climb/V]);
  }
  return{rows,f};
