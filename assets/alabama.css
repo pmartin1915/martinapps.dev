@@ -76,21 +76,21 @@ main h2 { text-wrap: balance; line-height: 1.12; }
 .a-smoke, .a-meteor { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .band-pause { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
-  .a-drift { animation: a-drift 38s ease-in-out infinite alternate; }
-  .a-glide { animation: a-glide 27s ease-in-out infinite alternate; }
-  .a-flap { animation: a-flap 6.4s linear infinite; }
-  .a-sway { animation: a-sway 5.2s ease-in-out infinite alternate; }
-  .a-nod { animation: a-nod 3.1s ease-in-out infinite alternate; transform-origin: 0 56px; }
-  .a-twinkle { animation: a-twinkle 3.7s ease-in-out infinite alternate; }
-  .a-flame { animation: a-flame 2.9s linear infinite; }
-  .a-glint { animation: a-glint 4.6s ease-in-out infinite alternate; }
-  .a-smoke { animation: a-smoke 9s linear infinite; }
-  .a-steam { animation: a-steam 5s ease-in-out infinite; }
-  .a-firefly { animation: a-firefly 7s ease-in-out infinite; }
-  .a-mote { animation: a-mote 16s ease-in-out infinite alternate; }
-  .a-hang { animation: a-hang 1.1s ease-in-out infinite alternate; transform-origin: 439px 40px; }
-  .a-meteor { animation: a-meteor 23s linear 7s infinite; }
-  .d1 { animation-delay: -1.7s; } .d2 { animation-delay: -3.3s; } .d3 { animation-delay: -5.1s; } .d4 { animation-delay: -6.6s; }
+  .alive .a-drift { animation: a-drift 38s ease-in-out infinite alternate; }
+  .alive .a-glide { animation: a-glide 27s ease-in-out infinite alternate; }
+  .alive .a-flap { animation: a-flap 6.4s linear infinite; }
+  .alive .a-sway { animation: a-sway 5.2s ease-in-out infinite alternate; }
+  .alive .a-nod { animation: a-nod 3.1s ease-in-out infinite alternate; transform-origin: 0 56px; }
+  .alive .a-twinkle { animation: a-twinkle 3.7s ease-in-out infinite alternate; }
+  .alive .a-flame { animation: a-flame 2.9s linear infinite; }
+  .alive .a-glint { animation: a-glint 4.6s ease-in-out infinite alternate; }
+  .alive .a-smoke { animation: a-smoke 9s linear infinite; }
+  .alive .a-steam { animation: a-steam 5s ease-in-out infinite; }
+  .alive .a-firefly { animation: a-firefly 7s ease-in-out infinite; }
+  .alive .a-mote { animation: a-mote 16s ease-in-out infinite alternate; }
+  .alive .a-hang { animation: a-hang 1.1s ease-in-out infinite alternate; transform-origin: 439px 40px; }
+  .alive .a-meteor { animation: a-meteor 23s linear 7s infinite; }
+  .alive .d1 { animation-delay: -1.7s; } .alive .d2 { animation-delay: -3.3s; } .alive .d3 { animation-delay: -5.1s; } .alive .d4 { animation-delay: -6.6s; }
   .at-rest [class*="a-"], .away [class*="a-"] { animation-play-state: paused; }
 }
 @keyframes a-drift { from { transform: translateX(-9px); } to { transform: translateX(17px); } }

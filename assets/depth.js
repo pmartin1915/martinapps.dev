@@ -42,8 +42,8 @@
     const art=b.querySelector('.band-art'),btn=document.createElement('button');btn.type='button';btn.className='band-pause';
     const show=()=>{btn.setAttribute('aria-label',paused?'Play the animation':'Pause the animation');b.classList.toggle('at-rest',paused);
       btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+(paused?'M7 4l13 8-13 8z':'M7 5v14M17 5v14')+'"/></svg>'};
-    btn.addEventListener('click',()=>{paused=!paused;show();dispatchEvent(new Event('bandpause'))});show();b.append(btn);
-    new IntersectionObserver(e=>b.classList.toggle('away',!e.at(-1).isIntersecting)).observe(art);
+    btn.addEventListener('click',()=>{paused=!paused;show();dispatchEvent(new Event('bandpause'))});show();b.append(btn);b.classList.add('alive');   // the pictures only move once there is a button to stop them
+    new IntersectionObserver(e=>b.classList.toggle('away',!e[e.length-1].isIntersecting)).observe(art);
   };
   window.depth={init,get x(){return x},get y(){return y},get paused(){return paused}};
   const up=()=>{init();band()};

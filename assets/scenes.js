@@ -67,8 +67,8 @@ const HL=19,FACE=10;
 const blows=(t,at,P,px,top)=>{
  const sa=[P.sh[0]-1,P.sh[1]+2],q=solve(sa,[px-HL,top-FACE]);const norm=w=>w-360*Math.round(w/360);
  const hit={...q,w:norm(-(q.a+q.f))},wind={a:88,f:92,w:-38},reb={a:hit.a+9,f:hit.f+14,w:hit.w+10},rest=P.A2;
- const K=[[at[0]-1.05,rest]];for(const h of at)K.push([h-.2,wind],[h,hit],[h+.17,reb]);K.push([at.at(-1)+1.05,rest]);
- if(t<=K[0][0]||t>=K.at(-1)[0])return;let i=0;while(t>=K[i+1][0])i++;
+ const K=[[at[0]-1.05,rest]];for(const h of at)K.push([h-.2,wind],[h,hit],[h+.17,reb]);K.push([at[at.length-1]+1.05,rest]);
+ if(t<=K[0][0]||t>=K[K.length-1][0])return;let i=0;while(t>=K[i+1][0])i++;
  const a=K[i],b=K[i+1],u=(t-a[0])/(b[0]-a[0]);
  P.A2=mixA(a[1],b[1],b[1]===hit?u*u:a[1]===hit?1-(1-u)*(1-u):ease(u),a[1]===rest||b[1]===rest?26:0,a[1]===rest?1.4:b[1]===rest?-1.4:0);
 };
@@ -99,9 +99,10 @@ const S={
 S.homestead=S.home;
 
 /* ---- drawing and the clock ---- */
-let run=0,raf=0,later=0,io=null,kick=()=>{};
+let run=0,raf=0,later=0,io=null,kick=()=>{},widen=()=>{};
+addEventListener('resize',()=>widen());
 addEventListener('bandpause',()=>kick());
-const clear=()=>{run++;cancelAnimationFrame(raf);clearTimeout(later);if(io)io.disconnect();kick=()=>{}};
+const clear=()=>{run++;cancelAnimationFrame(raf);clearTimeout(later);if(io)io.disconnect();kick=widen=()=>{}};
 // the header's logo build: its clock, or nothing if it is not running
 const logo=()=>document.getAnimations?document.getAnimations().find(a=>a.animationName==='bx-move'):null;
 function make(g){
@@ -143,14 +144,16 @@ function make(g){
   if(s.letter){const v=o.act>=0?s.post(o.act):t<m.T3?1:0;tool.style.display=v<.04?'none':'';tool.setAttribute('transform',`translate(${(hx+21*(1-v)).toFixed(2)} ${hy.toFixed(2)}) scale(${v.toFixed(3)} 1)`)}
   return o;
  };
- return {s,draw,plan:()=>m=plan(s,edges()),get m(){return m}};
+ // the window changed while he is out there: only his way out gets longer, so he never stops short of the new edge
+ const widen=()=>{const w=plan(s,edges());if(w.n2>m.n2){m.T5+=(w.n2-m.n2)/HZ;m.n2=w.n2}};
+ return {s,draw,widen,plan:()=>m=plan(s,edges()),get m(){return m}};
 }
 function init(){
  const g=document.querySelector('[data-builder]');if(!g||!S[g.dataset.builder])return;
  clear();const me=run,a=make(g);
  window.builder={draw:(t,n)=>{clear();return a.draw(t,n)},get plan(){return a.m}};
  if(still||calm.matches){a.draw(a.m.still);return}
- a.draw(0);
+ a.draw(0);widen=a.widen;
  let on=false,ready=false,pass=0,t=0,last=0,rest=false;
  const go=()=>on&&ready&&!rest&&!(window.depth&&depth.paused);
  const tick=ts=>{raf=0;if(me!==run)return;if(!go()){last=0;return}
@@ -159,7 +162,7 @@ function init(){
   if(t>=a.m.T5){rest=true;last=0;later=setTimeout(()=>{rest=false;t=0;pass++;kick()},GAP*1000);return}   // gone: nothing runs until he is due back
   raf=requestAnimationFrame(tick)};
  kick=()=>{if(me===run&&!raf&&go()){last=0;raf=requestAnimationFrame(tick)}};
- io=new IntersectionObserver(e=>{on=e.at(-1).intersectionRatio>=.3;if(on&&!ready&&!io.asked){io.asked=1;const l=logo(),set=()=>{ready=true;kick()};if(l&&l.playState!=='finished')l.finished.then(set,set);else set()}kick()},{threshold:[0,.3]});
+ io=new IntersectionObserver(e=>{on=e[e.length-1].intersectionRatio>=.3;if(on&&!ready&&!io.asked){io.asked=1;const l=logo(),set=()=>{ready=true;kick()};if(l&&l.playState!=='finished')l.finished.then(set,set);else set()}kick()},{threshold:[0,.3]});
  io.observe(g.ownerSVGElement.parentNode);
 }
 calm.addEventListener('change',init);

@@ -8,6 +8,7 @@ fetchable at martinapps.dev/ai/STATE.md. Keep this file free of anything not mea
 ## Shipped
 
 - Alabama look 2026-12-30 (branch `redesign-b`, NOT live until merged to `main`): `assets/alabama.css` loads last on every page and sets the
+  Pictures, second pass (2026-12-31): the Builder walks in from outside the picture, does one thing, walks out, returns after 26 s (`assets/scenes.js`, arms by joint angle, feet on the slope). Quiet CSS motion (`a-` classes, `assets/alabama.css`) runs only once `assets/depth.js` has added the pause button; `?eyes=1` holds still and `builder.draw(t)` seeks. Support's hammer is capped at 13 px on wide screens (at 1440 it crept for 10 s).
   colours, Fraunces + DM Sans and the picture band; words, links, forms and addresses are unchanged. Pictures are drawn in
   `_scenes/scenes.mjs` and written into 12 pages by `node _scenes/build.mjs` (`--check` in `_test/scenes.test.mjs`); never edit the SVG in a page.
   `assets/scenes.js` is what the Builder does in each picture (once, under 5 s); on home and support he waits for the header logo build to end.
