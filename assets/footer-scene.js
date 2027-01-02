@@ -69,9 +69,16 @@
   }
 
   function mount(text) {
-    box.insertAdjacentHTML('beforeend', text);
+    /* the one who pushes the bin (the 56 s parts) crosses once and stays gone; the sitter and the pigeon go on */
+    box.insertAdjacentHTML('beforeend', text.replace(/dur="56s" begin="0s" repeatCount="indefinite"/g, 'dur="56s" begin="0s" fill="freeze"'));
     var s = box.querySelector('svg');
     if (!s || !s.pauseAnimations) return;
+    /* on a very wide page his walk ends (49.7 s) still in sight: he fades out over the last steps */
+    ['#o-bin', '#o-pu'].forEach(function (q) {
+      var e = s.querySelector(q), a = document.createElementNS('http://www.w3.org/2000/svg', 'animate'), v = { attributeName: 'opacity', from: 1, to: 0, begin: '48.4s', dur: '1.2s', fill: 'freeze' };
+      for (var k in v) a.setAttribute(k, v[k]);
+      if (e) e.appendChild(a);
+    });
     s.pauseAnimations();                       // nothing moves until we say so
     egg(s);
     if (reduce) { s.setCurrentTime(11.2); return; }

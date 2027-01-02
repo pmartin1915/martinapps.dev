@@ -1,6 +1,6 @@
 /* The Builder in each page's scene. builder-lite.js draws him; this file says where he goes and what he does there.
    He walks in from outside the picture, does one thing, and walks out again. The frame edges are measured, so this holds at any width.
-   While the picture stays on screen he comes back after a rest (GAP). The pause button (depth.js) stops him mid-step.
+   He comes once per page view and does not return (Perry, 2027-01-02); the birds go on. The pause button (depth.js) stops him mid-step.
    The walk is the site's own (about-frame.js): heel-to-toe feet, planted while they carry him, hips and shoulders turning against each
    other. Arms are joint angles that hang and swing, never fixed hand positions. On a slope each foot stands on the ground under it.
    Reduced motion shows one still of him at his task. Never on the BoardBound or Burn Wizard pages.
@@ -10,7 +10,7 @@
 (()=>{
 const B=window.BuilderLite;if(!B)return;
 const {ease,win,lerp,mixA,solve}=B,TAU=2*Math.PI,sin=Math.sin,cos=Math.cos,D=180/Math.PI;
-const calm=matchMedia('(prefers-reduced-motion:reduce)'),still=/[?&]eyes=/.test(location.search),GAP=26;
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),still=/[?&]eyes=/.test(location.search);
 
 /* ---- the walk: units are his own (he is about 150 tall); one stride cycle is 80 long, 1.5 a second ---- */
 const HZ=1.5,A=20,CYC=80,FL=11,RA=.16,RB=.58,RHS=-16,RTO=38,CLOSE=.55,TURN=.42,IN=10;
@@ -109,10 +109,10 @@ S.garden={x:566,y:392,k:.8,f:-1,do:4.6,still:2,can:1,carry:ph=>{const a=swing(ph
 S.coast={x:430,y:351,k:.76,f:1,do:2.6,still:1.2,through:1,wheel:1,carry:()=>GRIP,rest:GRIP,act:(t,P)=>{const w=win(t,.2,.8,1.8,2.4);P.tilt+=15*w;P.hx+=.8*w}};
 
 /* ---- drawing and the clock ---- */
-let run=0,raf=0,later=0,io=null,kick=()=>{},widen=()=>{};
+let run=0,raf=0,io=null,kick=()=>{},widen=()=>{};
 addEventListener('resize',()=>widen());
 addEventListener('bandpause',()=>kick());
-const clear=()=>{run++;cancelAnimationFrame(raf);clearTimeout(later);if(io)io.disconnect();kick=widen=()=>{}};
+const clear=()=>{run++;cancelAnimationFrame(raf);if(io)io.disconnect();kick=widen=()=>{}};
 // the header's logo build: its clock, or nothing if it is not running
 const logo=()=>document.getAnimations?document.getAnimations().find(a=>a.animationName==='bx-move'):null;
 function make(g){
@@ -173,12 +173,12 @@ function init(){
  window.builder={draw:(t,n)=>{clear();return a.draw(t,n)},get plan(){return a.m}};
  if(still||calm.matches){a.draw(a.m.still);return}
  a.draw(0);widen=a.widen;
- let on=false,ready=false,pass=0,t=0,last=0,rest=false;
- const go=()=>on&&ready&&!rest&&!(window.depth&&depth.paused);
+ let on=false,ready=false,t=0,last=0,gone=false;
+ const go=()=>on&&ready&&!gone&&!(window.depth&&depth.paused);
  const tick=ts=>{raf=0;if(me!==run)return;if(!go()){last=0;return}
   if(t===0)a.plan();                                     // measured as he sets off, never mid-walk
-  t+=last?Math.min(.05,(ts-last)/1000):0.001;last=ts;a.draw(t,pass);
-  if(t>=a.m.T5){rest=true;last=0;later=setTimeout(()=>{rest=false;t=0;pass++;kick()},GAP*1000);return}   // gone: nothing runs until he is due back
+  t+=last?Math.min(.05,(ts-last)/1000):0.001;last=ts;a.draw(t);
+  if(t>=a.m.T5){gone=true;return}   // out of the picture, and he stays out
   raf=requestAnimationFrame(tick)};
  kick=()=>{if(me===run&&!raf&&go()){last=0;raf=requestAnimationFrame(tick)}};
  io=new IntersectionObserver(e=>{on=e[e.length-1].intersectionRatio>=.3;if(on&&!ready&&!io.asked){io.asked=1;const l=logo(),set=()=>{ready=true;kick()};if(l&&l.playState!=='finished')l.finished.then(set,set);else set()}kick()},{threshold:[0,.3]});

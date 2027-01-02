@@ -3,7 +3,7 @@
    chickens, waters the garden (a flower comes up), picks up a log. At the camp he lays the log down and waves with his far arm (a near
    arm raised in side view crosses his face; mascot LESSONS "Arms that look right"), turns round and walks home. With a
    door (data-door, the workshop's x) he goes in: the door opens on a lit room, he ducks under the frame (he is taller than it), it
-   shuts, and a little later he ducks out again and the loop starts over. Without data-acts the
+   shuts, and there he stays: one round per page view (Perry, 2027-01-02). Without data-acts the
    log waits at the door and he does not stop on the way. Everything is a pure function of time. Planted feet: the walk is the
    about-page gait (heel-to-toe roll, the swing foot leaving and landing at ground speed); every stop is a whole number of strides, so
    it lands on the standing pose exactly.
@@ -224,5 +224,11 @@
   B.scenes.world = draw;
   var m = /[?&]worldT=([\d.]+)/.exec(location.search);
   if (m) { draw(parseFloat(m[1])); return; }
-  B.play(g.ownerSVGElement, draw, { loop: LOOP, still: .5 });
+  // One round, ending out of sight behind the shut door. Scrolled away, he waits where he is: B.play starts again at 0 each time, so only time on screen is added.
+  var acc = 0, prev = 0, ready = false, END = IN ? TX : LOOP, play = B.play(g.ownerSVGElement, function (t) {
+    if (!ready) return draw(t);   // the still frame
+    acc = Math.min(END, acc + (t < prev ? t : t - prev)); prev = t; draw(acc);
+    if (acc >= END) play.stop();
+  }, { still: .5 });
+  ready = true;
 })();
