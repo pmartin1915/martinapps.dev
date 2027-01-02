@@ -62,31 +62,33 @@ function plan(s,e){
 const wave=(t,a,P)=>{const w=win(t,a,a+.6,a+2.1,a+2.8);P.A2=mixA(P.A2,{a:122,f:42+17*sin((t-a)*8.2),w:0},w,34*(1-w),w<1&&t<a+1?1.4:-1.2);P.tilt-=5*w;P.hx-=.8*w};
 // near hand to the brim. n = how far the head nods with it
 const brim=(t,a,hold,P,n)=>{const w=win(t,a,a+.7,a+.7+hold,a+1.4+hold);P.brim=w;P.tilt+=n*w};
-/* hammering something at (px, top): the arm cocks back over the shoulder, speeds up into the hit and rebounds. The head's face meets the top. */
-const HL=19,FACE=10;
+/* hammering something at (px, top): the hammer comes up beside his head, the elbow leads the way down and the wrist snaps last, then it rebounds.
+   The head's face meets the top. Work stands low enough that his forearm slopes down to it. */
+const HL=B.HL,FACE=10;
 const blows=(t,at,P,px,top)=>{
- const sa=[P.sh[0]-1,P.sh[1]+2],q=solve(sa,[px-HL,top-FACE]);const norm=w=>w-360*Math.round(w/360);
- const hit={...q,w:norm(-(q.a+q.f))},wind={a:88,f:92,w:-38},reb={a:hit.a+9,f:hit.f+14,w:hit.w+10},rest=P.A2;
+ const sa=[P.sh[0]-1,P.sh[1]+2],q=solve(sa,[px-HL,top-FACE]);
+ const hit=B.hold(q,90),wind=B.hold({a:52,f:98},218),reb={a:hit.a+8,f:hit.f+12,w:hit.w+14},rest=P.A2;
  const K=[[at[0]-1.05,rest]];for(const h of at)K.push([h-.2,wind],[h,hit],[h+.17,reb]);K.push([at[at.length-1]+1.05,rest]);
  if(t<=K[0][0]||t>=K[K.length-1][0])return;let i=0;while(t>=K[i+1][0])i++;
  const a=K[i],b=K[i+1],u=(t-a[0])/(b[0]-a[0]);
  P.A2=mixA(a[1],b[1],b[1]===hit?u*u:a[1]===hit?1-(1-u)*(1-u):ease(u),a[1]===rest||b[1]===rest?26:0,a[1]===rest?1.4:b[1]===rest?-1.4:0);
+ if(b[1]===hit)P.A2.w=lerp(a[1].w,hit.w,u**4);
 };
 const sink=(t,at)=>at.reduce((n,h)=>n+ease((t-h)/.07),0)/at.length;
-const HITS=[1.25,2,2.75],held=(ph)=>{const a=swing(ph,13);a.a+=5;a.f+=4;a.w=-20;return a},HOLD={a:6,f:36,w:-20};
+const HITS=[1.25,2,2.75],held=(ph)=>{const a=swing(ph,13);a.a+=3;return B.carry(a)},HOLD=B.carry({a:3,f:27});
 const GRIP=solve([2.6,-115],[31,-82]),HUB=[58,-15];   // the hand on the measuring wheel, and the wheel's hub
 const hill=[[1095,447],[1140,424],[1187,416],[1245,415],[1330,394],[1510,414],[1700,435]];
 const S={
  // x, y = where he stops (hips); k = size; f = the way he faces coming in; do = seconds there; through = carries on the same way;
- // still = the moment reduced motion shows; ground(x) = a slope; act(t, P, pass) changes the pose; props = things that stay in the picture
+ // still = the moment reduced motion shows; ground(x) = a slope; act(t, P, pass) changes the pose; props = things that stay in the picture (at = their own x, y and size when he stands elsewhere)
  home:{x:1168,k:.92,f:-1,do:4.2,still:1.5,ground:x=>{let i=1;while(i<hill.length-1&&x>hill[i][0])i++;const a=hill[i-1],b=hill[i];return a[1]+(b[1]-a[1])*Math.max(0,(x-a[0])/(b[0]-a[0]))+3},
   act:(t,P)=>wave(t,.45,P)},
- apps:{x:762,y:350,k:.78,f:-1,do:4.3,still:2,hammer:1,carry:held,rest:HOLD,
-  act:(t,P,n)=>{const w=win(t,.1,.8,3.1,3.8),top=-38+10*(n?1:sink(t,HITS));P.hip=[-6*w,lerp(P.hip[1],-60,w)];P.sh=[lerp(P.sh[0],13,w),lerp(P.sh[1],-106,w)];P.tilt+=9*w;blows(t,HITS,P,45,top);P.A1=mixA(P.A1,{a:20,f:34,w:0},w)},
+ apps:{x:767,y:350,k:.78,at:[762,350,.78],f:-1,do:4.3,still:2,hammer:1,carry:held,rest:HOLD,
+  act:(t,P,n)=>{const w=win(t,.1,.8,3.1,3.8),top=-38+10*(n?1:sink(t,HITS));P.hip=[-6*w,lerp(P.hip[1],-60,w)];P.sh=[lerp(P.sh[0],13,w),lerp(P.sh[1],-106,w)];P.tilt+=9*w;blows(t,HITS,P,51.4,top);P.A1=mixA(P.A1,{a:-16,f:36,w:0},w)},
   props:'<circle cx="-24" cy="-22" r="125" fill="url(#sc-glow)" class="a-flame"/><path d="M-34-12h20v-20h-20z" fill="#ffe08a"/><path d="M-36-34h24M-38 0h28v-12h-28zM-34-34q10-22 20 0" stroke="#33282a" stroke-width="4" fill="#33282a"/><g data-peg="10"><path d="M42.500-38h5V12h-5z" fill="#e6bf84"/><path d="M41-40h8v4h-8z" fill="#c99a5c"/></g>'},
- engineering:{x:566,y:338,k:1.2,f:-1,do:4.4,still:2,hammer:1,carry:held,rest:HOLD,noshadow:1,
-  act:(t,P,n)=>{const w=win(t,.1,.8,3.1,3.8),top=-104+12*(n?1:sink(t,HITS));P.hip=[-3*w,lerp(P.hip[1],-67,w)];P.sh=[lerp(P.sh[0],11,w),lerp(P.sh[1],-115,w)];P.tilt+=13*w;blows(t,HITS,P,62,top);P.A1=mixA(P.A1,{a:30,f:52,w:0},w)},
-  props:'<g data-peg="12"><path d="M59-104h6v36h-6z" fill="#c98a4b"/></g><path d="M42-83H84V-70H42Z" fill="#e4ac65"/><path d="M42-83H84V-79H42Z" fill="#f3c98a"/>'},
+ engineering:{x:549,y:290,k:1.04,at:[566,338,1.2],f:-1,do:4.4,still:2,hammer:1,carry:held,rest:HOLD,noshadow:1,
+  act:(t,P,n)=>{const w=win(t,.1,.8,3.1,3.8),top=-67+13.8*(n?1:sink(t,HITS));P.hip=[-3*w,lerp(P.hip[1],-67,w)];P.sh=[lerp(P.sh[0],11,w),lerp(P.sh[1],-115,w)];P.tilt+=13*w;blows(t,HITS,P,55.2,top);P.A1=mixA(P.A1,solve([P.sh[0]-1,P.sh[1]+2],[38,-49]),w)},
+  props:'<g data-peg="12"><path d="M59-98h6v32h-6z" fill="#c98a4b"/></g><path d="M42-79H84V-70H42Z" fill="#e4ac65"/><path d="M42-79H84V-76H42Z" fill="#f3c98a"/>'},
  research:{x:392,k:.62,f:1,do:3.4,still:1.5,through:1,lamp:1,carry:ph=>{const a=swing(ph,6);a.a+=9;a.f=22;return a},rest:{a:9,f:22,w:0},
   ground:x=>{const p=[[-420,322],[60,352],[200,336],[323,312],[392,301],[470,283],[560,268],[720,258],[905,243]];let i=1;while(i<p.length-1&&x>p[i][0])i++;const a=p[i-1],b=p[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])},
   act:(t,P)=>brim(t,.35,1.5,P,-17)},
@@ -115,12 +117,12 @@ const clear=()=>{run++;cancelAnimationFrame(raf);clearTimeout(later);if(io)io.di
 const logo=()=>document.getAnimations?document.getAnimations().find(a=>a.animationName==='bx-move'):null;
 function make(g){
  const s=S[g.dataset.builder],svg=g.ownerSVGElement;g.textContent='';
- const place=`translate(${s.x} ${s.y||0}) scale(${s.k*s.f} ${s.k})`,props=B.el('g',{transform:place},g);if(s.props)props.innerHTML=s.props;
+ const [px,py,pk]=s.at||[s.x,s.y||0,s.k],place=`translate(${px} ${py}) scale(${pk*s.f} ${pk})`,props=B.el('g',{transform:place},g);if(s.props)props.innerHTML=s.props;
  let host=g;if(s.door){const c=B.el('clipPath',{id:'sc-door'},g);B.el('rect',{x:s.door[0],y:40,width:s.door[1]-s.door[0],height:300},c);host=B.el('g',{'clip-path':'url(#sc-door)'},g)}
  const him=B.el('g',{visibility:'hidden'},host),glow=s.lamp&&B.el('circle',{r:118,fill:'url(#sc-glow)',class:'a-flame'},him),who=B.create(him);
  const tool=who.behind(B.el('g',{}));
  if(s.lamp)tool.innerHTML='<path d="M0 0V7M-8 12Q0 1 8 12" stroke="#33282a" stroke-width="3" fill="none"/><path d="M-8 12H8L10 34H-10Z" fill="#ffe08a" stroke="#33282a" stroke-width="3"/>';
- if(s.hammer)tool.innerHTML='<path d="M0 0H19" stroke="#8a6532" stroke-width="4.500" stroke-linecap="round"/><rect x="15.500" y="-10" width="7" height="20" rx="2" fill="#6b6b68"/>';
+ const putHammer=s.hammer&&B.hammer(tool);
  if(s.letter)tool.innerHTML='<rect x="-6" y="-9" width="27" height="18" fill="#fffaf0" stroke="#1A1A1A" stroke-width="1.6"/><path d="M-6-9L7.500 2 21-9" fill="none" stroke="#1A1A1A" stroke-width="1.6"/>';
  if(s.can)tool.innerHTML='<path d="M-9 8Q0-6 9 8" fill="none" stroke="#33504a" stroke-width="3"/><path d="M9 25L31 6" stroke="#4d8577" stroke-width="5"/><path d="M27 1L37 10L33 14L23 5Z" fill="#33504a"/><path d="M-12 7H12L10 29H-10Z" fill="#4d8577" stroke="#33504a" stroke-width="2"/>';
  if(s.wheel)tool.innerHTML='<path stroke="#c98a3c" stroke-width="4" stroke-linecap="round"/><g><circle r="13.500" fill="none" stroke="#33282a" stroke-width="3.500"/><path d="M0-12V12M-10.400-6L10.400 6M-10.400 6L10.400-6" stroke="#33282a" stroke-width="1.600"/><circle r="3" fill="#d14b2c"/></g>';
@@ -148,7 +150,7 @@ function make(g){
   const r=who.pose({hip:P.hip,sh:P.sh,sa,head:hc,tilt:P.tilt,ff:P.ff,fb:P.fb,ffa:P.ff[2],fba:P.fb[2],hf:[P.hip[0]+2.2*c,P.hip[1]+P.df],hb:[P.hip[0]-2.2*c,P.hip[1]+P.db],s1:[sa[0]-2.8*c,sa[1]],s2:[sa[0]+2.8*c,sa[1]],
    A1:P.A1,A2:P.A2,bow:P.bow,shadow:s.noshadow?1:P.shadow,shadowX:0,ground:1.5});
   const [hx,hy]=r.h2;
-  if(s.hammer){const n=B.grip(r.k2,HL,1);tool.setAttribute('transform',`translate(${hx.toFixed(2)} ${hy.toFixed(2)}) rotate(${(90-n.ang).toFixed(2)})`)}
+  if(s.hammer)putHammer(r.k2);
   if(s.lamp){ // it hangs from his hand: pushed by the walk, then swinging down on its own
    const since=t-m.T1,push=o.walk*7*sin(TAU*(o.q-.2)),free=since>0&&t<m.T4?7*sin(TAU*(m.n1-.2)+since*7.5)*Math.exp(-1.7*since):0,a=since>0&&t<m.T4?free:push*(t>m.T4?ease((t-m.T4)/.6):1);
    tool.setAttribute('transform',`translate(${hx.toFixed(2)} ${hy.toFixed(2)}) rotate(${a.toFixed(2)})`);glow.setAttribute('cx',(hx-24*sin(a/D)).toFixed(1));glow.setAttribute('cy',(hy+24*cos(a/D)).toFixed(1))}

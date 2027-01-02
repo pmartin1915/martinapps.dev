@@ -17,7 +17,7 @@
   B.el('line', { x1: 0, x2: W, y1: GY + 1.5, y2: GY + 1.5, stroke: '#1A1A1A', 'stroke-opacity': .12, 'stroke-width': 1.5 }, svg);
   var spark = B.el('path', { d: 'M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z', fill: '#F5B800', opacity: 0 }, svg);
   var g = B.el('g', { transform: 'translate(' + XO + ' 0) scale(' + (-K) + ' ' + K + ')' }, svg), who = B.create(g);
-  var hammer = who.behind(B.el('g', {})), hh = B.el('line', { stroke: '#7A5A2E', 'stroke-width': 4, 'stroke-linecap': 'round' }, hammer), hd = B.el('rect', { x: -3.5, y: -10, width: 7, height: 20, rx: 2, fill: '#555' }, hammer);
+  var hammer = who.behind(B.el('g', {})), putHammer = B.hammer(hammer);
 
   var pw = 132, sc = 1;
   function measure() { pw = img.offsetWidth || 132; sc = (svg.getBoundingClientRect().width || W) / W; pw = pw / sc; }   // photo width in stage units
@@ -37,8 +37,8 @@
   }
   var KEYS = [[0, 'rest'], [T_STAND, 'rest'], [4.5, 'wind'], [HIT[0], 'hit'], [4.97, 'reb'], [5.3, 'wind'], [HIT[1], 'hit'], [5.8, 'reb'], [6.35, 'rest'], [99, 'rest']];
   // a normal grip: the handle leaves the thumb side of the fist, so the head is carried forward and rides on top when the arm is up
-  var H_HIT = 200, GRIP = 1, HL = 19, FACE = 10, REACH = 40;   // handle angle at contact (deg from down; 200 = up, tipped back a little), grip side, handle, head half-length, shoulder-to-edge distance
-  var REST = { a: 14, f: 44, w: -20 };                         // hammer carried head forward
+  var H_HIT = 204, GRIP = 1, HL = B.HL, FACE = 10, REACH = 40;   // handle angle at contact (deg from down; 204 = up, tipped back a little), grip side, handle, head half-length, shoulder-to-edge distance
+  var REST = B.carry({ a: 4, f: 28 });                         // the arm hangs, the hammer hangs forward and low from it
   function strike(sa, tap) {   // the arm that puts the hammer's FRONT face on the photo's edge: a forward blow above his head
     var r = H_HIT * Math.PI / 180, d = [Math.sin(r), Math.cos(r)], fw = d[1] > 0 ? [d[1], -d[0]] : [-d[1], d[0]];
     var A = B.solve(sa, [tap[0] - HL * d[0] - FACE * fw[0], tap[1] - HL * d[1] - FACE * fw[1]]);
@@ -127,7 +127,7 @@
     var sa = [sh[0] - 1, sh[1] + 2], s1 = [sa[0] - 2.8 * tc, sa[1]], s2 = [sa[0] + 2.8 * tc, sa[1]];
     // the hammer is in the FAR hand: raised toward the photo, that arm passes behind his head instead of across his face
     var A1 = B.swing(p, 16), A2 = B.swing(p + .5, 16);       // each arm swings against its own leg
-    A2.w = REST.w; A2.a += 6; A2.f += 6;
+    B.carry(A2);
     if (!inWalk) {
       var cl = B.ease((t - T_WALK) / T_CLOSE);
       A2 = B.mixA(A2, armAt(t, sa, tap), cl);
@@ -136,7 +136,7 @@
       A1 = B.mixA(A1, B.solve(sa, [hc[0] + 20, hc[1] - 6]), tip, 30, .8);
       if (t > T_TURN) {   // arms fall back into the walking swing on the way out
         var sw = B.ease((t - T_TURN) / (T_OUT - T_TURN + .35)), W1 = B.swing(q, 16), W2 = B.swing(q + .5, 16);
-        W2.w = REST.w; W2.a += 6; W2.f += 6;
+        B.carry(W2);
         A1 = B.mixA(A1, W1, sw); A2 = B.mixA(A2, W2, sw);
       }
     }
@@ -144,9 +144,8 @@
     var face = -Math.cos(Math.PI * B.ease((t - T_TURN) / (T_OUT - T_TURN))), he = hEnd(), hipX = t > T_TURN ? XO - K * he + K * (hu - he) : XO - K * hu;
     g.setAttribute('transform', 'translate(' + hipX.toFixed(2) + ' 0) scale(' + (face * K).toFixed(4) + ' ' + K + ') translate(' + (-hu).toFixed(2) + ' 0)');
     var r = who.pose({ hip: hip, sh: sh, sa: sa, head: hc, tilt: tilt, ff: fa, fb: fb, ffa: pa, fba: pb, hf: hf, hb: hb, s1: s1, s2: s2, A1: A1, A2: A2, bow: [-2 - near, 0], shadow: 30, ground: gy + 2, shadowX: hu });
-    var G = B.grip(r.k2, HL, GRIP), hx = r.h2[0], hy = r.h2[1], ex = G.end[0], ey = G.end[1];
-    hh.setAttribute('x1', hx.toFixed(1)); hh.setAttribute('y1', hy.toFixed(1)); hh.setAttribute('x2', ex.toFixed(1)); hh.setAttribute('y2', ey.toFixed(1));
-    hd.setAttribute('transform', 'translate(' + ex.toFixed(1) + ' ' + ey.toFixed(1) + ') rotate(' + (90 - G.ang).toFixed(1) + ')');
+    var G = B.grip(r.k2, HL, GRIP), ex = G.end[0], ey = G.end[1];
+    putHammer(r.k2);
     var gr = G.ang * Math.PI / 180;
     B.scenes.aboutProbe = { t: t, arm: r.k2, free: r.k1, face: [ex + FACE * Math.cos(gr), ey - FACE * Math.sin(gr)], tap: tap, hammer: G };
     img.style.transformOrigin = '50% 50%'; img.style.transform = 'rotate(' + th.toFixed(3) + 'deg)';

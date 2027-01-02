@@ -42,6 +42,7 @@
   .builder .cube-b { animation: cube-b-vis 18s linear both, jolt 18s linear both; }
   .builder .cube-slide { animation: slide 18s linear both; }
   .builder .hammer { animation: hm-vis 18s linear both; }
+  .builder .hold { transform-origin: 20px 0; animation: hold 18s linear both; }
   .builder .cube-b .led { animation: paint 18s linear both; }
   .builder .sockbg { animation: sockbg 18s linear both; }
   .builder .nail-at { animation: nail-vis 18s linear both; } .builder .nail-in { animation: drive 18s linear both; }
@@ -2095,6 +2096,37 @@
   44.111% { transform: translateX(38.77px); }
   44.444% { transform: translateX(40.00px); }
   100.000% { transform: translateX(40.00px); }
+}
+@keyframes hold {
+  0.000% { transform: rotate(-46.00deg); }
+  28.056% { transform: rotate(-46.00deg); }
+  28.333% { transform: rotate(-42.59deg); }
+  28.611% { transform: rotate(-34.07deg); }
+  29.167% { transform: rotate(-11.93deg); }
+  29.444% { transform: rotate(-3.41deg); }
+  29.722% { transform: rotate(0.00deg); }
+  37.778% { transform: rotate(0.00deg); }
+  38.056% { transform: rotate(-1.29deg); }
+  38.389% { transform: rotate(-5.70deg); }
+  38.611% { transform: rotate(-9.94deg); }
+  38.889% { transform: rotate(-16.19deg); }
+  39.556% { transform: rotate(-32.41deg); }
+  39.889% { transform: rotate(-39.32deg); }
+  40.111% { transform: rotate(-42.84deg); }
+  40.222% { transform: rotate(-44.17deg); }
+  40.444% { transform: rotate(-45.79deg); }
+  40.556% { transform: rotate(-46.00deg); }
+  67.222% { transform: rotate(-46.00deg); }
+  67.361% { transform: rotate(-44.97deg); }
+  67.500% { transform: rotate(-42.12deg); }
+  67.639% { transform: rotate(-37.87deg); }
+  67.778% { transform: rotate(-32.59deg); }
+  68.194% { transform: rotate(-14.55deg); }
+  68.333% { transform: rotate(-9.12deg); }
+  68.472% { transform: rotate(-4.63deg); }
+  68.611% { transform: rotate(-1.47deg); }
+  68.750% { transform: rotate(-0.04deg); }
+  100.000% { transform: rotate(0.00deg); }
 }
 @keyframes hm-vis {
   0.000% { opacity: 1; }

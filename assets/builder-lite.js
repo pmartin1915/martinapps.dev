@@ -52,6 +52,20 @@
   // a prop held across the fist (side +1: forward when the arm hangs; A.w = wrist cock): handle angle and its far end
   function grip(K, len, side) { var ang = K.a + K.f + (side || 1) * 90 + (K.w || 0), r = ang * RD; return { ang: ang, end: [K.h[0] + len * Math.sin(r), K.h[1] + len * Math.cos(r)] }; }
 
+  // ---- his hammer (2027-01-01): a fist closed round the handle, its end showing behind the hand, not a stick glued to the fingertips.
+  // Drawn along +x from the hand; put() lays it in the hand of arm K. HL = hand to head, angles in deg from straight down (+ forward).
+  var HL = 25;
+  function hammer(g) {
+    el('path', { d: 'M-7 0H' + HL, stroke: '#8a6532', 'stroke-width': 4.5, 'stroke-linecap': 'round' }, g);
+    el('rect', { x: HL - 3.5, y: -10, width: 7, height: 20, rx: 2, fill: '#6b6b68' }, g);
+    el('path', { d: 'M-1.5 0H1.5', stroke: INK, 'stroke-width': 7.8, 'stroke-linecap': 'round' }, g);
+    return function (K) { g.setAttribute('transform', 'translate(' + K.h[0].toFixed(2) + ' ' + K.h[1].toFixed(2) + ') rotate(' + (90 - grip(K, HL, 1).ang).toFixed(2) + ')'); };
+  }
+  function hold(A, ang) { A.w = wrapD(ang - A.a - A.f - 90); return A; }   // the wrist that gives the handle this angle
+  // carried: the arm hangs and the head hangs forward and low; the loose wrist lets it follow the swing only in part,
+  // but it never comes into line with the forearm (30 deg apart at least), which reads as a stick on the end of his arm
+  function carry(A) { var b = A.a + A.f; return hold(A, Math.max(68 + .45 * (b - 30), b + 31)); }
+
   var B_last = null;
   function create(parent, opt) {
     // opt.ink / opt.outline recolour him for a dark background (a light body, the hat keeps its yellow)
@@ -114,5 +128,5 @@
     draw(opt.still == null ? 0 : opt.still);
     return { stop: function () { on = false; cancelAnimationFrame(raf); io.disconnect(); } };
   }
-  g.BuilderLite = { scenes: {}, probe: function () { return B_last ? B_last.lens : null; }, create: create, ik: ik, reach: reach, fk: fk, solve: solve, mixA: mixA, swing: swing, grip: grip, UA: UA, FA: FA, ease: ease, win: win, lerp: lerp, lerp2: lerp2, play: play, el: el };
+  g.BuilderLite = { scenes: {}, probe: function () { return B_last ? B_last.lens : null; }, create: create, ik: ik, reach: reach, fk: fk, solve: solve, mixA: mixA, swing: swing, grip: grip, hammer: hammer, hold: hold, carry: carry, HL: HL, UA: UA, FA: FA, ease: ease, win: win, lerp: lerp, lerp2: lerp2, play: play, el: el };
 })(window);

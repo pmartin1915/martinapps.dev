@@ -255,11 +255,11 @@
     // early on a faster clock (a speed walk). Off, every added term below is zero and the scene is the plain one.
     var HIT = BLOW_HIT, GU = !!o.guilty, TD = GU ? 7.6 : BLOW_TD, TAP = o.TAP, FAST = GU ? 1.7 : 1;
     var g = B.el('g', { transform: 'scale(' + K + ')' }, svg), who = B.create(g), f = { g: g, who: who };   // behind the prop
-    var hammer = who.behind(B.el('g', {})), hh = B.el('line', { stroke: '#7A5A2E', 'stroke-width': 4, 'stroke-linecap': 'round' }, hammer), hd = B.el('rect', { x: -3.5, y: -10, width: 7, height: 20, rx: 2, fill: '#555' }, hammer);
+    var hammer = who.behind(B.el('g', {})), putHammer = B.hammer(hammer);
     var update = o.prop(svg);
     var spark = B.el('path', { d: 'M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z', fill: '#F5B800', opacity: 0 }, svg);
     // the hammer arm, after about-frame.js: handle angle in deg from straight down (+ forward); a normal grip, head carried forward
-    var H_HIT = 98, H_WIND = 205, GRIP = 1, HL = 19, FACE = 10, REST = { a: 14, f: 44, w: -20 };
+    var H_HIT = 98, H_WIND = 205, GRIP = 1, HL = B.HL, FACE = 10, REST = B.carry({ a: 4, f: 28 });
     function handle(A, h) { A.w = h - (A.a + A.f) - GRIP * 90; A.w -= 360 * Math.round(A.w / 360); return A; }
     function strike(sa, tap) { var r = H_HIT * Math.PI / 180, d = [Math.sin(r), Math.cos(r)]; return handle(B.solve(sa, [tap[0] - HL * d[0], tap[1] - HL * d[1] - FACE]), H_HIT); }
     var KEYS = [[0, 'rest'], [4.05, 'rest'], [4.3, 'wind'], [HIT, 'hit'], [4.8, 'reb'], [5.5, 'rest'], [99, 'rest']];
@@ -272,7 +272,7 @@
       return B.mixA(P[k0[1]], P[k1[1]], e, (k0[1] === 'rest' || k1[1] === 'rest') ? 30 : 0, k0[1] === 'rest' ? 1.5 : k1[1] === 'rest' ? -1.5 : 0);
     }
     var FREE = { a: 10, f: 34 };   // the free arm at rest: hanging just in front of the body
-    function carry(A) { A.w = REST.w; A.a += 6; A.f += 6; return A; }   // the far arm's walking swing, hammer held head forward
+    function carry(A) { return B.carry(A); }   // the far arm's walking swing, the hammer hanging from it
     var HX = 208, N = 5, u1 = HX / K, u0 = u1 - N * CYC, TW = N / WALKHZ;
     function draw(t) {
       update(t);
@@ -306,8 +306,7 @@
       var P = { hip: hp, sh: sh, sa: sa, head: hc, tilt: tilt, ff: fa, fb: fb, A1: A1, A2: A2, bow: [-2 - near, 0], shadow: 30, ground: gy + 2, shadowX: hip };
       for (var n in tw) if (n !== 's1' && n !== 's2' || w) P[n] = tw[n];
       var r = who.pose(P), G = B.grip(r.k2, HL, GRIP);
-      hh.setAttribute('x1', r.h2[0].toFixed(1)); hh.setAttribute('y1', r.h2[1].toFixed(1)); hh.setAttribute('x2', G.end[0].toFixed(1)); hh.setAttribute('y2', G.end[1].toFixed(1));
-      hd.setAttribute('transform', 'translate(' + G.end[0].toFixed(1) + ' ' + G.end[1].toFixed(1) + ') rotate(' + (90 - G.ang).toFixed(1) + ')');
+      putHammer(r.k2);
       fig(f, wo, u1);
       spark.setAttribute('transform', 'translate(' + TAP[0].toFixed(1) + ' ' + (TAP[1] - 2).toFixed(1) + ') scale(' + (hit * 1.2) + ')'); spark.setAttribute('opacity', hit > 0 ? 1 : 0);
     }

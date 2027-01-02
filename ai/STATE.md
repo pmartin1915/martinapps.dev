@@ -13,6 +13,7 @@ fetchable at martinapps.dev/ai/STATE.md. Keep this file free of anything not mea
   Fourth pass (2026-12-31, live): `assets/sky.js` flies the gulls (3D, real perspective, in from the left, banking, away into the sun), twinkles the stars and moves the water, from physics; it replaced the CSS bird, star and water loops. The birds drawn in `_scenes/scenes.mjs` (`data-gulls`) are the still picture. `sky.at(seconds)` freezes a moment for checking.
   Fifth pass (2026-12-31, live): one wind for each whole picture, also in `assets/sky.js`. Parts marked `data-wind="kind"` in
   `_scenes/scenes.mjs` answer the same gust in their own time (grass, flowers, pines, smoke, wind pump, boat, lantern, water, gulls); it replaced their CSS loops.
+  Hammer grip (2027-01-01, branch `wk/hammer-grip`): he holds the hammer in a closed fist and carries it low, in every scene and the logo. Shared code: `hammer`, `hold`, `carry` in `assets/builder-lite.js` (canonical in `brand`).
   Link preview cards: `assets/cards/NAME.jpg`, made from the pages by `node _scenes/cards.mjs` (needs `../brand` for its tools). Re-run it when a heading or a picture changes.
   colours, Fraunces + DM Sans and the picture band; words, links, forms and addresses are unchanged. Pictures are drawn in
   `_scenes/scenes.mjs` and written into 12 pages by `node _scenes/build.mjs` (`--check` in `_test/scenes.test.mjs`); never edit the SVG in a page.
